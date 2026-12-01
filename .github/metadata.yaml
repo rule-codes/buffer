@@ -1,0 +1,8 @@
+description: "Dispatch-free capability protocol and shared namespace unifying Linear, Ring, Slots, and Linked buffer disciplines over a common storage substrate for Swift."
+topics:
+  - primitives
+  - buffer
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
