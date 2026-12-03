@@ -14,7 +14,7 @@
     struct CanonicalContainerIntegrationTests {
         @Test
         func `Shared spells the CoW column over the heap backing`() {
-            var a = Buffer.Shared<Int, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear>(
+            var a = Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear>.Shared(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(minimumCapacity: Tagged<Int, Cardinal>(Cardinal(UInt(4))))
             )
             a.withUnique { $0.append(1) }

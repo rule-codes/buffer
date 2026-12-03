@@ -21,8 +21,8 @@
     private typealias GrowableRing<E: ~Copyable> = Buffer<HeapStorage<E>>.Ring
     private typealias BoundedRing<E: ~Copyable> = Buffer<HeapStorage<E>>.Ring.Bounded
 
-    private typealias SharedRing<E: ~Copyable> = Buffer.Shared<E, GrowableRing<E>>
-    private typealias SharedBoundedRing<E: ~Copyable> = Buffer.Shared<E, BoundedRing<E>>
+    private typealias SharedRing<E: ~Copyable> = Buffer<GrowableRing<E>>.Shared
+    private typealias SharedBoundedRing<E: ~Copyable> = Buffer<BoundedRing<E>>.Shared
 
     enum `Shared+Ring Tests` {}
 

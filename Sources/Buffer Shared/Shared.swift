@@ -10,9 +10,9 @@
     public import Store
     import Tagged
 
-    extension Buffer where S: ~Copyable {
+    extension Buffer where S: Store.`Protocol` & Buffer.`Protocol` & ~Copyable {
 
-        public typealias Shared = __BufferShared
+        public typealias Shared = __BufferShared<S.Element, S>
     }
 
     @frozen

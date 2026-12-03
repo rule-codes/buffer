@@ -19,7 +19,7 @@
         Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
 
     private typealias HeapColumn<E: ~Copyable> = Buffer<HeapStorage<E>>.Linear
-    private typealias SharedColumn<E: ~Copyable> = Buffer.Shared<E, HeapColumn<E>>
+    private typealias SharedColumn<E: ~Copyable> = Buffer<HeapColumn<E>>.Shared
 
     private func total<S: Span.`Protocol`>(_ s: borrowing S) -> Int where S.Element == Int {
         var sum = 0

@@ -17,7 +17,7 @@
 
     private typealias HeapColumn<E: ~Copyable> =
         Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>>.Linear
-    private typealias SharedColumn<E: ~Copyable> = Buffer.Shared<E, HeapColumn<E>>
+    private typealias SharedColumn<E: ~Copyable> = Buffer<HeapColumn<E>>.Shared
 
     private func makeShared<E>(capacity: UInt) -> SharedColumn<E> {
         SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
@@ -198,7 +198,7 @@
             @Test
             func `span access works on a heap-backed column`() {
                 typealias Column = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear
-                var shared = Buffer.Shared<Int, Column>(Column(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                var shared = Buffer<Column>.Shared(Column(minimumCapacity: Tagged<Int, Cardinal>(4)))
                 shared.append(5)
                 shared.append(6)
                 shared.withMutableSpan { span in span[0] = 50 }

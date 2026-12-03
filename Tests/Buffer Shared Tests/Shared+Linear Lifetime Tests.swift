@@ -34,7 +34,7 @@
     }
 
     private typealias Column<E: ~Copyable> = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>>.Linear
-    private typealias SharedColumn<E: ~Copyable> = Buffer.Shared<E, Column<E>>
+    private typealias SharedColumn<E: ~Copyable> = Buffer<Column<E>>.Shared
 
     private func shared(of ids: Swift::Range<Int>, capacity: Int, _ census: Census) -> SharedColumn<Member> {
         var column = SharedColumn<Member>(

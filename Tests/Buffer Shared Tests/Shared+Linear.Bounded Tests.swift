@@ -20,7 +20,7 @@
 
     private typealias BoundedLinear<E: ~Copyable> = Buffer<HeapStorage<E>>.Linear.Bounded
 
-    private typealias SharedBoundedLinear<E: ~Copyable> = Buffer.Shared<E, BoundedLinear<E>>
+    private typealias SharedBoundedLinear<E: ~Copyable> = Buffer<BoundedLinear<E>>.Shared
 
     enum `Shared+Linear.Bounded Tests` {}
 

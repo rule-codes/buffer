@@ -17,10 +17,10 @@
 
     private typealias HeapColumn<E: ~Copyable> =
         Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>>.Linear
-    private typealias SharedColumn<E: ~Copyable> = Buffer.Shared<E, HeapColumn<E>>
+    private typealias SharedColumn<E: ~Copyable> = Buffer<HeapColumn<E>>.Shared
     private typealias BoundedColumn<E: ~Copyable> =
         Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>>.Linear.Bounded
-    private typealias SharedBounded<E: ~Copyable> = Buffer.Shared<E, BoundedColumn<E>>
+    private typealias SharedBounded<E: ~Copyable> = Buffer<BoundedColumn<E>>.Shared
 
     private func makeShared<E>(capacity: UInt) -> SharedColumn<E> {
         SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
