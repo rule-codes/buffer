@@ -13,38 +13,47 @@ let package = Package(
     ],
     products: [
         .library(name: "Buffer", targets: ["Buffer"]),
-
         .library(name: "Buffer Foundation Integration", targets: ["Buffer Foundation Integration"]),
         .library(name: "Buffer Test Support", targets: ["Buffer Test Support"]),
+        .library(name: "Buffer Linear", targets: ["Buffer Linear"]),
+        .library(name: "Buffer Ring", targets: ["Buffer Ring"]),
+        .library(name: "Buffer Slab", targets: ["Buffer Slab"]),
+        .library(name: "Buffer Slots", targets: ["Buffer Slots"]),
+        .library(name: "Buffer Linked", targets: ["Buffer Linked"]),
+        .library(name: "Buffer Shared", targets: ["Buffer Shared"]),
+        .library(name: "Buffer Storage", targets: ["Buffer Storage"]),
+    ],
+    traits: [
+        .trait(name: "Linear", description: "Buffer.Linear and Buffer.Linear.Bounded"),
+        .trait(name: "Ring", description: "Buffer.Ring and Buffer.Ring.Bounded"),
+        .trait(name: "Slab", description: "Buffer.Slab and its bounded, inline and small forms"),
+        .trait(name: "Slots", description: "Buffer.Slots"),
+        .trait(name: "Storage", description: "Storage.Generational as a Buffer.Protocol"),
+        .trait(name: "Shared", description: "Buffer.Shared", enabledTraits: ["Linear", "Ring", "Storage"]),
+        .trait(name: "Linked", description: "Buffer.Linked", enabledTraits: ["Shared"]),
     ],
     dependencies: [
-        .package(
-            url: "https://github.com/rule-codes/cardinal",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/index",
-            branch: "main"
-        ),
-
-        .package(
-            url: "https://github.com/rule-codes/ordinal",
-            branch: "main"
-        ),
-
-        .package(
-            url: "https://github.com/rule-codes/store",
-            branch: "main"
-        ),
-
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/tagged",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/store", branch: "main"),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemoryAllocatorArena", "MemoryInline", "MemorySmall"]),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
+        .package(url: "https://github.com/rule-codes/span", branch: "main"),
+        .package(url: "https://github.com/rule-codes/finite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sequence", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
+        .package(url: "https://github.com/rule-codes/property", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cyclic", branch: "main", traits: ["Index", "Tagged"]),
+        .package(url: "https://github.com/rule-codes/difference", branch: "main"),
+        .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
+        .package(url: "https://github.com/rule-codes/growth", branch: "main"),
+        .package(url: "https://github.com/rule-codes/affine", branch: "main"),
+        .package(url: "https://github.com/rule-codes/pair", branch: "main"),
+        .package(url: "https://github.com/rule-codes/bit", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .testTarget(
@@ -75,11 +84,10 @@ let package = Package(
             ],
             path: "Sources/Buffer"
         ),
-
         .target(
             name: "Buffer Foundation Integration",
             dependencies: [
-                .target(name: "Buffer")
+                .target(name: "Buffer"),
             ],
             path: "Sources/Buffer Foundation Integration"
         ),
@@ -92,6 +100,22 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Memory", package: "memory"),
+                .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Linear", "Ring"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Linear", "Ring"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Linear", "Ring", "Slab"])),
+                .product(name: "Span", package: "span", condition: .when(traits: ["Linear", "Ring"])),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Linear", "Ring"])),
+                .target(name: "Buffer Linear"),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Linear", "Ring", "Slab"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Linear", "Ring", "Slab"])),
+                .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Linear", "Ring", "Slab"])),
+                .target(name: "Buffer Ring"),
+                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Ring"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Ring"])),
+                .target(name: "Buffer Slab"),
+                .product(name: "Bit Vector Bounded", package: "bit", condition: .when(traits: ["Slab"])),
+                .target(name: "Buffer Slots"),
+                .target(name: "Buffer Linked"),
             ],
             path: "Tests/Support"
         ),
@@ -108,6 +132,358 @@ let package = Package(
             ],
             path: "Tests/Buffer Tests"
         ),
+        .target(
+            name: "Buffer Linear",
+            dependencies: [
+                .product(name: "Memory Allocator Protocol", package: "memory", condition: .when(traits: ["Linear"])),
+                .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Linear"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Linear"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Linear"])),
+                .target(name: "Buffer"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Linear"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Linear"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Linear"])),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Linear"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Linear"])),
+                .product(name: "Span", package: "span", condition: .when(traits: ["Linear"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Linear"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Linear"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Linear"])),
+                .product(name: "Finite", package: "finite", condition: .when(traits: ["Linear"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Linear"])),
+                .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Linear"])),
+            ],
+            path: "Sources/Buffer Linear"
+        ),
+        .testTarget(
+            name: "Buffer Linear Tests",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Sequence", package: "sequence"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Span", package: "span"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ownership", package: "ownership"),
+                .target(name: "Buffer Linear"),
+                .target(name: "Buffer Test Support"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory Small", package: "memory"),
+            ],
+            path: "Tests/Buffer Linear Tests"
+        ),
+        .testTarget(
+            name: "Buffer Linear Bounded Tests",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Sequence", package: "sequence"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Span", package: "span"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Ownership", package: "ownership"),
+                .target(name: "Buffer Linear"),
+                .target(name: "Buffer Test Support"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory Small", package: "memory"),
+            ],
+            path: "Tests/Buffer Linear Bounded Tests"
+        ),
+        .testTarget(
+            name: "Buffer Linear Decision Column Integration Tests",
+            dependencies: [
+                .target(name: "Buffer Linear"),
+                .target(name: "Buffer"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ],
+            path: "Tests/Buffer Linear Decision Column Integration Tests"
+        ),
+        .target(
+            name: "Buffer Ring",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Ring"])),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Ring"])),
+                .product(name: "Span", package: "span", condition: .when(traits: ["Ring"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Ring"])),
+                .product(name: "Cyclic", package: "cyclic", condition: .when(traits: ["Ring"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Ring"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Ring"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Ring"])),
+                .product(name: "Memory Allocator Protocol", package: "memory", condition: .when(traits: ["Ring"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Ring"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Ring"])),
+                .product(name: "Difference", package: "difference", condition: .when(traits: ["Ring"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Ring"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Ring"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Ring"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Ring"])),
+                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Ring"])),
+                .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Ring"])),
+            ],
+            path: "Sources/Buffer Ring"
+        ),
+        .testTarget(
+            name: "Buffer Ring Tests",
+            dependencies: [
+                .product(name: "Sequence", package: "sequence"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Ownership", package: "ownership"),
+                .product(name: "Span", package: "span"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Iterator", package: "iterator"),
+                .target(name: "Buffer Ring"),
+                .target(name: "Buffer Test Support"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Carrier", package: "carrier"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Memory Small", package: "memory"),
+            ],
+            path: "Tests/Buffer Ring Tests"
+        ),
+        .testTarget(
+            name: "Buffer Ring Decision Column Integration Tests",
+            dependencies: [
+                .target(name: "Buffer Ring"),
+                .target(name: "Buffer"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Index", package: "index"),
+            ],
+            path: "Tests/Buffer Ring Decision Column Integration Tests"
+        ),
+        .target(
+            name: "Buffer Slab",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Growth", package: "growth", condition: .when(traits: ["Slab"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Slab"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Slab"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Slab"])),
+                .product(name: "Memory Allocator Protocol", package: "memory", condition: .when(traits: ["Slab"])),
+                .product(name: "Bit Vector Bounded", package: "bit", condition: .when(traits: ["Slab"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Slab"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Slab"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Slab"])),
+                .product(name: "Affine", package: "affine", condition: .when(traits: ["Slab"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Slab"])),
+                .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Slab"])),
+                .product(name: "Pair", package: "pair", condition: .when(traits: ["Slab"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Slab"])),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Slab"])),
+                .product(name: "Memory Inline", package: "memory", condition: .when(traits: ["Slab"])),
+                .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Slab"])),
+                .product(name: "Bit Vector Static", package: "bit", condition: .when(traits: ["Slab"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Slab"])),
+            ],
+            path: "Sources/Buffer Slab"
+        ),
+        .testTarget(
+            name: "Buffer Slab Tests",
+            dependencies: [
+                .product(name: "Bit Vector Bounded", package: "bit"),
+                .target(name: "Buffer Test Support"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .target(name: "Buffer Slab"),
+                .product(name: "Memory Small", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+            ],
+            path: "Tests/Buffer Slab Tests"
+        ),
+        .testTarget(
+            name: "Buffer Slab Bounded Tests",
+            dependencies: [
+                .target(name: "Buffer Slab"),
+                .target(name: "Buffer Test Support"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Small", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+            ],
+            path: "Tests/Buffer Slab Bounded Tests"
+        ),
+        .testTarget(
+            name: "Buffer Slab Inline Tests",
+            dependencies: [
+                .target(name: "Buffer Test Support"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+                .target(name: "Buffer Slab"),
+                .product(name: "Memory Small", package: "memory"),
+            ],
+            path: "Tests/Buffer Slab Inline Tests"
+        ),
+        .testTarget(
+            name: "Buffer Slab Small Tests",
+            dependencies: [
+                .target(name: "Buffer Test Support"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .target(name: "Buffer Slab"),
+                .product(name: "Memory Small", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+            ],
+            path: "Tests/Buffer Slab Small Tests"
+        ),
+        .target(
+            name: "Buffer Slots",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Slots"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Slots"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Slots"])),
+                .product(name: "Memory Allocator Protocol", package: "memory", condition: .when(traits: ["Slots"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Slots"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Slots"])),
+                .product(name: "Affine", package: "affine", condition: .when(traits: ["Slots"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Slots"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Slots"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Slots"])),
+                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Slots"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Slots"])),
+                .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Slots"])),
+            ],
+            path: "Sources/Buffer Slots"
+        ),
+        .testTarget(
+            name: "Buffer Slots Tests",
+            dependencies: [
+                .product(name: "Store", package: "store"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .target(name: "Buffer Slots"),
+                .target(name: "Buffer Test Support"),
+                .target(name: "Buffer"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Memory Small", package: "memory"),
+            ],
+            path: "Tests/Buffer Slots Tests"
+        ),
+        .target(
+            name: "Buffer Linked",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Linked"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Linked"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Linked"])),
+                .product(name: "Memory Allocator Pool", package: "memory", condition: .when(traits: ["Linked"])),
+                .target(name: "Buffer Shared"),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Linked"])),
+                .target(name: "Buffer Storage"),
+            ],
+            path: "Sources/Buffer Linked"
+        ),
+        .testTarget(
+            name: "Buffer Linked Tests",
+            dependencies: [
+                .target(name: "Buffer Linked"),
+                .target(name: "Buffer Test Support"),
+            ],
+            path: "Tests/Buffer Linked Tests"
+        ),
+        .target(
+            name: "Buffer Shared",
+            dependencies: [
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions", condition: .when(traits: ["Shared"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Shared"])),
+                .product(name: "Affine", package: "affine", condition: .when(traits: ["Shared"])),
+                .target(name: "Buffer"),
+                .target(name: "Buffer Linear"),
+                .target(name: "Buffer Ring"),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Shared"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Shared"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Shared"])),
+                .product(name: "Memory Allocator", package: "memory", condition: .when(traits: ["Shared"])),
+                .product(name: "Memory Allocator Pool", package: "memory", condition: .when(traits: ["Shared"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Shared"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Shared"])),
+                .product(name: "Span", package: "span", condition: .when(traits: ["Shared"])),
+                .product(name: "Ownership", package: "ownership", condition: .when(traits: ["Shared"])),
+                .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Shared"])),
+                .product(name: "Property", package: "property", condition: .when(traits: ["Shared"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Shared"])),
+                .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Shared"])),
+                .target(name: "Buffer Storage"),
+            ],
+            path: "Sources/Buffer Shared"
+        ),
+        .testTarget(
+            name: "Buffer Shared Tests",
+            dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .target(name: "Buffer Shared"),
+                .target(name: "Buffer Linear"),
+                .target(name: "Buffer Ring"),
+                .target(name: "Buffer Test Support"),
+                .product(name: "Index", package: "index"),
+                .target(name: "Buffer"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Allocator Pool", package: "memory"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Span", package: "span"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Carrier", package: "carrier"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Memory Small", package: "memory"),
+            ],
+            path: "Tests/Buffer Shared Tests"
+        ),
+        .testTarget(
+            name: "Buffer Shared Decision Column Integration Tests",
+            dependencies: [
+                .target(name: "Buffer Shared"),
+                .target(name: "Buffer Linear"),
+                .target(name: "Buffer"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ],
+            path: "Tests/Buffer Shared Decision Column Integration Tests"
+        ),
+        .target(
+            name: "Buffer Storage",
+            dependencies: [
+                .target(name: "Buffer"),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Storage"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Storage"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Storage"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Storage"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Storage"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Storage"])),
+            ],
+            path: "Sources/Buffer Storage"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
@@ -122,6 +498,8 @@ for target in package.targets where ![.system, .binary, .plugin, .macro].contain
             .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
             .enableUpcomingFeature("InferIsolatedConformances"),
             .enableExperimentalFeature("Lifetimes"),
+            .enableExperimentalFeature("BuiltinModule"),
+            .enableExperimentalFeature("RawLayout"),
             .treatAllWarnings(as: .error),
         ]
 }
