@@ -24,8 +24,9 @@
         @usableFromInline
         internal var box: Ownership.Box<B>
 
-        @usableFromInline
-        internal init(box: consuming Ownership.Box<B>) {
+        /// Shares the buffer a box holds; the box decides how the buffer is drained and cloned.
+        @inlinable
+        public init(box: consuming Ownership.Box<B>) {
             self.box = box
         }
     }
