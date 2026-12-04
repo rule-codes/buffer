@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     public import Buffer
     public import Cardinal
     import Carrier
@@ -19,32 +19,42 @@
         public subscript(slot: Index<Element>) -> Element {
             _read { yield unsafe box.unguarded[slot] }
             _modify {
-                detach()
+                unshare()
                 yield unsafe &box.unguarded[slot]
             }
         }
 
         @inlinable
         public mutating func initialize(at slot: Index<Element>, to element: consuming Element) {
-            detach()
+            unshare()
             unsafe box.unguarded.initialize(at: slot, to: element)
         }
 
         @inlinable
         public mutating func move(at slot: Index<Element>) -> Element {
-            detach()
+            unshare()
             return unsafe box.unguarded.move(at: slot)
         }
 
         @inlinable
         public mutating func swapAt(_ i: Index<Element>, _ j: Index<Element>) {
-            detach()
+            unshare()
             unsafe box.unguarded.swapAt(i, j)
         }
 
         @inlinable
         public mutating func unshare() {
-            detach()
+            guard !box.isUnique else { return }
+            Self._write(&box.value)
+        }
+
+        @available(*, deprecated, renamed: "unshare()")
+        @inlinable
+        @discardableResult
+        public mutating func ensureUnique() -> Bool {
+            let shared = !box.isUnique
+            unshare()
+            return shared
         }
     }
 

@@ -20,4 +20,10 @@
             S.Element
         >
     }
+
+    extension Buffer.Linear.Bounded where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Linear.Remove")
+        public typealias Remove = Buffer<S>.Linear.Remove
+    }
 #endif

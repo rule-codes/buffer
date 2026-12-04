@@ -20,4 +20,10 @@
             S.Element
         >
     }
+
+    extension Buffer.Linear.Bounded where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Linear.Peek")
+        public typealias Peek = Buffer<S>.Linear.Peek
+    }
 #endif

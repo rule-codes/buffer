@@ -49,4 +49,10 @@
             base.value._removeAll()
         }
     }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Ring.Remove")
+        public typealias Remove = Buffer<S>.Ring.Remove
+    }
 #endif

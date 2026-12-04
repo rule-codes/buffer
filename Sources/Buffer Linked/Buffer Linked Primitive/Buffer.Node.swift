@@ -4,6 +4,7 @@
 
     extension Buffer where S: ~Copyable {
 
+        @frozen
         public struct Node<let N: Int>: ~Copyable {
 
             public var element: S
@@ -19,4 +20,7 @@
     }
 
     extension Buffer.Node: Copyable where S: Copyable {}
+
+    @available(*, deprecated, message: "rewrite: Buffer<$0>.Node<$1>")
+    public typealias Node<Element: ~Copyable, let N: Int> = Buffer<Element>.Node<N>
 #endif

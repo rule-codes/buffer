@@ -61,7 +61,7 @@
         func `reserving capacity moves the elements across unchanged`() {
             var buffer = Column<String>(["a long enough string to live on the heap", "second", "third"])
 
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(64)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(64)))
 
             #expect(buffer.count == .init(_unchecked: Cardinal(3)))
             #expect(buffer.capacity >= .init(_unchecked: Cardinal(64)))
@@ -167,7 +167,7 @@
                 buffer.append(Tracked(id, in: census))
             }
 
-            buffer.deallocate()
+            buffer.removeAll(capacity: .released)
 
             #expect(census.destroyed.sorted() == [0, 1, 2])
             let isEmpty = buffer.isEmpty

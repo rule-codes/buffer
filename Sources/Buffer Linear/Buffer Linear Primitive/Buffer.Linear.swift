@@ -77,6 +77,24 @@
             }
         }
 
+        @available(*, deprecated, message: "rewrite: remove(from: .front, header: $0, storage: $1)")
+        @inlinable
+        public static func removeFirst(
+            header: inout Header,
+            storage: inout S
+        ) -> S.Element {
+            remove(from: .front, header: &header, storage: &storage)
+        }
+
+        @available(*, deprecated, message: "rewrite: remove(from: .back, header: $0, storage: $1)")
+        @inlinable
+        public static func consumeBack(
+            header: inout Header,
+            storage: inout S
+        ) -> S.Element {
+            remove(from: .back, header: &header, storage: &storage)
+        }
+
         @inlinable
         public static func remove(
             at index: Index<S.Element>,
@@ -110,6 +128,15 @@
             storage: inout S
         ) {
             S.linearDeinitializeAll(count: &header.count, storage: &storage)
+        }
+
+        @available(*, deprecated, renamed: "deinitialize(header:storage:)")
+        @inlinable
+        public static func deinitializeAll(
+            header: inout Header,
+            storage: inout S
+        ) {
+            deinitialize(header: &header, storage: &storage)
         }
 
         @inlinable

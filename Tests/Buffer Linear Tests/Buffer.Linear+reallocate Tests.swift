@@ -31,7 +31,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
                 minimumCapacity: .init(_unchecked: Cardinal(0))
             )
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(100)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
             buffer.append(1)
             buffer.append(2)
             let beforeShrink = buffer.capacity
@@ -57,7 +57,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
                 minimumCapacity: .init(_unchecked: Cardinal(0))
             )
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(100)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
             buffer.append(42)
             buffer.append(43)
             buffer.reallocate(capacity: .init(_unchecked: Cardinal(2)))
@@ -70,7 +70,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
                 1, 2, 3,
             ])
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(100)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
             buffer.reallocate(capacity: .init(_unchecked: Cardinal(3)))
             #expect(buffer.count == .init(_unchecked: Cardinal(3)))
             #expect(buffer.capacity >= .init(_unchecked: Cardinal(3)))

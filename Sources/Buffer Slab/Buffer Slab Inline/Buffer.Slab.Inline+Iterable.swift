@@ -34,4 +34,10 @@
             IterableIterator(Iterator::Iterator.Standard(_occupiedElements().makeIterator()))
         }
     }
+
+    @available(*, deprecated, renamed: "Iterator.Materializing")
+    public typealias BufferSlabMaterializingIterator<
+        Source: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable
+    > = Iterator::Iterator.Materializing<Source>
+    where Source.Element: Copyable & Escapable
 #endif

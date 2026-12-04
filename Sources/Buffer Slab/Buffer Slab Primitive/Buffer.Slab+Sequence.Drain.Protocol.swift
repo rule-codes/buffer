@@ -48,6 +48,10 @@
             header.bitmap.ones
         }
 
+        @available(*, deprecated, renamed: "occupied")
+        @inlinable
+        public var occupiedSlots: Bit.Vector.Ones.Bounded { occupied }
+
         @inlinable
         public mutating func insert(_ element: consuming S.Element, at slot: Index::Index<Bit::Bit>) {
 
@@ -67,6 +71,12 @@
         @inlinable
         public func vacancy() -> Index::Index<Bit::Bit>? {
             Self.vacancy(header: header)
+        }
+
+        @available(*, deprecated, renamed: "vacancy()")
+        @inlinable
+        public func firstVacant() -> Index::Index<Bit::Bit>? {
+            vacancy()
         }
 
         @inlinable

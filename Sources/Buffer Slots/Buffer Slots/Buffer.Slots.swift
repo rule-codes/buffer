@@ -176,6 +176,39 @@
                 }
             }
         }
+
+        @available(*, deprecated, renamed: "withUnsafePointer(_:)")
+        @inlinable
+        public func withMetadataPointer<M: BitwiseCopyable, E: ~Copyable, R, Failure: Swift::Error>(
+            _ body: (UnsafePointer<M>) throws(Failure) -> R
+        ) throws(Failure) -> R
+        where
+            S == Store.Split<
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
+            >
+        {
+            try unsafe self.withUnsafePointer(body)
+        }
+
+        @available(*, deprecated, renamed: "withUnsafeMutablePointer(_:)")
+        @inlinable
+        public mutating func withMutableMetadataPointer<
+            M: BitwiseCopyable,
+            E: ~Copyable,
+            R,
+            Failure: Swift::Error
+        >(
+            _ body: (UnsafeMutablePointer<M>) throws(Failure) -> R
+        ) throws(Failure) -> R
+        where
+            S == Store.Split<
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
+            >
+        {
+            try unsafe self.withUnsafeMutablePointer(body)
+        }
     }
 
     extension Buffer.Slots where S: ~Copyable {

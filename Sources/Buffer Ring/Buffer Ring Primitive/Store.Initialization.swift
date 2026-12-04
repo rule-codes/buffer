@@ -45,14 +45,14 @@
 
         @inlinable
         public init<S: Store.`Protocol` & ~Copyable, let slots: Int>(
-            _ header: Buffer<S>.Ring.Static<slots>
+            _ header: Buffer<S>.Ring.Header.Static<slots>
         ) where S.Element == Element {
             if header.count == .zero {
                 self = .empty
                 return
             }
 
-            let capacity = Buffer<S>.Ring.Static<slots>.capacity
+            let capacity = Buffer<S>.Ring.Header.Static<slots>.capacity
             let headIndex = header.head.map { $0.position }
             let tail = (headIndex + header.count)
 

@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     public import Buffer
     public import Buffer_Linear
     public import Cardinal
@@ -63,14 +63,6 @@
     extension __BufferShared where Element: ~Copyable, B: ~Copyable {
 
         @inlinable
-        @discardableResult
-        public mutating func detach() -> Bool {
-            guard !box.isUnique else { return false }
-            Self._write(&box.value)
-            return true
-        }
-
-        @inlinable
         static func _write(_ column: inout B) {}
     }
 
@@ -82,7 +74,7 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            detach()
+            unshare()
             unsafe box.unguarded.append(element)
         }
 
@@ -91,6 +83,13 @@
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
             assert(box.isUnique, "AssumingUnique on a shared box")
             unsafe box.unguarded.append(element)
+        }
+
+        @available(*, deprecated, renamed: "append(assumingUnique:)")
+        @inlinable
+        public mutating func appendAssumingUnique<Resource: Memory.Growable & ~Copyable>(_ element: consuming Element)
+        where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
+            append(assumingUnique: element)
         }
 
         @inlinable
@@ -102,8 +101,19 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            detach()
+            unshare()
             return unsafe box.unguarded.remove(from: position)
+        }
+
+        @available(*, deprecated, message: "rewrite: remove(from: .back)")
+        @inlinable
+        public mutating func removeLast<Resource: Memory.Growable & ~Copyable>()
+            -> Element
+        where
+            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
+            Element: Copyable
+        {
+            remove(from: .back)
         }
 
         @inlinable
@@ -116,14 +126,32 @@
             return unsafe box.unguarded.remove(from: position)
         }
 
+        @available(*, deprecated, message: "rewrite: remove(assumingUnique: .back)")
+        @inlinable
+        public mutating func removeLastAssumingUnique<Resource: Memory.Growable & ~Copyable>()
+            -> Element
+        where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
+            remove(assumingUnique: .back)
+        }
+
+        @inlinable
+        public mutating func reserve<Resource: Memory.Growable & ~Copyable>(minimum minimumCapacity: Tagged<Element, Cardinal>)
+        where
+            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
+            Element: Copyable
+        {
+            unshare()
+            unsafe box.unguarded.reserve(minimum: minimumCapacity)
+        }
+
+        @available(*, deprecated, renamed: "reserve(minimum:)")
         @inlinable
         public mutating func reserveCapacity<Resource: Memory.Growable & ~Copyable>(_ minimumCapacity: Tagged<Element, Cardinal>)
         where
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            detach()
-            unsafe box.unguarded.reserveCapacity(minimumCapacity)
+            reserve(minimum: minimumCapacity)
         }
 
         @inlinable
@@ -132,7 +160,7 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            detach()
+            unshare()
             unsafe box.unguarded.reallocate(capacity: newCapacity)
         }
     }

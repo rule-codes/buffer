@@ -176,6 +176,44 @@
             }
         }
 
+        @available(*, deprecated, message: "rewrite: push($0, to: .back, header: $1, storage: $2)")
+        @inlinable
+        public static func pushBack(
+            _ element: consuming S.Element,
+            header: inout Header,
+            storage: inout S
+        ) where S: Store.Ledgered.`Protocol` {
+            push(consume element, to: .back, header: &header, storage: &storage)
+        }
+
+        @available(*, deprecated, message: "rewrite: push($0, to: .front, header: $1, storage: $2)")
+        @inlinable
+        public static func pushFront(
+            _ element: consuming S.Element,
+            header: inout Header,
+            storage: inout S
+        ) where S: Store.Ledgered.`Protocol` {
+            push(consume element, to: .front, header: &header, storage: &storage)
+        }
+
+        @available(*, deprecated, message: "rewrite: pop(from: .front, header: $0, storage: $1)")
+        @inlinable
+        public static func popFront(
+            header: inout Header,
+            storage: inout S
+        ) -> S.Element where S: Store.Ledgered.`Protocol` {
+            pop(from: .front, header: &header, storage: &storage)
+        }
+
+        @available(*, deprecated, message: "rewrite: pop(from: .back, header: $0, storage: $1)")
+        @inlinable
+        public static func popBack(
+            header: inout Header,
+            storage: inout S
+        ) -> S.Element where S: Store.Ledgered.`Protocol` {
+            pop(from: .back, header: &header, storage: &storage)
+        }
+
         @inlinable
         public static func slot(
             forLogical logicalIndex: Index<S.Element>,
@@ -188,6 +226,15 @@
             )
         }
 
+        @available(*, deprecated, renamed: "slot(forLogical:header:)")
+        @inlinable
+        public static func physicalSlot(
+            forLogical logicalIndex: Index<S.Element>,
+            header: Header
+        ) -> Index<S.Element> {
+            slot(forLogical: logicalIndex, header: header)
+        }
+
         @inlinable
         public static func deinitialize(
             header: inout Header,
@@ -198,6 +245,15 @@
             }
             header.head = .zero
             storage.initialization = .empty
+        }
+
+        @available(*, deprecated, renamed: "deinitialize(header:storage:)")
+        @inlinable
+        public static func deinitializeAll(
+            header: inout Header,
+            storage: inout S
+        ) where S: Store.Ledgered.`Protocol` {
+            deinitialize(header: &header, storage: &storage)
         }
     }
 
@@ -234,13 +290,22 @@
         public var isFull: Bool { header.isFull }
 
         @inlinable
-        public mutating func reserveCapacity<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ minimumCapacity: Tagged<Element, Cardinal>
+        public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimum minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             if minimumCapacity > header.capacity {
                 _growTo(minimumCapacity)
             }
+        }
+
+        @available(*, deprecated, renamed: "reserve(minimum:)")
+        @inlinable
+        public mutating func reserveCapacity<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ minimumCapacity: Tagged<Element, Cardinal>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            reserve(minimum: minimumCapacity)
         }
 
         @inlinable
@@ -332,12 +397,56 @@
         }
 
         @inlinable
+        public mutating func push<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ element: consuming Element,
+            to position: Buffer.Position
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            switch position {
+            case .front: _pushFront(consume element)
+            case .back: _pushBack(consume element)
+            }
+        }
+
+        @available(*, deprecated, message: "rewrite: push($0, to: .back)")
+        @inlinable
+        public mutating func pushBack<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ element: consuming Element
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            push(consume element, to: .back)
+        }
+
+        @available(*, deprecated, message: "rewrite: push($0, to: .front)")
+        @inlinable
+        public mutating func pushFront<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ element: consuming Element
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            push(consume element, to: .front)
+        }
+
+        @inlinable
         public mutating func pop(from position: Buffer.Position) -> S.Element
         where S: Store.Ledgered.`Protocol` {
             switch position {
             case .front: _popFront()
             case .back: _popBack()
             }
+        }
+
+        @available(*, deprecated, message: "rewrite: pop(from: .front)")
+        @inlinable
+        public mutating func popFront() -> S.Element
+        where S: Store.Ledgered.`Protocol` {
+            pop(from: .front)
+        }
+
+        @available(*, deprecated, message: "rewrite: pop(from: .back)")
+        @inlinable
+        public mutating func popBack() -> S.Element
+        where S: Store.Ledgered.`Protocol` {
+            pop(from: .back)
         }
 
         @inlinable
@@ -451,9 +560,33 @@
             )
         }
 
+        @available(*, deprecated, message: "rewrite: peek(at: .front, $0)")
+        @inlinable
+        public func withFront<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
+            peek(at: .front, body)
+        }
+
+        @available(*, deprecated, message: "rewrite: peek(at: .back, $0)")
+        @inlinable
+        public func withBack<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
+            peek(at: .back, body)
+        }
+
         @inlinable
         public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
             peek(at: position) { $0 }
+        }
+
+        @available(*, deprecated, message: "rewrite: peek(at: .front)")
+        @inlinable
+        public func peekFront() -> S.Element where S.Element: Copyable {
+            peek(at: .front)
+        }
+
+        @available(*, deprecated, message: "rewrite: peek(at: .back)")
+        @inlinable
+        public func peekBack() -> S.Element where S.Element: Copyable {
+            peek(at: .back)
         }
     }
 

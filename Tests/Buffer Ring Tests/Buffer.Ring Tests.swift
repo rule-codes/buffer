@@ -125,7 +125,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 2
             )
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(UInt(100))))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(UInt(100))))
             #expect(buffer.capacity.underlying.rawValue >= 100)
         }
 
@@ -277,7 +277,7 @@
                 minimumCapacity: 4
             )
             let originalCap = buffer.capacity
-            buffer.reserveCapacity(.zero)
+            buffer.reserve(minimum: .zero)
             #expect(buffer.capacity == originalCap)
         }
 

@@ -76,6 +76,12 @@
             }
         }
 
+        @available(*, deprecated, renamed: "vacancy()")
+        @inlinable
+        public func firstVacant() -> Index::Index<Bit::Bit>? {
+            vacancy()
+        }
+
         @inlinable
         public mutating func insert<E>(_ element: consuming E, at slot: Index::Index<Bit::Bit>)
         where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {

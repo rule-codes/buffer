@@ -80,15 +80,29 @@
         }
 
         @inlinable
-        public mutating func grow<E: ~Copyable>(to minimumCapacity: Index<E>.Count)
+        public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             _growTo(Int(bitPattern: minimumCapacity))
         }
 
+        @available(*, deprecated, message: "rewrite: reserve(minimum: .init(UInt($0)))")
         @inlinable
-        public mutating func grow<E: ~Copyable>(by additional: Index<E>.Count)
+        public mutating func ensureCapacity<E: ~Copyable>(_ minimumCapacity: Int)
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
+            _growTo(minimumCapacity)
+        }
+
+        @inlinable
+        public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             _growTo(_count + Int(bitPattern: additional))
+        }
+
+        @available(*, deprecated, message: "rewrite: reserve(additional: .init(UInt($0)))")
+        @inlinable
+        public mutating func reserveAdditionalCapacity<E: ~Copyable>(_ additional: Int)
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
+            _growTo(_count + additional)
         }
     }
 
@@ -132,19 +146,37 @@
         }
 
         @inlinable
-        public mutating func grow<E: ~Copyable>(to minimumCapacity: Index<E>.Count)
+        public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             _growTo(Int(bitPattern: minimumCapacity))
         }
 
+        @available(*, deprecated, message: "rewrite: reserve(minimum: .init(UInt($0)))")
         @inlinable
-        public mutating func grow<E: ~Copyable>(by additional: Index<E>.Count)
+        public mutating func ensureCapacity<E: ~Copyable>(_ minimumCapacity: Int)
+        where
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
+        {
+            _growTo(minimumCapacity)
+        }
+
+        @inlinable
+        public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             _growTo(_count + Int(bitPattern: additional))
+        }
+
+        @available(*, deprecated, message: "rewrite: reserve(additional: .init(UInt($0)))")
+        @inlinable
+        public mutating func reserveAdditionalCapacity<E: ~Copyable>(_ additional: Int)
+        where
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
+        {
+            _growTo(_count + additional)
         }
     }
 

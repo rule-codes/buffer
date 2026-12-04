@@ -69,4 +69,10 @@
             base.value._pushFront(consume element)
         }
     }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Ring.Push")
+        public typealias Push = Buffer<S>.Ring.Push
+    }
 #endif

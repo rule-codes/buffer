@@ -233,6 +233,18 @@
                 ]
             )
         }
+
+        @available(*, deprecated, message: "rewrite: peek(at: .front, $0)")
+        @inlinable
+        public func withFront<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
+            peek(at: .front, body)
+        }
+
+        @available(*, deprecated, message: "rewrite: peek(at: .back, $0)")
+        @inlinable
+        public func withBack<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
+            peek(at: .back, body)
+        }
     }
 
     extension Buffer.Ring.Bounded where S: ~Copyable {

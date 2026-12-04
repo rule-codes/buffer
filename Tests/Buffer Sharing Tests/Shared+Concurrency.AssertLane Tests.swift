@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     import Cardinal
     import Carrier
     import Memory_Small
@@ -93,7 +93,7 @@
                     var a: SharedColumn<Int> = makeShared(capacity: 4)
                     a.append(1)
                     let b = a
-                    a.detach()
+                    a.unshare()
                     a.append(assumingUnique: 2)
                     let aCount = a.count
                     let bCount = b.count

@@ -12,7 +12,7 @@
     public import Store
     public import Tagged
 
-    extension Buffer.Ring where S: ~Copyable {
+    extension Buffer.Ring.Header where S: ~Copyable {
 
         @frozen
         public struct Static<let slots: Int>: Copyable, Sendable {
@@ -30,7 +30,7 @@
         }
     }
 
-    extension Buffer.Ring.Static where S: ~Copyable {
+    extension Buffer.Ring.Header.Static where S: ~Copyable {
 
         @inlinable
         public var isEmpty: Bool { count == .zero }
@@ -42,11 +42,21 @@
         public static var capacity: Tagged<S.Element, Cardinal> {
             Tagged<S.Element, Cardinal>(UInt(slots))
         }
+
+        @available(*, deprecated, renamed: "capacity")
+        @inlinable
+        public static var slotCapacity: Tagged<S.Element, Cardinal> { capacity }
     }
 
-    extension Buffer.Ring.Static where S: ~Copyable {
+    extension Buffer.Ring.Header.Static where S: ~Copyable {
 
         @inlinable
         public var initialization: Store.Initialization<S.Element> { .init(self) }
+    }
+
+    extension Buffer.Ring.Header where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Static")
+        public typealias Cyclic<let capacity: Int> = Static<capacity>
     }
 #endif

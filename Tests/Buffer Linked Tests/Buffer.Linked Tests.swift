@@ -130,7 +130,7 @@
             try list.insert(2, at: .back)
             let full = list.isFull
             #expect(full)
-            list.grow(to: 8)
+            list.reserve(minimum: 8)
             let cap = list.capacity
             #expect(cap >= 8)
             try list.insert(3, at: .back)
@@ -145,7 +145,7 @@
         func `reserveAdditionalCapacity grows relative to count`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
             try list.insert(1, at: .back)
-            list.grow(by: 7)
+            list.reserve(additional: 7)
             let cap = list.capacity
             #expect(cap >= 8)
             let c = list.count

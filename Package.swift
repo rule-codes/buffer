@@ -28,8 +28,8 @@ let package = Package(
         .trait(name: "Slab", description: "Buffer.Slab and its bounded, inline and small forms"),
         .trait(name: "Slots", description: "Buffer.Slots"),
         .trait(name: "Storage", description: "Storage.Generational as a Buffer.Protocol"),
-        .trait(name: "Shared", description: "Buffer.Shared", enabledTraits: ["Linear", "Ring", "Storage"]),
-        .trait(name: "Linked", description: "Buffer.Linked", enabledTraits: ["Shared"]),
+        .trait(name: "Sharing", description: "Buffer.Shared", enabledTraits: ["Linear", "Ring", "Storage"]),
+        .trait(name: "Linked", description: "Buffer.Linked", enabledTraits: ["Sharing"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),

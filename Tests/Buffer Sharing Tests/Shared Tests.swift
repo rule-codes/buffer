@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     import Buffer
     import Buffer_Linear
     import Cardinal
@@ -152,7 +152,7 @@
             var h2 = Hasher()
             a.hash(into: &h1)
             var a2 = a
-            a2.detach()
+            a2.unshare()
             a2.hash(into: &h2)
             #expect(h1.finalize() == h2.finalize())
         }

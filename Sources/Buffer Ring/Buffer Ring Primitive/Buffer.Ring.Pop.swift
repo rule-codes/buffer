@@ -67,4 +67,10 @@
             base.value._popBack()
         }
     }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Ring.Pop")
+        public typealias Pop = Buffer<S>.Ring.Pop
+    }
 #endif

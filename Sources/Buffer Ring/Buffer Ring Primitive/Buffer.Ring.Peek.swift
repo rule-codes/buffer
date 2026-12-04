@@ -20,4 +20,10 @@
 
         public typealias View = Property<Buffer<S>.Ring.Peek, Buffer<S>.Ring>.Borrow.Typed<S.Element>
     }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Ring.Peek")
+        public typealias Peek = Buffer<S>.Ring.Peek
+    }
 #endif

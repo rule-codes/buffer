@@ -42,4 +42,10 @@
             return base[position]
         }
     }
+
+    extension Buffer.Linear.Bounded where S: Span.`Protocol`, S: Copyable, S.Element: Copyable {
+
+        @available(*, deprecated, renamed: "Buffer.Linear.Scalar")
+        public typealias Scalar = Buffer<S>.Linear.Scalar
+    }
 #endif

@@ -162,7 +162,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
                 1, 2, 3,
             ])
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(10)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(10)))
 
             buffer.edit { span in
                 span.append(4)
@@ -201,7 +201,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
                 10, 20, 30,
             ])
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(10)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(10)))
 
             do {
                 try buffer.edit { span throws(FixtureError) in

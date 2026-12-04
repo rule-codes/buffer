@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     import Buffer
     import Buffer_Linear
     import Buffer_Test_Support

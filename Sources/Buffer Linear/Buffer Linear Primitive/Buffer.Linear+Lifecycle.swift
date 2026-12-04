@@ -87,26 +87,62 @@
             Self.remove(from: position, header: &header, storage: &storage)
         }
 
+        @available(*, deprecated, message: "rewrite: remove(from: .front)")
+        @inlinable
+        public mutating func removeFirst() -> S.Element {
+            remove(from: .front)
+        }
+
+        @available(*, deprecated, message: "rewrite: remove(from: .back)")
+        @inlinable
+        public mutating func removeLast() -> S.Element {
+            remove(from: .back)
+        }
+
         @inlinable
         public mutating func removeAll() {
             _removeAll()
         }
 
         @inlinable
-        public mutating func deallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>()
+        public mutating func removeAll<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity retention: Buffer.Retention
+        )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             removeAll()
-            self = Buffer.Linear(minimumCapacity: Tagged<Element, Cardinal>.zero)
+            if retention == .released {
+                self = Buffer.Linear(minimumCapacity: Tagged<Element, Cardinal>.zero)
+            }
+        }
+
+        @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
+        @inlinable
+        public mutating func removeAll<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            // swift-linter:disable:next bool public parameter
+            // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
+            keepingCapacity: Bool
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            removeAll(capacity: keepingCapacity ? .kept : .released)
         }
 
         @inlinable
-        public mutating func reserveCapacity<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ minimumCapacity: Tagged<Element, Cardinal>
+        public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimum minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             if minimumCapacity > header.capacity {
                 _growTo(minimumCapacity)
             }
+        }
+
+        @available(*, deprecated, renamed: "reserve(minimum:)")
+        @inlinable
+        public mutating func reserveCapacity<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ minimumCapacity: Tagged<Element, Cardinal>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            reserve(minimum: minimumCapacity)
         }
 
         @inlinable

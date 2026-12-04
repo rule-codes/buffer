@@ -168,7 +168,7 @@
             await #expect(processExitsWith: .failure) {
                 var ring = IntRing(minimumCapacity: 1)
                 let checkpoint = ring.checkpoint
-                ring.reserveCapacity(64)
+                ring.reserve(minimum: 64)
                 ring.restore(to: checkpoint)
             }
         }

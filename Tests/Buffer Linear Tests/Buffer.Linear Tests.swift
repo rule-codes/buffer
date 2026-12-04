@@ -133,11 +133,11 @@
         }
 
         @Test
-        func `reserveCapacity grows if needed`() {
+        func `reserve(minimum:) grows if needed`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
                 minimumCapacity: .init(_unchecked: Cardinal(2))
             )
-            buffer.reserveCapacity(.init(_unchecked: Cardinal(100)))
+            buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
             #expect(buffer.capacity.underlying.rawValue >= 100)
         }
 

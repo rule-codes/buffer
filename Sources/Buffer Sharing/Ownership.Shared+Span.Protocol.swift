@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     public import Buffer
     import Cardinal
     import Carrier

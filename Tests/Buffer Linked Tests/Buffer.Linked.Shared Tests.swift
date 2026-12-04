@@ -67,7 +67,7 @@
             try a.insert(2, at: .back)
             #expect(a.isFull)
             var b = a
-            b.grow(to: 8)
+            b.reserve(minimum: 8)
             try b.insert(3, at: .back)
             #expect(collect(a) == [1, 2])
             #expect(collect(b) == [1, 2, 3])

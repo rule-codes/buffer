@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     import Buffer
     import Buffer_Linear
     import Cardinal
@@ -128,7 +128,7 @@
                 let census = Census()
                 do {
                     var column = shared(of: 0..<5, capacity: 8, census)
-                    column.reserveCapacity(Tagged<Member, Cardinal>(_unchecked: Cardinal(100)))
+                    column.reserve(minimum: Tagged<Member, Cardinal>(_unchecked: Cardinal(100)))
                     column.reallocate(capacity: Tagged<Member, Cardinal>(_unchecked: Cardinal(16)))
                     let alive = census.destroyed.isEmpty
                     #expect(alive)

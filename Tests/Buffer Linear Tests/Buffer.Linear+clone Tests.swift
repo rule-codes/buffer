@@ -32,7 +32,7 @@
             var source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
                 minimumCapacity: .init(_unchecked: Cardinal(0))
             )
-            source.reserveCapacity(.init(_unchecked: Cardinal(100)))
+            source.reserve(minimum: .init(_unchecked: Cardinal(100)))
             source.append(1)
             source.append(2)
 

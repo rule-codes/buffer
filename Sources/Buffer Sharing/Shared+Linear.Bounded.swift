@@ -1,4 +1,4 @@
-#if Shared
+#if Sharing
     public import Buffer
     public import Buffer_Linear
     import Cardinal
