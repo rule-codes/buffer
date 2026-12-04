@@ -64,10 +64,14 @@
 
         @inlinable
         @discardableResult
-        public mutating func ensureUnique() -> Bool {
-
-            box.ensureUnique()
+        public mutating func detach() -> Bool {
+            guard !box.isUnique else { return false }
+            Self._write(&box.value)
+            return true
         }
+
+        @inlinable
+        static func _write(_ column: inout B) {}
     }
 
     extension __BufferShared where Element: ~Copyable, B: ~Copyable {
@@ -78,34 +82,38 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            ensureUnique()
+            detach()
             unsafe box.unguarded.append(element)
         }
 
         @inlinable
-        public mutating func appendAssumingUnique<Resource: Memory.Growable & ~Copyable>(_ element: consuming Element)
+        public mutating func append<Resource: Memory.Growable & ~Copyable>(assumingUnique element: consuming Element)
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
             assert(box.isUnique, "AssumingUnique on a shared box")
             unsafe box.unguarded.append(element)
         }
 
         @inlinable
-        public mutating func removeLast<Resource: Memory.Growable & ~Copyable>()
+        public mutating func remove<Resource: Memory.Growable & ~Copyable>(
+            from position: Buffer<B>.Position
+        )
             -> Element
         where
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            ensureUnique()
-            return unsafe box.unguarded.removeLast()
+            detach()
+            return unsafe box.unguarded.remove(from: position)
         }
 
         @inlinable
-        public mutating func removeLastAssumingUnique<Resource: Memory.Growable & ~Copyable>()
+        public mutating func remove<Resource: Memory.Growable & ~Copyable>(
+            assumingUnique position: Buffer<B>.Position
+        )
             -> Element
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
             assert(box.isUnique, "AssumingUnique on a shared box")
-            return unsafe box.unguarded.removeLast()
+            return unsafe box.unguarded.remove(from: position)
         }
 
         @inlinable
@@ -114,7 +122,7 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            ensureUnique()
+            detach()
             unsafe box.unguarded.reserveCapacity(minimumCapacity)
         }
 
@@ -124,7 +132,7 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            ensureUnique()
+            detach()
             unsafe box.unguarded.reallocate(capacity: newCapacity)
         }
     }

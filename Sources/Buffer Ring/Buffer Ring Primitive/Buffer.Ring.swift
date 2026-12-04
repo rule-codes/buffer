@@ -73,7 +73,7 @@
                 "ring restore: the ring's front changed since the checkpoint"
             )
             while header.count > checkpoint.count {
-                _ = popBack(header: &header, storage: &storage)
+                _ = _popBack(header: &header, storage: &storage)
             }
         }
     }
@@ -81,7 +81,7 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        public static func pushBack(
+        static func _pushBack(
             _ element: consuming S.Element,
             header: inout Header,
             storage: inout S
@@ -97,7 +97,7 @@
         }
 
         @inlinable
-        public static func popFront(
+        static func _popFront(
             header: inout Header,
             storage: inout S
         ) -> S.Element where S: Store.Ledgered.`Protocol` {
@@ -114,7 +114,7 @@
         }
 
         @inlinable
-        public static func pushFront(
+        static func _pushFront(
             _ element: consuming S.Element,
             header: inout Header,
             storage: inout S
@@ -129,7 +129,7 @@
         }
 
         @inlinable
-        public static func popBack(
+        static func _popBack(
             header: inout Header,
             storage: inout S
         ) -> S.Element where S: Store.Ledgered.`Protocol` {
@@ -152,7 +152,32 @@
         }
 
         @inlinable
-        public static func physicalSlot(
+        public static func push(
+            _ element: consuming S.Element,
+            to position: Buffer.Position,
+            header: inout Header,
+            storage: inout S
+        ) where S: Store.Ledgered.`Protocol` {
+            switch position {
+            case .front: _pushFront(consume element, header: &header, storage: &storage)
+            case .back: _pushBack(consume element, header: &header, storage: &storage)
+            }
+        }
+
+        @inlinable
+        public static func pop(
+            from position: Buffer.Position,
+            header: inout Header,
+            storage: inout S
+        ) -> S.Element where S: Store.Ledgered.`Protocol` {
+            switch position {
+            case .front: _popFront(header: &header, storage: &storage)
+            case .back: _popBack(header: &header, storage: &storage)
+            }
+        }
+
+        @inlinable
+        public static func slot(
             forLogical logicalIndex: Index<S.Element>,
             header: Header
         ) -> Index<S.Element> {
@@ -164,12 +189,12 @@
         }
 
         @inlinable
-        public static func deinitializeAll(
+        public static func deinitialize(
             header: inout Header,
             storage: inout S
         ) where S: Store.Ledgered.`Protocol` {
             while !header.isEmpty {
-                _ = popFront(header: &header, storage: &storage)
+                _ = _popFront(header: &header, storage: &storage)
             }
             header.head = .zero
             storage.initialization = .empty
@@ -276,13 +301,13 @@
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             if header.isFull { _grow() }
-            Self.pushBack(consume element, header: &header, storage: &storage)
+            Self._pushBack(consume element, header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _popFront() -> S.Element
         where S: Store.Ledgered.`Protocol` {
-            Self.popFront(header: &header, storage: &storage)
+            Self._popFront(header: &header, storage: &storage)
         }
 
         @usableFromInline
@@ -291,47 +316,28 @@
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             if header.isFull { _grow() }
-            Self.pushFront(consume element, header: &header, storage: &storage)
+            Self._pushFront(consume element, header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _popBack() -> S.Element
         where S: Store.Ledgered.`Protocol` {
-            Self.popBack(header: &header, storage: &storage)
+            Self._popBack(header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _removeAll()
         where S: Store.Ledgered.`Protocol` {
-            Self.deinitializeAll(header: &header, storage: &storage)
+            Self.deinitialize(header: &header, storage: &storage)
         }
 
         @inlinable
-        public mutating func pushBack<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ element: consuming Element
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            _pushBack(consume element)
-        }
-
-        @inlinable
-        public mutating func pushFront<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ element: consuming Element
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            _pushFront(consume element)
-        }
-
-        @inlinable
-        public mutating func popFront() -> S.Element
+        public mutating func pop(from position: Buffer.Position) -> S.Element
         where S: Store.Ledgered.`Protocol` {
-            _popFront()
-        }
-
-        @inlinable
-        public mutating func popBack() -> S.Element
-        where S: Store.Ledgered.`Protocol` {
-            _popBack()
+            switch position {
+            case .front: _popFront()
+            case .back: _popBack()
+            }
         }
 
         @inlinable
@@ -426,14 +432,12 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        public func withFront<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
-            precondition(!header.isEmpty, "ring: front of an empty ring")
-            return body(storage[header.head])
-        }
-
-        @inlinable
-        public func withBack<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
-            precondition(!header.isEmpty, "ring: back of an empty ring")
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
+            precondition(
+                !header.isEmpty,
+                position == .front ? "ring: front of an empty ring" : "ring: back of an empty ring"
+            )
+            guard position == .back else { return body(storage[header.head]) }
             return body(
                 storage[
                     Index.Modular.advanced(
@@ -448,13 +452,8 @@
         }
 
         @inlinable
-        public func peekFront() -> S.Element where S.Element: Copyable {
-            withFront { $0 }
-        }
-
-        @inlinable
-        public func peekBack() -> S.Element where S.Element: Copyable {
-            withBack { $0 }
+        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+            peek(at: position) { $0 }
         }
     }
 

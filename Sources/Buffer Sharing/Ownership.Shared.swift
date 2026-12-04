@@ -34,13 +34,13 @@
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
-            ensureUnique()
+            detach()
             return try unsafe Self._withMutableSpan(&box.unguarded, body)
         }
 
         @inlinable
-        public mutating func withMutableSpanAssumingUnique<Resource: Memory.Region & ~Copyable, R, Failure: Swift::Error>(
-            _ body: (inout Span<Element>.Mutable) throws(Failure) -> R
+        public mutating func withMutableSpan<Resource: Memory.Region & ~Copyable, R, Failure: Swift::Error>(
+            assumingUnique body: (inout Span<Element>.Mutable) throws(Failure) -> R
         ) throws(Failure) -> R
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
             assert(box.isUnique, "AssumingUnique on a shared box")
@@ -98,24 +98,24 @@
     extension __BufferShared where Element: ~Copyable, B: ~Copyable {
 
         @inlinable
-        public mutating func withUnique<R: ~Copyable, Failure: Swift::Error>(
+        public mutating func modify<R: ~Copyable, Failure: Swift::Error>(
             _ body: (inout B) throws(Failure) -> R
         ) throws(Failure) -> R {
-            ensureUnique()
+            detach()
             return try unsafe body(&box.unguarded)
         }
 
         @inlinable
-        public mutating func withUnique<T: ~Copyable, R: ~Copyable, Failure: Swift::Error>(
+        public mutating func modify<T: ~Copyable, R: ~Copyable, Failure: Swift::Error>(
             consuming payload: consuming T,
             _ body: (inout B, consuming T) throws(Failure) -> R
         ) throws(Failure) -> R {
-            ensureUnique()
+            detach()
             return try unsafe body(&box.unguarded, payload)
         }
 
         @inlinable
-        public func withColumn<R: ~Copyable, Failure: Swift::Error>(
+        public func read<R: ~Copyable, Failure: Swift::Error>(
             _ body: (borrowing B) throws(Failure) -> R
         ) throws(Failure) -> R {
             try unsafe body(box.unguarded)

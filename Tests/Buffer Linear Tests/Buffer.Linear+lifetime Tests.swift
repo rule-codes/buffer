@@ -83,7 +83,7 @@
                         original.append(Tracked(id, in: census))
                     }
                     copy = original.clone()
-                    original.removeAll(keepingCapacity: true)
+                    original.removeAll()
                 }
                 #expect(census.destroyed == [])
                 #expect(copy.count == .init(_unchecked: Cardinal(5)))
@@ -123,7 +123,7 @@
                 }
                 let capacity = buffer.capacity
 
-                buffer.removeAll(keepingCapacity: true)
+                buffer.removeAll()
 
                 #expect(census.destroyed.sorted() == [0, 1, 2, 3, 4])
                 let isEmpty = buffer.isEmpty
@@ -152,7 +152,7 @@
             header.count = .init(_unchecked: Cardinal(3))
             var buffer = Column<Tracked>(header: header, storage: storage)
 
-            buffer.removeAll(keepingCapacity: true)
+            buffer.removeAll()
 
             #expect(census.destroyed.sorted() == [0, 1, 2])
             let isEmpty = buffer.isEmpty
@@ -167,7 +167,7 @@
                 buffer.append(Tracked(id, in: census))
             }
 
-            buffer.removeAll(keepingCapacity: false)
+            buffer.deallocate()
 
             #expect(census.destroyed.sorted() == [0, 1, 2])
             let isEmpty = buffer.isEmpty
@@ -178,7 +178,7 @@
         func `removing all from an empty buffer changes nothing`() {
             var buffer = Column<String>(minimumCapacity: .init(_unchecked: Cardinal(4)))
 
-            buffer.removeAll(keepingCapacity: true)
+            buffer.removeAll()
 
             let isEmpty = buffer.isEmpty
             #expect(isEmpty)

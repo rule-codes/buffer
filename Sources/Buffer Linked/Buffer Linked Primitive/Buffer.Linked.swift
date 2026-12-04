@@ -3,7 +3,7 @@
     public import Memory
     public import Memory_Allocator
     public import Memory_Allocator_Pool
-    public import Buffer_Shared
+    public import Buffer_Sharing
     internal import Storage
     public import Store
 
@@ -61,34 +61,34 @@
 
         @inlinable
         public init<E: ~Copyable>(minimumCapacity: Index<E>.Count)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>> {
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             precondition(minimumCapacity > .zero, "capacity must be positive")
             let count = Int(bitPattern: minimumCapacity)
             self.init(
-                storage: S.create(slotCapacity: Index<Node<E, N>>.Count(UInt(count))),
+                storage: S.create(slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))),
                 capacity: count
             )
         }
 
         @inlinable
         package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Int)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>> {
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             guard _capacity < minimumCapacity else { return }
             let newCapacity = Swift::max(minimumCapacity, Swift::max(_capacity * 2, 4))
-            storage.grow(to: Index<Node<E, N>>.Count(UInt(newCapacity)))
+            storage.grow(to: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
             _capacity = newCapacity
         }
 
         @inlinable
-        public mutating func ensureCapacity<E: ~Copyable>(_ minimumCapacity: Int)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>> {
-            _growTo(minimumCapacity)
+        public mutating func grow<E: ~Copyable>(to minimumCapacity: Index<E>.Count)
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
+            _growTo(Int(bitPattern: minimumCapacity))
         }
 
         @inlinable
-        public mutating func reserveAdditionalCapacity<E: ~Copyable>(_ additional: Int)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>> {
-            _growTo(_count + additional)
+        public mutating func grow<E: ~Copyable>(by additional: Index<E>.Count)
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
+            _growTo(_count + Int(bitPattern: additional))
         }
     }
 
@@ -97,12 +97,12 @@
         @inlinable
         public init<E>(minimumCapacity: Index<E>.Count)
         where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>>.Shared
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             precondition(minimumCapacity > .zero, "capacity must be positive")
             let count = Int(bitPattern: minimumCapacity)
-            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>.create(
-                slotCapacity: Index<Node<E, N>>.Count(UInt(count))
+            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.create(
+                slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))
             )
             self.init(storage: .init(store), capacity: count)
         }
@@ -110,12 +110,12 @@
         @inlinable
         public init<E: ~Copyable>(minimumCapacity: Index<E>.Count)
         where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>>.Shared
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             precondition(minimumCapacity > .zero, "capacity must be positive")
             let count = Int(bitPattern: minimumCapacity)
-            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>.create(
-                slotCapacity: Index<Node<E, N>>.Count(UInt(count))
+            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.create(
+                slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))
             )
             self.init(storage: .init(store), capacity: count)
         }
@@ -123,36 +123,38 @@
         @inlinable
         package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Int)
         where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>>.Shared
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             guard _capacity < minimumCapacity else { return }
             let newCapacity = Swift::max(minimumCapacity, Swift::max(_capacity * 2, 4))
-            storage.grow(to: Index<Node<E, N>>.Count(UInt(newCapacity)))
+            storage.grow(to: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
             _capacity = newCapacity
         }
 
         @inlinable
-        public mutating func ensureCapacity<E: ~Copyable>(_ minimumCapacity: Int)
+        public mutating func grow<E: ~Copyable>(to minimumCapacity: Index<E>.Count)
         where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>>.Shared
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            _growTo(minimumCapacity)
+            _growTo(Int(bitPattern: minimumCapacity))
         }
 
         @inlinable
-        public mutating func reserveAdditionalCapacity<E: ~Copyable>(_ additional: Int)
+        public mutating func grow<E: ~Copyable>(by additional: Index<E>.Count)
         where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<E, N>>>.Shared
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            _growTo(_count + additional)
+            _growTo(_count + Int(bitPattern: additional))
         }
     }
 
     extension Buffer.Linked where S: ~Copyable {
 
         @inlinable
+        // swift-linter:disable:next compound identifier
+        // REASON: mirrors `Swift.Sequence.makeIterator()`; the move-only storage cannot conform to `Sequence`.
         public func makeIterator<E: Copyable>() -> [E].Iterator
-        where S: Store.Generational.`Protocol`, S.Element == Node<E, N> {
+        where S: Store.Generational.`Protocol`, S.Element == Buffer<E>.Node<N> {
             var elements: [E] = []
             forEach { (element: borrowing E) in elements.append(copy element) }
             return elements.makeIterator()
@@ -160,14 +162,14 @@
 
         @inlinable
         public func first<E: Copyable>() -> E?
-        where S: Store.Generational.`Protocol`, S.Element == Node<E, N> {
-            peekFront { (element: borrowing E) in copy element }
+        where S: Store.Generational.`Protocol`, S.Element == Buffer<E>.Node<N> {
+            peek(at: .front) { (element: borrowing E) in copy element }
         }
 
         @inlinable
         public func last<E: Copyable>() -> E?
-        where S: Store.Generational.`Protocol`, S.Element == Node<E, N> {
-            peekBack { (element: borrowing E) in copy element }
+        where S: Store.Generational.`Protocol`, S.Element == Buffer<E>.Node<N> {
+            peek(at: .back) { (element: borrowing E) in copy element }
         }
     }
 #endif

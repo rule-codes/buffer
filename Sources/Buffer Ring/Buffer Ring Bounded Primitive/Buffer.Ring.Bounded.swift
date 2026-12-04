@@ -110,72 +110,72 @@
         mutating func _pushBack(_ element: consuming S.Element) -> S.Element?
         where S: Store.Ledgered.`Protocol` {
             if header.isFull { return element }
-            Buffer.Ring.pushBack(consume element, header: &header, storage: &storage)
+            Buffer.Ring._pushBack(consume element, header: &header, storage: &storage)
             return nil
         }
 
         @usableFromInline
         mutating func _popFront() -> S.Element where S: Store.Ledgered.`Protocol` {
-            Buffer.Ring.popFront(header: &header, storage: &storage)
+            Buffer.Ring._popFront(header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _pushFront(_ element: consuming S.Element) -> S.Element?
         where S: Store.Ledgered.`Protocol` {
             if header.isFull { return element }
-            Buffer.Ring.pushFront(consume element, header: &header, storage: &storage)
+            Buffer.Ring._pushFront(consume element, header: &header, storage: &storage)
             return nil
         }
 
         @usableFromInline
         mutating func _popBack() -> S.Element where S: Store.Ledgered.`Protocol` {
-            Buffer.Ring.popBack(header: &header, storage: &storage)
+            Buffer.Ring._popBack(header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _removeAll() where S: Store.Ledgered.`Protocol` {
-            Buffer.Ring.deinitializeAll(header: &header, storage: &storage)
+            Buffer.Ring.deinitialize(header: &header, storage: &storage)
         }
     }
 
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
         @inlinable
-        public var push: Push.View {
+        public var push: Property<Buffer<S>.Ring.Push, Self>.Inout.Typed<S.Element> {
             mutating _read {
                 yield.init(&self)
             }
             mutating _modify {
-                var view: Push.View = .init(&self)
+                var view: Property<Buffer<S>.Ring.Push, Self>.Inout.Typed<S.Element> = .init(&self)
                 yield &view
             }
         }
 
         @inlinable
-        public var pop: Pop.View {
+        public var pop: Property<Buffer<S>.Ring.Pop, Self>.Inout.Typed<S.Element> {
             mutating _read {
                 yield.init(&self)
             }
             mutating _modify {
-                var view: Pop.View = .init(&self)
+                var view: Property<Buffer<S>.Ring.Pop, Self>.Inout.Typed<S.Element> = .init(&self)
                 yield &view
             }
         }
 
         @inlinable
-        public var peek: Peek.View {
+        public var peek: Property<Buffer<S>.Ring.Peek, Self>.Borrow.Typed<S.Element> {
             _read {
-                yield Peek.View(self)
+                yield Property<Buffer<S>.Ring.Peek, Self>.Borrow.Typed<S.Element>(self)
             }
         }
 
         @inlinable
-        public var remove: Remove.View {
+        public var remove: Property<Buffer<S>.Ring.Remove, Self>.Inout.Typed<S.Element> {
             mutating _read {
                 yield.init(&self)
             }
             mutating _modify {
-                var view: Remove.View = .init(&self)
+                var view: Property<Buffer<S>.Ring.Remove, Self>.Inout.Typed<S.Element> = .init(&self)
                 yield &view
             }
         }
@@ -215,14 +215,12 @@
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
         @inlinable
-        public func withFront<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
-            precondition(!header.isEmpty, "ring: front of an empty ring")
-            return body(storage[header.head])
-        }
-
-        @inlinable
-        public func withBack<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
-            precondition(!header.isEmpty, "ring: back of an empty ring")
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
+            precondition(
+                !header.isEmpty,
+                position == .front ? "ring: front of an empty ring" : "ring: back of an empty ring"
+            )
+            guard position == .back else { return body(storage[header.head]) }
             return body(
                 storage[
                     Index.Modular.advanced(

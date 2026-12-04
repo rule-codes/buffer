@@ -55,13 +55,13 @@
         }
 
         @inlinable
-        public func firstVacant() -> Index::Index<Bit::Bit>? {
-            Buffer.Slab.firstVacant(header: header)
+        public func vacancy() -> Index::Index<Bit::Bit>? {
+            Buffer.Slab.vacancy(header: header)
         }
 
         @inlinable
         public mutating func removeAll() {
-            Buffer.Slab.deinitializeAll(header: &box.header, storage: &box.storage)
+            Buffer.Slab.deinitialize(header: &box.header, storage: &box.storage)
         }
     }
 

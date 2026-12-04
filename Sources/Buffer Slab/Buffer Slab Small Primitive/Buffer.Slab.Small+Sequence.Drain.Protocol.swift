@@ -69,10 +69,10 @@
         }
 
         @inlinable
-        public func firstVacant() -> Index::Index<Bit::Bit>? {
+        public func vacancy() -> Index::Index<Bit::Bit>? {
             switch _storage {
-            case .heap(let buf): return buf.firstVacant()
-            case .inline(let buf): return buf.firstVacant()
+            case .heap(let buf): return buf.vacancy()
+            case .inline(let buf): return buf.vacancy()
             }
         }
 
@@ -164,7 +164,7 @@
                 _unchecked: Cardinal(UInt(Swift.max(requiredForSlot, oldCapacity * 2)))
             )
             var grown = Buffer.Slab(minimumCapacity: newCapacity)
-            old.occupiedSlots.forEach { occupied in
+            old.occupied.forEach { occupied in
                 grown.insert(old.remove(at: occupied), at: occupied)
             }
             return grown

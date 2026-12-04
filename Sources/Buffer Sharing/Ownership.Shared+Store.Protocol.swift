@@ -19,32 +19,32 @@
         public subscript(slot: Index<Element>) -> Element {
             _read { yield unsafe box.unguarded[slot] }
             _modify {
-                ensureUnique()
+                detach()
                 yield unsafe &box.unguarded[slot]
             }
         }
 
         @inlinable
         public mutating func initialize(at slot: Index<Element>, to element: consuming Element) {
-            ensureUnique()
+            detach()
             unsafe box.unguarded.initialize(at: slot, to: element)
         }
 
         @inlinable
         public mutating func move(at slot: Index<Element>) -> Element {
-            ensureUnique()
+            detach()
             return unsafe box.unguarded.move(at: slot)
         }
 
         @inlinable
         public mutating func swapAt(_ i: Index<Element>, _ j: Index<Element>) {
-            ensureUnique()
+            detach()
             unsafe box.unguarded.swapAt(i, j)
         }
 
         @inlinable
         public mutating func unshare() {
-            ensureUnique()
+            detach()
         }
     }
 

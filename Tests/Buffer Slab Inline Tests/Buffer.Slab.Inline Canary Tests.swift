@@ -144,14 +144,12 @@
 
     extension `Buffer.Slab.Inline Canary Tests` {
         @Suite
-        struct `Buffer.Slab.Header.Static - Release Isolation` {
+        struct `Buffer.Slab.Inline bitmap - Release Isolation` {
             @Test
-            func `local Header.Static bitmap set persists`() {
-                var h = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Header.Static<
-                    8
-                >()
+            func `local Inline bitmap set persists`() {
+                var h = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<8>()
                 let s2: Index::Index<Bit::Bit> = Index::Index<Bit::Bit>(Ordinal(2 as UInt))
-                h.bitmap[s2] = true
+                h.insert(42, at: s2)
                 #expect(h.isOccupied(at: s2) == true)
                 #expect(h.occupancy == 1)
             }

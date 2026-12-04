@@ -26,7 +26,7 @@
                 #expect(buffer.occupancy == 3)
 
                 var seen: [Index::Index<Bit::Bit>] = []
-                buffer.occupiedSlots.forEach { seen.append($0) }
+                buffer.occupied.forEach { seen.append($0) }
                 #expect(seen.count == 3)
                 #expect(buffer.isOccupied(at: 0) == true)
                 #expect(buffer.isOccupied(at: 1) == false)

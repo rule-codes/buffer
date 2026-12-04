@@ -35,15 +35,15 @@
         @Test
         func `insertFront and removeFront`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
-            try list.insertFront(1)
-            try list.insertFront(2)
-            try list.insertFront(3)
+            try list.insert(1, at: .front)
+            try list.insert(2, at: .front)
+            try list.insert(3, at: .front)
             let c = list.count
             #expect(c == 3)
-            #expect(list.removeFront() == 3)
-            #expect(list.removeFront() == 2)
-            #expect(list.removeFront() == 1)
-            #expect(list.removeFront() as Int? == nil)
+            #expect(list.remove(from: .front) == 3)
+            #expect(list.remove(from: .front) == 2)
+            #expect(list.remove(from: .front) == 1)
+            #expect(list.remove(from: .front) as Int? == nil)
             let empty = list.isEmpty
             #expect(empty)
         }
@@ -51,47 +51,47 @@
         @Test
         func `insertBack and removeBack`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
-            try list.insertBack(1)
-            try list.insertBack(2)
-            try list.insertBack(3)
-            #expect(list.removeBack() == 3)
-            #expect(list.removeBack() == 2)
-            #expect(list.removeBack() == 1)
-            #expect(list.removeBack() as Int? == nil)
+            try list.insert(1, at: .back)
+            try list.insert(2, at: .back)
+            try list.insert(3, at: .back)
+            #expect(list.remove(from: .back) == 3)
+            #expect(list.remove(from: .back) == 2)
+            #expect(list.remove(from: .back) == 1)
+            #expect(list.remove(from: .back) as Int? == nil)
         }
 
         @Test
         func `insertFront and removeBack`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
-            try list.insertFront(1)
-            try list.insertFront(2)
-            try list.insertFront(3)
-            #expect(list.removeBack() == 1)
-            #expect(list.removeBack() == 2)
-            #expect(list.removeBack() == 3)
+            try list.insert(1, at: .front)
+            try list.insert(2, at: .front)
+            try list.insert(3, at: .front)
+            #expect(list.remove(from: .back) == 1)
+            #expect(list.remove(from: .back) == 2)
+            #expect(list.remove(from: .back) == 3)
         }
 
         @Test
         func `insertBack and removeFront`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
-            try list.insertBack(1)
-            try list.insertBack(2)
-            try list.insertBack(3)
-            #expect(list.removeFront() == 1)
-            #expect(list.removeFront() == 2)
-            #expect(list.removeFront() == 3)
+            try list.insert(1, at: .back)
+            try list.insert(2, at: .back)
+            try list.insert(3, at: .back)
+            #expect(list.remove(from: .front) == 1)
+            #expect(list.remove(from: .front) == 2)
+            #expect(list.remove(from: .front) == 3)
         }
 
         @Test
         func `singly-linked removeBack walks`() throws {
             var list: SinglyLinked<Int> = .init(minimumCapacity: 4)
-            try list.insertBack(1)
-            try list.insertBack(2)
-            try list.insertBack(3)
-            #expect(list.removeBack() == 3)
-            #expect(list.removeBack() == 2)
-            #expect(list.removeBack() == 1)
-            #expect(list.removeBack() as Int? == nil)
+            try list.insert(1, at: .back)
+            try list.insert(2, at: .back)
+            try list.insert(3, at: .back)
+            #expect(list.remove(from: .back) == 3)
+            #expect(list.remove(from: .back) == 2)
+            #expect(list.remove(from: .back) == 1)
+            #expect(list.remove(from: .back) as Int? == nil)
             let empty = list.isEmpty
             #expect(empty)
         }
@@ -108,15 +108,15 @@
         func `forEachReversed traverses back to front`() throws {
             let list: DoublyLinked<Int> = try .init([10, 20, 30], minimumCapacity: 4)
             var visited: [Int] = []
-            list.forEachReversed { (e: borrowing Int) in visited.append(copy e) }
+            list.forEach(from: .back) { (e: borrowing Int) in visited.append(copy e) }
             #expect(visited == [30, 20, 10])
         }
 
         @Test
         func `peekFront and peekBack`() throws {
             let list: DoublyLinked<Int> = try .init([10, 20, 30], minimumCapacity: 4)
-            let front = list.peekFront { (e: borrowing Int) in copy e }
-            let back = list.peekBack { (e: borrowing Int) in copy e }
+            let front = list.peek(at: .front) { (e: borrowing Int) in copy e }
+            let back = list.peek(at: .back) { (e: borrowing Int) in copy e }
             #expect(front == 10)
             #expect(back == 30)
             let c = list.count
@@ -126,26 +126,26 @@
         @Test
         func `growth preserves elements and order`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
-            try list.insertBack(1)
-            try list.insertBack(2)
+            try list.insert(1, at: .back)
+            try list.insert(2, at: .back)
             let full = list.isFull
             #expect(full)
-            list.ensureCapacity(8)
+            list.grow(to: 8)
             let cap = list.capacity
             #expect(cap >= 8)
-            try list.insertBack(3)
+            try list.insert(3, at: .back)
             var visited: [Int] = []
             list.forEach { (e: borrowing Int) in visited.append(copy e) }
             #expect(visited == [1, 2, 3])
-            #expect(list.removeBack() == 3)
-            #expect(list.removeFront() == 1)
+            #expect(list.remove(from: .back) == 3)
+            #expect(list.remove(from: .front) == 1)
         }
 
         @Test
         func `reserveAdditionalCapacity grows relative to count`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
-            try list.insertBack(1)
-            list.reserveAdditionalCapacity(7)
+            try list.insert(1, at: .back)
+            list.grow(by: 7)
             let cap = list.capacity
             #expect(cap >= 8)
             let c = list.count
@@ -155,11 +155,11 @@
         @Test
         func `insert past capacity throws capacityExceeded`() throws {
             var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
-            try list.insertBack(1)
-            try list.insertBack(2)
+            try list.insert(1, at: .back)
+            try list.insert(2, at: .back)
             var didThrow = false
             do throws(DoublyLinked<Int>.Error) {
-                try list.insertBack(3)
+                try list.insert(3, at: .back)
             } catch {
                 didThrow = error == .capacityExceeded
             }
@@ -176,8 +176,8 @@
             let empty = list.isEmpty
             #expect(c == 0)
             #expect(empty)
-            try list.insertBack(9)
-            #expect(list.removeFront() == 9)
+            try list.insert(9, at: .back)
+            #expect(list.remove(from: .front) == 9)
         }
 
         @Test
@@ -185,14 +185,14 @@
             var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
             let c0 = list.count
             #expect(c0 == 0)
-            try list.insertFront(1)
-            try list.insertBack(2)
+            try list.insert(1, at: .front)
+            try list.insert(2, at: .back)
             let c2 = list.count
             #expect(c2 == 2)
-            _ = list.removeFront() as Int?
+            _ = list.remove(from: .front) as Int?
             let c1 = list.count
             #expect(c1 == 1)
-            _ = list.removeBack() as Int?
+            _ = list.remove(from: .back) as Int?
             let cEnd = list.count
             let empty = list.isEmpty
             #expect(cEnd == 0)
@@ -204,9 +204,9 @@
             Probe.reset()
             do {
                 var list: DoublyLinked<Item> = .init(minimumCapacity: 4)
-                try list.insertBack(Item(1, value: 10))
-                try list.insertBack(Item(2, value: 20))
-                try list.insertFront(Item(3, value: 30))
+                try list.insert(Item(1, value: 10), at: .back)
+                try list.insert(Item(2, value: 20), at: .back)
+                try list.insert(Item(3, value: 30), at: .front)
                 let mid = Probe.destroyed
                 #expect(mid.isEmpty)
             }
@@ -219,9 +219,9 @@
             Probe.reset()
             do {
                 var list: DoublyLinked<Item> = .init(minimumCapacity: 4)
-                try list.insertBack(Item(7, value: 70))
-                try list.insertBack(Item(8, value: 80))
-                guard let taken = list.removeFront() as Item? else {
+                try list.insert(Item(7, value: 70), at: .back)
+                try list.insert(Item(8, value: 80), at: .back)
+                guard let taken = list.remove(from: .front) as Item? else {
                     Issue.record("expected an element")
                     return
                 }
@@ -242,10 +242,10 @@
             Probe.reset()
             do {
                 var list: SinglyLinked<Item> = .init(minimumCapacity: 2)
-                try list.insertFront(Item(4, value: 40))
-                let v = list.peekFront { (e: borrowing Item) in e.value }
+                try list.insert(Item(4, value: 40), at: .front)
+                let v = list.peek(at: .front) { (e: borrowing Item) in e.value }
                 #expect(v == 40)
-                guard let taken = list.removeFront() as Item? else {
+                guard let taken = list.remove(from: .front) as Item? else {
                     Issue.record("expected an element")
                     return
                 }

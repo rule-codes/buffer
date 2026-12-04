@@ -26,7 +26,7 @@
         package mutating func _drain(_ body: (consuming S.Element) -> Void)
         where S: Store.Ledgered.`Protocol` {
             while !header.isEmpty {
-                body(Self.popFront(header: &header, storage: &storage))
+                body(Self._popFront(header: &header, storage: &storage))
             }
             header.head = .zero
             storage.initialization = .empty

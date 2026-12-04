@@ -45,11 +45,13 @@
 
             #expect(header.count == .init(_unchecked: Cardinal(2)))
 
-            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.consumeBack(
+            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.remove(
+                from: .back,
                 header: &header,
                 storage: &storage
             )
-            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.consumeBack(
+            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.remove(
+                from: .back,
                 header: &header,
                 storage: &storage
             )
@@ -86,16 +88,16 @@
             )
 
             let first = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                .removeFirst(header: &header, storage: &storage)
+                .remove(from: .front, header: &header, storage: &storage)
             #expect(first == 10)
             #expect(header.count == .init(_unchecked: Cardinal(2)))
 
             let second = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                .removeFirst(header: &header, storage: &storage)
+                .remove(from: .front, header: &header, storage: &storage)
             #expect(second == 20)
 
             let third = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                .removeFirst(header: &header, storage: &storage)
+                .remove(from: .front, header: &header, storage: &storage)
             #expect(third == 30)
 
             #expect(header.isEmpty)
@@ -124,12 +126,12 @@
             )
 
             let last = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                .consumeBack(header: &header, storage: &storage)
+                .remove(from: .back, header: &header, storage: &storage)
             #expect(last == 20)
             #expect(header.count == .init(_unchecked: Cardinal(1)))
 
             let first = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                .consumeBack(header: &header, storage: &storage)
+                .remove(from: .back, header: &header, storage: &storage)
             #expect(first == 10)
             #expect(header.isEmpty)
 
@@ -162,7 +164,7 @@
                 storage: &storage
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.deinitializeAll(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.deinitialize(
                 header: &header,
                 storage: &storage
             )
@@ -196,7 +198,7 @@
                 Issue.record("Expected .one")
             }
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.deinitializeAll(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.deinitialize(
                 header: &header,
                 storage: &storage
             )
@@ -220,7 +222,8 @@
                 header: &header,
                 storage: &storage
             )
-            let v = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.consumeBack(
+            let v = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.remove(
+                from: .back,
                 header: &header,
                 storage: &storage
             )

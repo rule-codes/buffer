@@ -8,7 +8,7 @@
 
     #if DEBUG
 
-        import Buffer_Shared
+        import Buffer_Sharing
         import Buffer
         import Buffer_Linear
         import Storage
@@ -38,7 +38,7 @@
                             var a: SharedColumn<Int> = makeShared(capacity: 4)
                             a.append(1)
                             let b = a
-                            a.appendAssumingUnique(2)
+                            a.append(assumingUnique: 2)
                             _ = b
                         }
                     }
@@ -51,7 +51,7 @@
                             var a: SharedColumn<Int> = makeShared(capacity: 4)
                             a.append(1)
                             let b = a
-                            _ = a.removeLastAssumingUnique()
+                            _ = a.remove(assumingUnique: .back)
                             _ = b
                         }
                     }
@@ -64,9 +64,9 @@
                             var a: SharedColumn<Int> = makeShared(capacity: 4)
                             a.append(1)
                             let b = a
-                            a.withMutableSpanAssumingUnique { span in
+                            a.withMutableSpan(assumingUnique: { span in
                                 span[0] = 99
-                            }
+                            })
                             _ = b
                         }
                     }
@@ -75,12 +75,12 @@
                 @Test
                 func `assumingUnique spellings succeed on a truly unique box`() {
                     var a: SharedColumn<Int> = makeShared(capacity: 4)
-                    a.appendAssumingUnique(1)
-                    a.appendAssumingUnique(2)
-                    a.withMutableSpanAssumingUnique { span in
+                    a.append(assumingUnique: 1)
+                    a.append(assumingUnique: 2)
+                    a.withMutableSpan(assumingUnique: { span in
                         span[0] = 10
-                    }
-                    let last = a.removeLastAssumingUnique()
+                    })
+                    let last = a.remove(assumingUnique: .back)
                     #expect(last == 2)
                     let first = a[.zero]
                     #expect(first == 10)
@@ -93,8 +93,8 @@
                     var a: SharedColumn<Int> = makeShared(capacity: 4)
                     a.append(1)
                     let b = a
-                    a.ensureUnique()
-                    a.appendAssumingUnique(2)
+                    a.detach()
+                    a.append(assumingUnique: 2)
                     let aCount = a.count
                     let bCount = b.count
                     #expect(aCount == Tagged<Int, Cardinal>(2))

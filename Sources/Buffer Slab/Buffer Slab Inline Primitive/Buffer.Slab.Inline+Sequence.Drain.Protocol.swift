@@ -66,9 +66,9 @@
         }
 
         @inlinable
-        public func firstVacant() -> Index::Index<Bit::Bit>? {
+        public func vacancy() -> Index::Index<Bit::Bit>? {
             guard
-                let slot = box.firstVacant(
+                let slot = box.vacancy(
                     max: Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(wordCount)))
                 )
             else { return nil }

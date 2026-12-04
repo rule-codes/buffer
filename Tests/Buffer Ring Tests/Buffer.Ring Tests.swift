@@ -181,7 +181,7 @@
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring([
                 10, 20, 30,
             ])
-            let value = buffer.withFront { $0 }
+            let value = buffer.peek(at: .front) { $0 }
             #expect(value == 10)
             #expect(buffer.count.underlying.rawValue == 3)
         }
@@ -191,7 +191,7 @@
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring([
                 10, 20, 30,
             ])
-            let value = buffer.withBack { $0 }
+            let value = buffer.peek(at: .back) { $0 }
             #expect(value == 30)
             #expect(buffer.count.underlying.rawValue == 3)
         }

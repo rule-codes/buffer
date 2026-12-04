@@ -15,12 +15,12 @@
         public typealias Element = S.Element
 
         @_implements(Sequenceable,Iterator)
-        public typealias SequenceableIterator = Buffer<S>.Linear.Bounded.Scalar
+        public typealias SequenceableIterator = Buffer<S>.Linear.Scalar
 
         @inlinable
         @_implements(Sequenceable,makeIterator())
-        public consuming func sequenceableMakeIterator() -> Buffer<S>.Linear.Bounded.Scalar {
-            Buffer<S>.Linear.Bounded.Scalar(self)
+        public consuming func sequenceableMakeIterator() -> Buffer<S>.Linear.Scalar {
+            Buffer<S>.Linear.Scalar(Buffer<S>.Linear(header: header, storage: storage))
         }
     }
 #endif

@@ -37,4 +37,16 @@
             base.value._removeAll()
         }
     }
+
+    extension Property.Inout.Typed where Base: ~Copyable, Element: ~Copyable {
+
+        @inlinable
+        public mutating func all<Resource: Memory.Growable & ~Copyable>()
+        where
+            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Remove,
+            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded
+        {
+            base.value._removeAll()
+        }
+    }
 #endif

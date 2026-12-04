@@ -77,38 +77,38 @@
         @usableFromInline
         mutating func _removeFirst<E: ~Copyable, Resource: Memory.Growable & ~Copyable>() -> E
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            Buffer.Linear.removeFirst(header: &header, storage: &storage)
+            Buffer.Linear.remove(from: .front, header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _removeLast<E: ~Copyable, Resource: Memory.Growable & ~Copyable>() -> E
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            Buffer.Linear.consumeBack(header: &header, storage: &storage)
+            Buffer.Linear.remove(from: .back, header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>()
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            Buffer.Linear.deinitializeAll(header: &header, storage: &storage)
+            Buffer.Linear.deinitialize(header: &header, storage: &storage)
         }
     }
 
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
         @inlinable
-        public var peek: Peek.View {
+        public var peek: Property<Buffer<S>.Linear.Peek, Self>.Borrow.Typed<S.Element> {
             _read {
-                yield Peek.View(self)
+                yield Property<Buffer<S>.Linear.Peek, Self>.Borrow.Typed<S.Element>(self)
             }
         }
 
         @inlinable
-        public var remove: Remove.View {
+        public var remove: Property<Buffer<S>.Linear.Remove, Self>.Inout.Typed<S.Element> {
             mutating _read {
                 yield.init(&self)
             }
             mutating _modify {
-                var view: Remove.View = .init(&self)
+                var view: Property<Buffer<S>.Linear.Remove, Self>.Inout.Typed<S.Element> = .init(&self)
                 yield &view
             }
         }

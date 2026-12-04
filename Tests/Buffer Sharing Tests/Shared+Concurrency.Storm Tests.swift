@@ -8,7 +8,7 @@
     import Memory_Allocator
     import Memory_Small
     import Ordinal
-    import Buffer_Shared
+    import Buffer_Sharing
     import Property
     import Storage
     import Synchronization
@@ -76,7 +76,7 @@
                             var mine = frozen
                             (0..<99).forEach { k in
                                 mine.append(t &* 1000 &+ k)
-                                if k % 3 == 0 { _ = mine.removeLast() }
+                                if k % 3 == 0 { _ = mine.remove(from: .back) }
                             }
 
                             let n = mine.count
@@ -113,7 +113,7 @@
                                     model.append(t &+ k)
 
                                 case 2 where model.count > 1:
-                                    let got = mine.removeLast()
+                                    let got = mine.remove(from: .back)
                                     let want = model.removeLast()
                                     good = good && (got == want)
 

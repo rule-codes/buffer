@@ -5,7 +5,7 @@
     public import Memory_Allocator
     public import Memory_Allocator_Protocol
     import Memory_Small
-    public import Ordinal
+    import Ordinal
     public import Ownership
     public import Property
     import Span
@@ -83,13 +83,8 @@
         }
 
         @inlinable
-        public mutating func removeFirst() -> S.Element {
-            _removeFirst()
-        }
-
-        @inlinable
-        public mutating func removeLast() -> S.Element {
-            _removeLast()
+        public mutating func remove(from position: Buffer.Position) -> S.Element {
+            Self.remove(from: position, header: &header, storage: &storage)
         }
 
         @inlinable
@@ -98,16 +93,10 @@
         }
 
         @inlinable
-        public mutating func removeAll<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            keepingCapacity: Bool
-        )
+        public mutating func deallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>()
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            storage.initialization = header.initialization
-            storage.deinitialize(range: Swift::Range(start: .zero, count: header.count))
-            header.count = .zero
-            if !keepingCapacity {
-                self = Buffer.Linear(minimumCapacity: Tagged<Element, Cardinal>.zero)
-            }
+            removeAll()
+            self = Buffer.Linear(minimumCapacity: Tagged<Element, Cardinal>.zero)
         }
 
         @inlinable
@@ -140,17 +129,17 @@
 
         @usableFromInline
         mutating func _removeFirst() -> S.Element {
-            Self.removeFirst(header: &header, storage: &storage)
+            Self.remove(from: .front, header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _removeLast() -> S.Element {
-            Self.consumeBack(header: &header, storage: &storage)
+            Self.remove(from: .back, header: &header, storage: &storage)
         }
 
         @usableFromInline
         mutating func _removeAll() {
-            Self.deinitializeAll(header: &header, storage: &storage)
+            Self.deinitialize(header: &header, storage: &storage)
         }
     }
 
@@ -202,6 +191,15 @@
             Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
         {
             base.value._removeAll()
+        }
+    }
+
+    extension Buffer.Linear where S: Store.Ledgered.`Protocol` & ~Copyable {
+
+        @inlinable
+        public mutating func removeAll() {
+            storage.initialization = header.initialization
+            _removeAll()
         }
     }
 #endif

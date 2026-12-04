@@ -50,7 +50,7 @@
                     .init(capacity: 4)
                 header.bitmap[0] = true
                 header.bitmap[1] = true
-                let vacant = header.firstVacant(max: header.bitmap.capacity.maximum)
+                let vacant = header.vacancy(max: header.bitmap.capacity.maximum)
                 #expect(vacant == 2)
             }
 
@@ -62,7 +62,7 @@
                 header.bitmap[1] = true
                 header.bitmap[2] = true
                 header.bitmap[3] = true
-                let vacant = header.firstVacant(max: header.bitmap.capacity.maximum)
+                let vacant = header.vacancy(max: header.bitmap.capacity.maximum)
                 #expect(vacant == nil)
             }
         }

@@ -44,22 +44,22 @@
     extension Store.Initialization where Element: ~Copyable & ~Escapable {
 
         @inlinable
-        public init<S: Store.`Protocol` & ~Copyable, let capacity: Int>(
-            _ header: Buffer<S>.Ring.Header.Cyclic<capacity>
+        public init<S: Store.`Protocol` & ~Copyable, let slots: Int>(
+            _ header: Buffer<S>.Ring.Static<slots>
         ) where S.Element == Element {
             if header.count == .zero {
                 self = .empty
                 return
             }
 
-            let slotCapacity = Buffer<S>.Ring.Header.Cyclic<capacity>.slotCapacity
+            let capacity = Buffer<S>.Ring.Static<slots>.capacity
             let headIndex = header.head.map { $0.position }
             let tail = (headIndex + header.count)
 
-            if tail <= Index<Element>(_unchecked: Ordinal(slotCapacity.underlying)) {
+            if tail <= Index<Element>(_unchecked: Ordinal(capacity.underlying)) {
                 self = .one((headIndex)..<((headIndex) + header.count))
             } else {
-                let firstCount = slotCapacity.subtract.saturating(
+                let firstCount = capacity.subtract.saturating(
                     Tagged<Element, Cardinal>(_unchecked: Cardinal(headIndex.ordinal))
                 )
                 self = .two(

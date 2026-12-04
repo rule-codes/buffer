@@ -47,7 +47,7 @@
         }
 
         @inlinable
-        public static func forEachOccupied(
+        public static func forEach(
             header: borrowing Header,
             storage: borrowing S,
             _ body: (Index<S.Element>) -> Void
@@ -58,14 +58,14 @@
         }
 
         @inlinable
-        public static func firstVacant(
+        public static func vacancy(
             header: borrowing Header
         ) -> Index::Index<Bit::Bit>? {
-            header.firstVacant(max: header.bitmap.capacity.maximum)
+            header.vacancy(max: header.bitmap.capacity.maximum)
         }
 
         @inlinable
-        public static func deinitializeAll(
+        public static func deinitialize(
             header: inout Header,
             storage: inout S
         ) {

@@ -8,7 +8,7 @@
     import Memory_Allocator
     import Memory_Small
     import Ordinal
-    import Buffer_Shared
+    import Buffer_Sharing
     import Property
     import Storage
     import Tagged
@@ -124,9 +124,9 @@
             Probe.reset()
             do {
                 var a: SharedColumn<Item> = makeSharedMoveOnly(capacity: 2)
-                a.appendAssumingUnique(Item(5, value: 50))
-                a.appendAssumingUnique(Item(6, value: 60))
-                let taken = a.removeLastAssumingUnique()
+                a.append(assumingUnique: Item(5, value: 50))
+                a.append(assumingUnique: Item(6, value: 60))
+                let taken = a.remove(assumingUnique: .back)
                 let tid = taken.id
                 #expect(tid == 6)
                 _ = consume taken
@@ -152,7 +152,7 @@
             var h2 = Hasher()
             a.hash(into: &h1)
             var a2 = a
-            a2.ensureUnique()
+            a2.detach()
             a2.hash(into: &h2)
             #expect(h1.finalize() == h2.finalize())
         }

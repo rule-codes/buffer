@@ -5,7 +5,7 @@
     import Memory
     import Memory_Allocator
     import Memory_Small
-    import Buffer_Shared
+    import Buffer_Sharing
     import Storage
     import Tagged
     import Testing
@@ -95,7 +95,7 @@
                 let census = Census()
                 do {
                     var column = shared(of: 0..<4, capacity: 0, census)
-                    let removed = column.removeLast()
+                    let removed = column.remove(from: .back)
                     _ = consume column
                     #expect(census.destroyed.sorted() == [0, 1, 2])
                     #expect(removed.id == 3)
@@ -110,7 +110,7 @@
                     let first = shared(of: 0..<5, capacity: 0, census)
                     var second = first
                     do {
-                        let removed = second.removeLast()
+                        let removed = second.remove(from: .back)
                         #expect(removed.id == 4)
                     }
                     let alive = census.destroyed.isEmpty
@@ -143,9 +143,9 @@
                 do {
                     var column = SharedColumn<Token>(Column<Token>(minimumCapacity: .zero))
                     (0..<40).forEach { id in
-                        column.appendAssumingUnique(Token(id: id, census: census))
+                        column.append(assumingUnique: Token(id: id, census: census))
                     }
-                    let taken = column.removeLastAssumingUnique()
+                    let taken = column.remove(assumingUnique: .back)
                     _ = consume taken
                     #expect(census.destroyed == [39])
                     _ = consume column

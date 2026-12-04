@@ -6,13 +6,31 @@
     extension Buffer.Linked where S: Store.Generational.`Protocol`, S: ~Copyable {
 
         @inlinable
-        public mutating func insertFront<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
-        where S.Element == Node<E, N> {
+        public mutating func insert<E: ~Copyable>(_ element: consuming E, at position: Buffer.Position) throws(Self.Error)
+        where S.Element == Buffer<E>.Node<N> {
+            switch position {
+            case .front: try _insertFront(element)
+            case .back: try _insertBack(element)
+            }
+        }
+
+        @inlinable
+        public mutating func remove<E: ~Copyable>(from position: Buffer.Position) -> E?
+        where S.Element == Buffer<E>.Node<N> {
+            switch position {
+            case .front: _removeFront()
+            case .back: _removeBack()
+            }
+        }
+
+        @inlinable
+        mutating func _insertFront<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
+        where S.Element == Buffer<E>.Node<N> {
             guard _count < _capacity else { throw .capacityExceeded }
             storage.unshare()
             var links = InlineArray<N, Store.Generational.Handle?>(repeating: nil)
             links[0] = head
-            let handle = storage.insert(Node(element: element, links: links))
+            let handle = storage.insert(Buffer<E>.Node<N>(element: element, links: links))
             if N >= 2, let old = head {
                 storage[old].links[1] = handle
             }
@@ -22,13 +40,13 @@
         }
 
         @inlinable
-        public mutating func insertBack<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
-        where S.Element == Node<E, N> {
+        mutating func _insertBack<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
+        where S.Element == Buffer<E>.Node<N> {
             guard _count < _capacity else { throw .capacityExceeded }
             storage.unshare()
             var links = InlineArray<N, Store.Generational.Handle?>(repeating: nil)
             if N >= 2 { links[1] = tail }
-            let handle = storage.insert(Node(element: element, links: links))
+            let handle = storage.insert(Buffer<E>.Node<N>(element: element, links: links))
             if let old = tail {
                 storage[old].links[0] = handle
             }
@@ -38,8 +56,8 @@
         }
 
         @inlinable
-        public mutating func removeFront<E: ~Copyable>() -> E?
-        where S.Element == Node<E, N> {
+        mutating func _removeFront<E: ~Copyable>() -> E?
+        where S.Element == Buffer<E>.Node<N> {
             guard let handle = head else { return nil }
             storage.unshare()
             let next = storage[handle].links[0]
@@ -54,8 +72,8 @@
         }
 
         @inlinable
-        public mutating func removeBack<E: ~Copyable>() -> E?
-        where S.Element == Node<E, N> {
+        mutating func _removeBack<E: ~Copyable>() -> E?
+        where S.Element == Buffer<E>.Node<N> {
             guard let handle = tail else { return nil }
             storage.unshare()
             let previous: Store.Generational.Handle?
@@ -86,8 +104,8 @@
 
         @inlinable
         public mutating func removeAll<E: ~Copyable>()
-        where S.Element == Node<E, N> {
-            while removeFront() as E? != nil {}
+        where S.Element == Buffer<E>.Node<N> {
+            while _removeFront() as E? != nil {}
         }
     }
 
@@ -97,7 +115,7 @@
         public func forEach<E: ~Copyable, Failure: Swift::Error>(
             _ body: (borrowing E) throws(Failure) -> Void
         ) throws(Failure)
-        where S.Element == Node<E, N> {
+        where S.Element == Buffer<E>.Node<N> {
             var cursor = head
             while let handle = cursor {
                 try body(storage[handle].element)
@@ -106,11 +124,13 @@
         }
 
         @inlinable
-        public func forEachReversed<E: ~Copyable, Failure: Swift::Error>(
+        public func forEach<E: ~Copyable, Failure: Swift::Error>(
+            from position: Buffer.Position,
             _ body: (borrowing E) throws(Failure) -> Void
         ) throws(Failure)
-        where S.Element == Node<E, N> {
-            precondition(N >= 2, "forEachReversed requires N >= 2 (doubly-linked)")
+        where S.Element == Buffer<E>.Node<N> {
+            guard position == .back else { return try forEach(body) }
+            precondition(N >= 2, "forEach(from: .back) requires N >= 2 (doubly-linked)")
             var cursor = tail
             while let handle = cursor {
                 try body(storage[handle].element)
@@ -122,20 +142,12 @@
     extension Buffer.Linked where S: Store.Generational.`Protocol`, S: ~Copyable {
 
         @inlinable
-        public func peekFront<E: ~Copyable, R, Failure: Swift::Error>(
+        public func peek<E: ~Copyable, R, Failure: Swift::Error>(
+            at position: Buffer.Position,
             _ body: (borrowing E) throws(Failure) -> R
         ) throws(Failure) -> R?
-        where S.Element == Node<E, N> {
-            guard let handle = head else { return nil }
-            return try body(storage[handle].element)
-        }
-
-        @inlinable
-        public func peekBack<E: ~Copyable, R, Failure: Swift::Error>(
-            _ body: (borrowing E) throws(Failure) -> R
-        ) throws(Failure) -> R?
-        where S.Element == Node<E, N> {
-            guard let handle = tail else { return nil }
+        where S.Element == Buffer<E>.Node<N> {
+            guard let handle = position == .front ? head : tail else { return nil }
             return try body(storage[handle].element)
         }
     }

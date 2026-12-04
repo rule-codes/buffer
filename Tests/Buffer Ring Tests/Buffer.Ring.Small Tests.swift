@@ -26,13 +26,13 @@
             var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 4)
 
             (1...16).forEach { value in
-                ring.pushBack(value)
+                ring.push.back(value)
             }
             #expect(ring.count.underlying.rawValue == 16)
 
             var expected = 1
             while ring.count > .zero {
-                let element = ring.popFront()
+                let element = ring.pop(from: .front)
                 #expect(element == expected)
                 expected += 1
             }
@@ -42,9 +42,9 @@
         @Test
         func `consuming .drain (form-1) over Memory.Small<64>`() {
             var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 2)
-            ring.pushBack(100)
-            ring.pushBack(200)
-            ring.pushBack(300)
+            ring.push.back(100)
+            ring.push.back(200)
+            ring.push.back(300)
             #expect(ring.count.underlying.rawValue == 3)
 
             var seen: [Int] = []
@@ -59,14 +59,14 @@
             var header = Buffer<SmallColumn>.Ring.Header(capacity: capacity)
             var storage = SmallColumn.create(minimumCapacity: capacity)
 
-            Buffer<SmallColumn>.Ring.pushBack(1, header: &header, storage: &storage)
-            Buffer<SmallColumn>.Ring.pushBack(2, header: &header, storage: &storage)
+            Buffer<SmallColumn>.Ring.push(1, to: .back, header: &header, storage: &storage)
+            Buffer<SmallColumn>.Ring.push(2, to: .back, header: &header, storage: &storage)
             #expect(header.count.underlying.rawValue == 2)
 
-            let first = Buffer<SmallColumn>.Ring.popFront(header: &header, storage: &storage)
+            let first = Buffer<SmallColumn>.Ring.pop(from: .front, header: &header, storage: &storage)
             #expect(first == 1)
 
-            Buffer<SmallColumn>.Ring.deinitializeAll(header: &header, storage: &storage)
+            Buffer<SmallColumn>.Ring.deinitialize(header: &header, storage: &storage)
             let headerIsEmpty = header.isEmpty
             #expect(headerIsEmpty)
 

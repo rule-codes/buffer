@@ -9,7 +9,7 @@
     import Memory_Allocator
     import Memory_Small
     import Ordinal
-    import Buffer_Shared
+    import Buffer_Sharing
     import Property
     import Storage
     import Tagged

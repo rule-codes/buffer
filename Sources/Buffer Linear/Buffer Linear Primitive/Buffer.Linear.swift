@@ -66,11 +66,15 @@
         }
 
         @inlinable
-        public static func removeFirst(
+        public static func remove(
+            from position: Buffer.Position,
             header: inout Header,
             storage: inout S
         ) -> S.Element {
-            S.linearRemoveFirst(count: &header.count, storage: &storage)
+            switch position {
+            case .front: S.linearRemoveFirst(count: &header.count, storage: &storage)
+            case .back: S.linearConsumeBack(count: &header.count, storage: &storage)
+            }
         }
 
         @inlinable
@@ -92,14 +96,6 @@
         }
 
         @inlinable
-        public static func consumeBack(
-            header: inout Header,
-            storage: inout S
-        ) -> S.Element {
-            S.linearConsumeBack(count: &header.count, storage: &storage)
-        }
-
-        @inlinable
         public static func swap(
             at i: Index<S.Element>,
             with j: Index<S.Element>,
@@ -109,7 +105,7 @@
         }
 
         @inlinable
-        public static func deinitializeAll(
+        public static func deinitialize(
             header: inout Header,
             storage: inout S
         ) {

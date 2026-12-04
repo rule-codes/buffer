@@ -46,4 +46,25 @@
             base.value._popBack()
         }
     }
+
+    extension Property.Inout.Typed where Base: ~Copyable, Element: ~Copyable {
+
+        @inlinable
+        public mutating func front<Resource: Memory.Growable & ~Copyable>() -> Element
+        where
+            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Pop,
+            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded
+        {
+            base.value._popFront()
+        }
+
+        @inlinable
+        public mutating func back<Resource: Memory.Growable & ~Copyable>() -> Element
+        where
+            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Pop,
+            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded
+        {
+            base.value._popBack()
+        }
+    }
 #endif

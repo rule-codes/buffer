@@ -65,7 +65,7 @@
                 )
 
                 var visited: [UInt] = []
-                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.forEachOccupied(
+                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.forEach(
                     header: header,
                     storage: storage
                 ) { storageIndex in
@@ -74,7 +74,7 @@
 
                 #expect(visited.sorted() == [1, 5])
 
-                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.deinitializeAll(
+                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.deinitialize(
                     header: &header,
                     storage: &storage
                 )
@@ -88,7 +88,7 @@
                 header.bitmap[1] = true
 
                 let vacant = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab
-                    .firstVacant(header: header)
+                    .vacancy(header: header)
                 #expect(vacant == 2)
             }
 
@@ -119,7 +119,7 @@
                     storage: &storage
                 )
 
-                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.deinitializeAll(
+                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.deinitialize(
                     header: &header,
                     storage: &storage
                 )

@@ -8,7 +8,7 @@
     import Memory_Allocator
     import Memory_Small
     import Ordinal
-    import Buffer_Shared
+    import Buffer_Sharing
     import Property
     import Storage
     import Synchronization
@@ -72,7 +72,7 @@
                                 return acc
                             }
                             let sharedBefore = (mine._boxID == frozen._boxID)
-                            mine.withUnique { column in
+                            mine.modify { column in
                                 column.append(40 &+ t)
                             }
                             let diverged = (mine._boxID != frozen._boxID)
@@ -105,7 +105,7 @@
                             var good = true
                             for _ in 0..<200 {
                                 let stillShared = (mine._boxID == frozen._boxID)
-                                let viaColumn = mine.withColumn { column in
+                                let viaColumn = mine.read { column in
                                     column.count == Tagged<Int, Cardinal>(2)
                                 }
                                 let viaSpan = mine.withSpan { span in
@@ -135,7 +135,7 @@
                     for t in 0..<width {
                         group.addTask {
                             var mine = frozen
-                            mine.withUnique(consuming: 90 &+ t) { column, value in
+                            mine.modify(consuming: 90 &+ t) { column, value in
                                 column.append(value)
                             }
                             return mine.withSpan { span in
@@ -164,12 +164,12 @@
                     for t in 0..<12 {
                         group.addTask {
                             var column: SharedColumn<Item> = makeSharedMoveOnly(capacity: 8)
-                            column.appendAssumingUnique(Item(t &* 10))
-                            column.appendAssumingUnique(Item(t &* 10 &+ 1))
-                            column.withUnique { buffer in
+                            column.append(assumingUnique: Item(t &* 10))
+                            column.append(assumingUnique: Item(t &* 10 &+ 1))
+                            column.modify { buffer in
                                 buffer.append(Item(t &* 10 &+ 2))
                             }
-                            let took = column.removeLastAssumingUnique()
+                            let took = column.remove(assumingUnique: .back)
                             let tookID = took.id
                             _ = consume took
                             let n = column.count

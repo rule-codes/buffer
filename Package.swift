@@ -13,14 +13,13 @@ let package = Package(
     ],
     products: [
         .library(name: "Buffer", targets: ["Buffer"]),
-        .library(name: "Buffer Foundation Integration", targets: ["Buffer Foundation Integration"]),
         .library(name: "Buffer Test Support", targets: ["Buffer Test Support"]),
         .library(name: "Buffer Linear", targets: ["Buffer Linear"]),
         .library(name: "Buffer Ring", targets: ["Buffer Ring"]),
         .library(name: "Buffer Slab", targets: ["Buffer Slab"]),
         .library(name: "Buffer Slots", targets: ["Buffer Slots"]),
         .library(name: "Buffer Linked", targets: ["Buffer Linked"]),
-        .library(name: "Buffer Shared", targets: ["Buffer Shared"]),
+        .library(name: "Buffer Sharing", targets: ["Buffer Sharing"]),
         .library(name: "Buffer Storage", targets: ["Buffer Storage"]),
     ],
     traits: [
@@ -85,35 +84,12 @@ let package = Package(
             path: "Sources/Buffer"
         ),
         .target(
-            name: "Buffer Foundation Integration",
-            dependencies: [
-                .target(name: "Buffer"),
-            ],
-            path: "Sources/Buffer Foundation Integration"
-        ),
-        .target(
             name: "Buffer Test Support",
             dependencies: [
                 .target(name: "Buffer"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Sequence", package: "sequence"),
-                .product(name: "Iterator", package: "iterator"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Span", package: "span"),
-                .product(name: "Ownership", package: "ownership"),
                 .target(name: "Buffer Linear"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Small", package: "memory"),
                 .target(name: "Buffer Ring"),
-                .product(name: "Carrier", package: "carrier"),
-                .product(name: "Property", package: "property"),
                 .target(name: "Buffer Slab"),
-                .product(name: "Bit Vector Bounded", package: "bit"),
                 .target(name: "Buffer Slots"),
                 .target(name: "Buffer Linked"),
             ],
@@ -393,7 +369,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory Allocator Pool", package: "memory"),
-                .target(name: "Buffer Shared"),
+                .target(name: "Buffer Sharing"),
                 .product(name: "Storage", package: "storage"),
                 .target(name: "Buffer Storage"),
             ],
@@ -408,7 +384,7 @@ let package = Package(
             path: "Tests/Buffer Linked Tests"
         ),
         .target(
-            name: "Buffer Shared",
+            name: "Buffer Sharing",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -431,14 +407,14 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory"),
                 .target(name: "Buffer Storage"),
             ],
-            path: "Sources/Buffer Shared"
+            path: "Sources/Buffer Sharing"
         ),
         .testTarget(
-            name: "Buffer Shared Tests",
+            name: "Buffer Sharing Tests",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Tagged", package: "tagged"),
-                .target(name: "Buffer Shared"),
+                .target(name: "Buffer Sharing"),
                 .target(name: "Buffer Linear"),
                 .target(name: "Buffer Ring"),
                 .target(name: "Buffer Test Support"),
@@ -454,12 +430,12 @@ let package = Package(
                 .product(name: "Property", package: "property"),
                 .product(name: "Memory Small", package: "memory"),
             ],
-            path: "Tests/Buffer Shared Tests"
+            path: "Tests/Buffer Sharing Tests"
         ),
         .testTarget(
-            name: "Buffer Shared Decision Column Integration Tests",
+            name: "Buffer Sharing Decision Column Integration Tests",
             dependencies: [
-                .target(name: "Buffer Shared"),
+                .target(name: "Buffer Sharing"),
                 .target(name: "Buffer Linear"),
                 .target(name: "Buffer"),
                 .product(name: "Storage", package: "storage"),
@@ -469,7 +445,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Cardinal", package: "cardinal"),
             ],
-            path: "Tests/Buffer Shared Decision Column Integration Tests"
+            path: "Tests/Buffer Sharing Decision Column Integration Tests"
         ),
         .target(
             name: "Buffer Storage",

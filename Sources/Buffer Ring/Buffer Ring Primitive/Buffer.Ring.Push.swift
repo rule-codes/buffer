@@ -46,4 +46,27 @@
             base.value._pushFront(consume element)
         }
     }
+
+    extension Property.Inout.Typed where Base: ~Copyable, Element: ~Copyable {
+
+        @inlinable
+        @discardableResult
+        public mutating func back<Resource: Memory.Growable & ~Copyable>(_ element: consuming Element) -> Element?
+        where
+            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Push,
+            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded
+        {
+            base.value._pushBack(consume element)
+        }
+
+        @inlinable
+        @discardableResult
+        public mutating func front<Resource: Memory.Growable & ~Copyable>(_ element: consuming Element) -> Element?
+        where
+            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Push,
+            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded
+        {
+            base.value._pushFront(consume element)
+        }
+    }
 #endif

@@ -209,7 +209,7 @@
         func `withFront on an empty ring traps`() async {
             await #expect(processExitsWith: .failure) {
                 let ring = IntRing(minimumCapacity: 4)
-                _ = ring.withFront { $0 }
+                _ = ring.peek(at: .front) { $0 }
             }
         }
 
@@ -217,7 +217,7 @@
         func `withBack on an empty bounded ring traps`() async {
             await #expect(processExitsWith: .failure) {
                 let ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.withBack { $0 }
+                _ = ring.peek(at: .back) { $0 }
             }
         }
 

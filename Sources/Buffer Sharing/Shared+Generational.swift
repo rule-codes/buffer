@@ -48,14 +48,14 @@
         @inlinable
         public mutating func insert(_ element: consuming Element) -> Store.Generational.Handle
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
-            ensureUnique()
+            detach()
             return unsafe box.unguarded.insert(element)
         }
 
         @inlinable
         public mutating func remove(_ handle: Store.Generational.Handle) -> Element?
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
-            ensureUnique()
+            detach()
             return unsafe box.unguarded.remove(handle)
         }
 
@@ -64,7 +64,7 @@
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
             _read { yield unsafe box.unguarded[handle] }
             _modify {
-                ensureUnique()
+                detach()
                 yield unsafe &box.unguarded[handle]
             }
         }
@@ -78,7 +78,7 @@
         @inlinable
         public mutating func grow(to slotCapacity: Tagged<Element, Cardinal>)
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
-            ensureUnique()
+            detach()
             unsafe box.unguarded.grow(to: slotCapacity)
         }
     }

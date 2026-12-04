@@ -10,11 +10,11 @@
 
     extension Buffer.Linear where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
-        public struct Scalar: Iterating<S.Element, Never>, ~Copyable {
-            @_implements(Iterating,Element)
+        public struct Scalar: Iterator::Iterator.`Protocol`<S.Element, Never>, ~Copyable {
+            @_implements(Iterator::Iterator.`Protocol`,Element)
             public typealias ScalarElement = S.Element
 
-            @_implements(Iterating,Failure)
+            @_implements(Iterator::Iterator.`Protocol`,Failure)
             public typealias ScalarFailure = Never
 
             @usableFromInline

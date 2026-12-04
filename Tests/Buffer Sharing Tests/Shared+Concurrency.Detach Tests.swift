@@ -8,7 +8,7 @@
     import Memory_Allocator
     import Memory_Small
     import Ordinal
-    import Buffer_Shared
+    import Buffer_Sharing
     import Property
     import Storage
     import Synchronization
@@ -68,7 +68,7 @@
                             mine.withMutableSpan { span in
                                 (0..<span.count).forEach { i in span[i] &+= t }
                             }
-                            _ = mine.removeLast()
+                            _ = mine.remove(from: .back)
                             let snapshot = mine.withSpan { span in
                                 var out: [Int] = []
                                 out.reserveCapacity(span.count)

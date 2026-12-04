@@ -12,39 +12,39 @@
     public import Store
     public import Tagged
 
-    extension Buffer.Ring.Header where S: ~Copyable {
+    extension Buffer.Ring where S: ~Copyable {
 
         @frozen
-        public struct Cyclic<let capacity: Int>: Copyable, Sendable {
+        public struct Static<let slots: Int>: Copyable, Sendable {
 
-            public var head: Tagged<S.Element, Cyclic::Cyclic.Group.Static<capacity>.Element>
+            public var head: Tagged<S.Element, Cyclic::Cyclic.Group.Static<slots>.Element>
 
             public var count: Tagged<S.Element, Cardinal>
 
             @inlinable
             public init() {
 
-                self.head = Tagged(_unchecked: Cyclic::Cyclic.Group.Static<capacity>.Element(__unchecked: .zero))
+                self.head = Tagged(_unchecked: Cyclic::Cyclic.Group.Static<slots>.Element(__unchecked: .zero))
                 self.count = .zero
             }
         }
     }
 
-    extension Buffer.Ring.Header.Cyclic where S: ~Copyable {
+    extension Buffer.Ring.Static where S: ~Copyable {
 
         @inlinable
         public var isEmpty: Bool { count == .zero }
 
         @inlinable
-        public var isFull: Bool { count == Self.slotCapacity }
+        public var isFull: Bool { count == Self.capacity }
 
         @inlinable
-        public static var slotCapacity: Tagged<S.Element, Cardinal> {
-            Tagged<S.Element, Cardinal>(UInt(capacity))
+        public static var capacity: Tagged<S.Element, Cardinal> {
+            Tagged<S.Element, Cardinal>(UInt(slots))
         }
     }
 
-    extension Buffer.Ring.Header.Cyclic where S: ~Copyable {
+    extension Buffer.Ring.Static where S: ~Copyable {
 
         @inlinable
         public var initialization: Store.Initialization<S.Element> { .init(self) }

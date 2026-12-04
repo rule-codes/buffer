@@ -111,7 +111,7 @@
                 buffer.insert(10, at: 0)
                 buffer.insert(20, at: 1)
 
-                let vacant = buffer.firstVacant()
+                let vacant = buffer.vacancy()
                 #expect(vacant == 2)
             }
 
@@ -123,7 +123,7 @@
                 buffer.insert(30, at: 2)
                 _ = buffer.remove(at: 1)
 
-                let vacant = buffer.firstVacant()
+                let vacant = buffer.vacancy()
                 #expect(vacant == 1)
             }
 

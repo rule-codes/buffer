@@ -19,7 +19,7 @@
             internal var box: Box
 
             @inlinable
-            package init(
+            init(
                 header: Header.Static<wordCount>,
                 storage: consuming Store.Inline<S.Element, wordCount>
             ) {
@@ -40,7 +40,7 @@
         @usableFromInline
         func isOccupied(at slot: Index::Index<Bit::Bit>) -> Bool { header.isOccupied(at: slot) }
         @usableFromInline
-        func firstVacant(max: Tagged<Bit, Cardinal>) -> Index::Index<Bit::Bit>? { header.firstVacant(max: max) }
+        func vacancy(max: Tagged<Bit, Cardinal>) -> Index::Index<Bit::Bit>? { header.vacancy(max: max) }
 
         /// Moves the element out of an occupied slot.
         ///

@@ -65,7 +65,7 @@
                 buffer.insert(10, at: 0)
                 buffer.insert(20, at: 1)
 
-                let vacant = buffer.firstVacant()
+                let vacant = buffer.vacancy()
                 #expect(vacant == 2)
             }
 

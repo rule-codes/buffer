@@ -62,7 +62,7 @@
                 buffer.insert(10, at: s0)
                 buffer.insert(20, at: s1)
 
-                let vacant = buffer.firstVacant()
+                let vacant = buffer.vacancy()
                 #expect(vacant == 2)
             }
 
@@ -79,7 +79,7 @@
                 buffer.insert(40, at: s3)
                 #expect(buffer.isFull == true)
 
-                let vacant = buffer.firstVacant()
+                let vacant = buffer.vacancy()
                 #expect(vacant == nil)
             }
 
@@ -119,7 +119,7 @@
                     8
                 >([10, 20, 30])
                 var collected: [Int] = []
-                var iter: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<8>.Iterator =
+                var iter: [Int].Iterator =
                     buffer.makeIterator()
                 while let value = iter.next() {
                     collected.append(value)

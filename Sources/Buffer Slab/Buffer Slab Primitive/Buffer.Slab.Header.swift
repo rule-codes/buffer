@@ -47,7 +47,7 @@
         }
 
         @inlinable
-        public func firstVacant(max: Tagged<Bit, Cardinal>) -> Index::Index<Bit::Bit>? {
+        public func vacancy(max: Tagged<Bit, Cardinal>) -> Index::Index<Bit::Bit>? {
             bitmap.zeros.first(max: max)
         }
     }

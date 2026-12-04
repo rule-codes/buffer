@@ -9,7 +9,7 @@
     import Memory_Allocator
     import Memory_Small
     import Ordinal
-    import Buffer_Shared
+    import Buffer_Sharing
     import Property
     import Storage
     import Tagged
@@ -102,8 +102,8 @@
                 var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
                 s.initialize(at: 0, to: 2)
                 let t = s
-                s.withUnique { ring in
-                    ring.pushFront(1)
+                s.modify { ring in
+                    ring.push.front(1)
                 }
                 let myFront = s[0]
                 let myCount = s.count
@@ -122,8 +122,8 @@
                     var s = SharedRing<ScopedItem>(
                         GrowableRing<ScopedItem>(minimumCapacity: Tagged<ScopedItem, Cardinal>(2))
                     )
-                    s.withUnique(consuming: ScopedItem(1)) { ring, item in
-                        ring.pushBack(item)
+                    s.modify(consuming: ScopedItem(1)) { ring, item in
+                        ring.push.back(item)
                     }
                     let n = s.count
                     #expect(n == Tagged<ScopedItem, Cardinal>(1))
@@ -139,7 +139,7 @@
                 var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(2)))
                 s.initialize(at: 0, to: 42)
                 let t = s
-                let read = s.withColumn { ring in ring[0] }
+                let read = s.read { ring in ring[0] }
                 #expect(read == 42)
                 let stillShared = (s._boxID == t._boxID)
                 #expect(stillShared)
@@ -151,7 +151,7 @@
                 var s = SharedBoundedRing<Int>(BoundedRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(2)))
                 s.initialize(at: 0, to: 1)
                 s.initialize(at: 1, to: 2)
-                let rejected = s.withUnique { ring in
+                let rejected = s.modify { ring in
                     ring.push.back(3)
                 }
                 #expect(rejected == 3)

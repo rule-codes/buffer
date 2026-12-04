@@ -44,7 +44,7 @@
         }
 
         @inlinable
-        public var occupiedSlots: Bit.Vector.Ones.Bounded {
+        public var occupied: Bit.Vector.Ones.Bounded {
             header.bitmap.ones
         }
 
@@ -65,13 +65,13 @@
         }
 
         @inlinable
-        public func firstVacant() -> Index::Index<Bit::Bit>? {
-            Self.firstVacant(header: header)
+        public func vacancy() -> Index::Index<Bit::Bit>? {
+            Self.vacancy(header: header)
         }
 
         @inlinable
         public mutating func removeAll() {
-            Self.deinitializeAll(header: &box.header, storage: &box.storage)
+            Self.deinitialize(header: &box.header, storage: &box.storage)
         }
     }
 

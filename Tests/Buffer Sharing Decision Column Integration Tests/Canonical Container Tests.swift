@@ -5,7 +5,7 @@
     import Index
     import Memory
     import Memory_Allocator
-    import Buffer_Shared
+    import Buffer_Sharing
     import Storage
     import Tagged
     import Testing
@@ -17,9 +17,9 @@
             var a = Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear>.Shared(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(minimumCapacity: Tagged<Int, Cardinal>(Cardinal(UInt(4))))
             )
-            a.withUnique { $0.append(1) }
+            a.modify { $0.append(1) }
             let b = a
-            a.withUnique { $0.append(2) }
+            a.modify { $0.append(2) }
             #expect(a.count == 2)
             #expect(b.count == 1)
         }

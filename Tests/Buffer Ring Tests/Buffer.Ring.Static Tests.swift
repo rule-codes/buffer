@@ -34,33 +34,39 @@
                 minimumCapacity: cap
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 10,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 20,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 30,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
 
             #expect(header.count.underlying.rawValue == 3)
 
-            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            let c = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let c = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
@@ -84,22 +90,26 @@
                 minimumCapacity: cap
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushFront(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 10,
+                to: .front,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushFront(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 20,
+                to: .front,
                 header: &header,
                 storage: &storage
             )
 
-            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popBack(
+            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .back,
                 header: &header,
                 storage: &storage
             )
-            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popBack(
+            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .back,
                 header: &header,
                 storage: &storage
             )
@@ -120,13 +130,13 @@
             header.head = 5
             header.count = 4
 
-            let p0 = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.physicalSlot(
+            let p0 = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.slot(
                 forLogical: 0,
                 header: header
             )
             #expect(p0 == 5)
 
-            let p3 = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.physicalSlot(
+            let p3 = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.slot(
                 forLogical: 3,
                 header: header
             )
@@ -143,18 +153,20 @@
                 minimumCapacity: cap
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 1,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 2,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.deinitializeAll(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.deinitialize(
                 header: &header,
                 storage: &storage
             )
@@ -176,8 +188,9 @@
 
             #expect(header.initialization == .empty)
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 42,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
@@ -186,31 +199,37 @@
             default: Issue.record("Expected .one")
             }
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 43,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 44,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 45,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 46,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
@@ -220,7 +239,7 @@
             default: Issue.record("Expected .two for wrapped state")
             }
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.deinitializeAll(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.deinitialize(
                 header: &header,
                 storage: &storage
             )
@@ -242,8 +261,9 @@
 
             var i = 0
             while i < 4 {
-                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+                Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                     i,
+                    to: .back,
                     header: &header,
                     storage: &storage
                 )
@@ -252,39 +272,47 @@
             let headerIsFull = header.isFull
             #expect(headerIsFull)
 
-            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            _ = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 100,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 200,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
 
-            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let b = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            let c = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let c = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
-            let d = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let d = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )
@@ -307,14 +335,16 @@
                 minimumCapacity: cap
             )
 
-            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pushBack(
+            Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.push(
                 42,
+                to: .back,
                 header: &header,
                 storage: &storage
             )
             let headerIsFull = header.isFull
             #expect(headerIsFull)
-            let v = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.popFront(
+            let v = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.pop(
+                from: .front,
                 header: &header,
                 storage: &storage
             )

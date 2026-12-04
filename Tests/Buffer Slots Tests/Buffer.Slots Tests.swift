@@ -127,12 +127,12 @@
         }
 
         @Test
-        func `withMetadataPointer provides contiguous access`() {
+        func `withUnsafePointer provides contiguous access`() {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             buffer[metadata: slot(1)] = 0x42
             buffer[metadata: slot(3)] = 0x43
 
-            let result = unsafe buffer.withMetadataPointer { ptr in
+            let result = unsafe buffer.withUnsafePointer { ptr in
                 (unsafe ptr[0], unsafe ptr[1], unsafe ptr[2], unsafe ptr[3])
             }
             #expect(result.0 == 0x80)
@@ -142,10 +142,10 @@
         }
 
         @Test
-        func `withMutableMetadataPointer allows mutation`() {
+        func `withUnsafeMutablePointer allows mutation`() {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
 
-            unsafe buffer.withMutableMetadataPointer { ptr in
+            unsafe buffer.withUnsafeMutablePointer { ptr in
                 unsafe ptr[0] = 0xAA
                 unsafe ptr[1] = 0xBB
             }
@@ -259,14 +259,14 @@
         }
 
         @Test
-        func `metadata scan via withMetadataPointer`() {
+        func `metadata scan via withUnsafePointer`() {
             let empty: UInt8 = 0x80
             var buffer = Slots(capacity: capacity(8), metadataInitial: empty)
             buffer[metadata: slot(1)] = 0x42
             buffer[metadata: slot(4)] = 0x42
             buffer[metadata: slot(6)] = 0x42
 
-            let matches = unsafe buffer.withMetadataPointer { ptr in
+            let matches = unsafe buffer.withUnsafePointer { ptr in
                 var result: [Int] = []
                 (0..<8).forEach { i in
                     if unsafe ptr[i] == 0x42 {
