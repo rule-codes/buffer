@@ -4,8 +4,8 @@
     public import Memory
     import Memory_Small
     import Ordinal
-    public import Ownership
-    public import Property
+    import Ownership
+    import Property
     public import Span
     public import Storage
     public import Store
@@ -72,21 +72,13 @@
 
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
-        @usableFromInline
-        mutating func _removeFirst<E: ~Copyable, Resource: Memory.Growable & ~Copyable>() -> E
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            Buffer.Linear.remove(from: .front, header: &header, storage: &storage)
+        @inlinable
+        public mutating func remove(from position: Buffer.Position) -> S.Element {
+            Buffer.Linear.remove(from: position, header: &header, storage: &storage)
         }
 
-        @usableFromInline
-        mutating func _removeLast<E: ~Copyable, Resource: Memory.Growable & ~Copyable>() -> E
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            Buffer.Linear.remove(from: .back, header: &header, storage: &storage)
-        }
-
-        @usableFromInline
-        mutating func _removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>()
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+        @inlinable
+        public mutating func removeAll() {
             Buffer.Linear.deinitialize(header: &header, storage: &storage)
         }
     }
@@ -94,51 +86,20 @@
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
         @inlinable
-        public var peek: Property<Buffer<S>.Linear.Peek, Self>.Borrow.Typed<S.Element> {
-            _read {
-                yield Property<Buffer<S>.Linear.Peek, Self>.Borrow.Typed<S.Element>(self)
-            }
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
+            precondition(
+                header.count > .zero,
+                position == .front
+                    ? "Cannot peek the front of an empty buffer"
+                    : "Cannot peek the back of an empty buffer"
+            )
+            guard position == .back else { return body(storage[Index<S.Element>.zero]) }
+            return body(storage[header.count.subtract.saturating(.one).map { Ordinal($0.rawValue) }])
         }
 
         @inlinable
-        public var remove: Property<Buffer<S>.Linear.Remove, Self>.Inout.Typed<S.Element> {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Property<Buffer<S>.Linear.Remove, Self>.Inout.Typed<S.Element> = .init(&self)
-                yield &view
-            }
-        }
-    }
-
-    extension Property.Inout.Typed where Base: ~Copyable, Element: ~Copyable {
-
-        @inlinable
-        public mutating func first<Resource: Memory.Growable & ~Copyable>() -> Element
-        where
-            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Remove,
-            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded
-        {
-            base.value._removeFirst()
-        }
-
-        @inlinable
-        public mutating func last<Resource: Memory.Growable & ~Copyable>() -> Element
-        where
-            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Remove,
-            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded
-        {
-            base.value._removeLast()
-        }
-
-        @inlinable
-        public mutating func all<Resource: Memory.Growable & ~Copyable>()
-        where
-            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Remove,
-            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded
-        {
-            base.value._removeAll()
+        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+            peek(at: position) { $0 }
         }
     }
 
@@ -161,5 +122,16 @@
             header.count = storage.initialization.count
             self.init(header: header, storage: storage)
         }
+    }
+
+    extension Buffer.Linear.Bounded where S: ~Copyable, S.Element: Copyable {
+
+        /// The element at the front. The buffer must not be empty.
+        @inlinable
+        public var front: S.Element { peek(at: .front) }
+
+        /// The element at the back. The buffer must not be empty.
+        @inlinable
+        public var back: S.Element { peek(at: .back) }
     }
 #endif

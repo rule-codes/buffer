@@ -47,7 +47,7 @@
             }
             self.init(minimumCapacity: minimumCapacity)
             while !dynamic.isEmpty {
-                _ = self.append(dynamic.remove.first())
+                _ = self.append(dynamic.remove(from: .front))
             }
         }
     }

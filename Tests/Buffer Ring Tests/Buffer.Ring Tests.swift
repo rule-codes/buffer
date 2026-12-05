@@ -30,15 +30,15 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 4
             )
-            buffer.push.back(10)
-            buffer.push.back(20)
-            buffer.push.back(30)
+            buffer.push(10, to: .back)
+            buffer.push(20, to: .back)
+            buffer.push(30, to: .back)
 
             #expect(buffer.count.underlying.rawValue == 3)
 
-            #expect(buffer.pop.front() == 10)
-            #expect(buffer.pop.front() == 20)
-            #expect(buffer.pop.front() == 30)
+            #expect(buffer.pop(from: .front) == 10)
+            #expect(buffer.pop(from: .front) == 20)
+            #expect(buffer.pop(from: .front) == 30)
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
         }
@@ -52,19 +52,19 @@
             let cap = buffer.capacity.underlying.rawValue
             var i: UInt = 0
             while i < cap {
-                buffer.push.back(Int(i))
+                buffer.push(Int(i), to: .back)
                 i += 1
             }
             let bufferIsFull = buffer.isFull
             #expect(bufferIsFull)
 
-            _ = buffer.pop.front()
-            _ = buffer.pop.front()
-            buffer.push.back(100)
-            buffer.push.back(200)
+            _ = buffer.pop(from: .front)
+            _ = buffer.pop(from: .front)
+            buffer.push(100, to: .back)
+            buffer.push(200, to: .back)
 
-            #expect(buffer.pop.front() == 2)
-            #expect(buffer.pop.front() == 3)
+            #expect(buffer.pop(from: .front) == 2)
+            #expect(buffer.pop(from: .front) == 3)
         }
 
         @Test
@@ -77,7 +77,7 @@
             var i = 0
             let needed = Int(originalCap.underlying.rawValue) + 1
             while i < needed {
-                buffer.push.back(i * 10)
+                buffer.push(i * 10, to: .back)
                 i += 1
             }
 
@@ -85,7 +85,7 @@
 
             i = 0
             while i < needed {
-                #expect(buffer.pop.front() == i * 10)
+                #expect(buffer.pop(from: .front) == i * 10)
                 i += 1
             }
         }
@@ -114,7 +114,7 @@
         @Test
         func `removeAll clears buffer`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring([1, 2, 3])
-            buffer.remove.all()
+            buffer.removeAll()
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
             #expect(buffer.count.underlying.rawValue == 0)
@@ -130,14 +130,14 @@
         }
 
         @Test
-        func `peekFront and peekBack (Copyable)`() {
+        func `peek at the front and the back (Copyable)`() {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring([
                 10, 20, 30,
             ])
 
-            let bufferPeekFront = buffer.peek.front
+            let bufferPeekFront = buffer.peek(at: .front)
             #expect(bufferPeekFront == 10)
-            let bufferPeekBack = buffer.peek.back
+            let bufferPeekBack = buffer.peek(at: .back)
             #expect(bufferPeekBack == 30)
         }
 
@@ -146,11 +146,11 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 4
             )
-            buffer.push.front(10)
-            buffer.push.front(20)
+            buffer.push(10, to: .front)
+            buffer.push(20, to: .front)
 
-            #expect(buffer.pop.back() == 10)
-            #expect(buffer.pop.back() == 20)
+            #expect(buffer.pop(from: .back) == 10)
+            #expect(buffer.pop(from: .back) == 20)
         }
 
         @Test
@@ -169,9 +169,9 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 1
             )
-            buffer.push.back(42)
+            buffer.push(42, to: .back)
             #expect(buffer.count.underlying.rawValue == 1)
-            #expect(buffer.pop.front() == 42)
+            #expect(buffer.pop(from: .front) == 42)
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
         }
@@ -220,12 +220,12 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 100
             )
-            buffer.push.back(1)
-            buffer.push.back(2)
+            buffer.push(1, to: .back)
+            buffer.push(2, to: .back)
             buffer.compact()
             #expect(buffer.capacity.underlying.rawValue <= 4)
-            #expect(buffer.pop.front() == 1)
-            #expect(buffer.pop.front() == 2)
+            #expect(buffer.pop(from: .front) == 1)
+            #expect(buffer.pop(from: .front) == 2)
         }
 
         @Test
@@ -252,12 +252,12 @@
         }
 
         @Test
-        func `pushBack on empty then popFront`() {
+        func `push to the back on empty, then pop from the front`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 4
             )
-            buffer.push.back(42)
-            #expect(buffer.pop.front() == 42)
+            buffer.push(42, to: .back)
+            #expect(buffer.pop(from: .front) == 42)
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
         }
@@ -289,7 +289,7 @@
             buffer.compact()
 
             #expect(buffer.count.underlying.rawValue == 4)
-            #expect(buffer.pop.front() == 1)
+            #expect(buffer.pop(from: .front) == 1)
         }
     }
 
@@ -300,12 +300,12 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 4
             )
-            buffer.push.back(1)
-            buffer.push.back(2)
-            #expect(buffer.pop.front() == 1)
-            buffer.push.back(3)
-            #expect(buffer.pop.front() == 2)
-            #expect(buffer.pop.front() == 3)
+            buffer.push(1, to: .back)
+            buffer.push(2, to: .back)
+            #expect(buffer.pop(from: .front) == 1)
+            buffer.push(3, to: .back)
+            #expect(buffer.pop(from: .front) == 2)
+            #expect(buffer.pop(from: .front) == 3)
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
         }
@@ -315,16 +315,16 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 8
             )
-            buffer.push.back(10)
-            buffer.push.back(20)
+            buffer.push(10, to: .back)
+            buffer.push(20, to: .back)
             let cp = buffer.checkpoint
-            buffer.push.back(30)
-            buffer.push.back(40)
+            buffer.push(30, to: .back)
+            buffer.push(40, to: .back)
 
             buffer.restore(to: cp)
             #expect(buffer.count.underlying.rawValue == 2)
-            #expect(buffer.pop.front() == 10)
-            #expect(buffer.pop.front() == 20)
+            #expect(buffer.pop(from: .front) == 10)
+            #expect(buffer.pop(from: .front) == 20)
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
         }
@@ -338,10 +338,10 @@
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
 
-            buffer.push.back(40)
-            buffer.push.back(50)
-            #expect(buffer.pop.front() == 40)
-            #expect(buffer.pop.front() == 50)
+            buffer.push(40, to: .back)
+            buffer.push(50, to: .back)
+            #expect(buffer.pop(from: .front) == 40)
+            #expect(buffer.pop(from: .front) == 50)
         }
 
         @Test
@@ -362,9 +362,9 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 8
             )
-            (0..<8).forEach { i in buffer.push.back(i) }
-            for _ in 0..<5 { _ = buffer.pop.front() }
-            (100..<104).forEach { i in buffer.push.back(i) }
+            (0..<8).forEach { i in buffer.push(i, to: .back) }
+            for _ in 0..<5 { _ = buffer.pop(from: .front) }
+            (100..<104).forEach { i in buffer.push(i, to: .back) }
 
             var collected: [Int] = []
             buffer.drain { collected.append($0) }
@@ -376,8 +376,8 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 8
             )
-            (0..<4).forEach { i in buffer.push.back(i) }
-            for _ in 0..<2 { _ = buffer.pop.front() }
+            (0..<4).forEach { i in buffer.push(i, to: .back) }
+            for _ in 0..<2 { _ = buffer.pop(from: .front) }
 
             var collected: [Int] = []
             buffer.drain { collected.append($0) }

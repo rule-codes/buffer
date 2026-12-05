@@ -458,49 +458,6 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        public var push: Push.View {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Push.View = .init(&self)
-                yield &view
-            }
-        }
-
-        @inlinable
-        public var pop: Pop.View {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Pop.View = .init(&self)
-                yield &view
-            }
-        }
-
-        @inlinable
-        public var peek: Peek.View {
-            _read {
-                yield Peek.View(self)
-            }
-        }
-
-        @inlinable
-        public var remove: Remove.View {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Remove.View = .init(&self)
-                yield &view
-            }
-        }
-    }
-
-    extension Buffer.Ring where S: ~Copyable {
-
-        @inlinable
         public subscript(index: Index<S.Element>) -> S.Element {
             _read {
                 precondition(
@@ -620,5 +577,16 @@
                 }
             }
         }
+    }
+
+    extension Buffer.Ring where S: ~Copyable, S.Element: Copyable {
+
+        /// The element at the front. The buffer must not be empty.
+        @inlinable
+        public var front: S.Element { peek(at: .front) }
+
+        /// The element at the back. The buffer must not be empty.
+        @inlinable
+        public var back: S.Element { peek(at: .back) }
     }
 #endif

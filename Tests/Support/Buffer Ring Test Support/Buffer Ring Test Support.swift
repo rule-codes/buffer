@@ -23,7 +23,7 @@
             )
             var buffer = Self(minimumCapacity: cap)
             for element in elements {
-                buffer.push.back(element)
+                buffer.push(element, to: .back)
             }
             self = buffer
         }

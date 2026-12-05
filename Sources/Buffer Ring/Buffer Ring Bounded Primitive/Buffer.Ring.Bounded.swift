@@ -53,7 +53,7 @@
             }
             self.init(minimumCapacity: minimumCapacity)
             while !dynamic.isEmpty {
-                _ = self.push.back(dynamic.pop.front())
+                _ = self.push(dynamic.pop(from: .front), to: .back)
             }
         }
     }
@@ -138,44 +138,33 @@
 
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
+        /// Pushes `element` at `position`; a full ring returns it unpushed.
         @inlinable
-        public var push: Property<Buffer<S>.Ring.Push, Self>.Inout.Typed<S.Element> {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Property<Buffer<S>.Ring.Push, Self>.Inout.Typed<S.Element> = .init(&self)
-                yield &view
+        @discardableResult
+        public mutating func push(
+            _ element: consuming S.Element,
+            to position: Buffer.Position
+        ) -> S.Element?
+        where S: Store.Ledgered.`Protocol` {
+            switch position {
+            case .front: _pushFront(consume element)
+            case .back: _pushBack(consume element)
             }
         }
 
         @inlinable
-        public var pop: Property<Buffer<S>.Ring.Pop, Self>.Inout.Typed<S.Element> {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Property<Buffer<S>.Ring.Pop, Self>.Inout.Typed<S.Element> = .init(&self)
-                yield &view
+        public mutating func pop(from position: Buffer.Position) -> S.Element
+        where S: Store.Ledgered.`Protocol` {
+            switch position {
+            case .front: _popFront()
+            case .back: _popBack()
             }
         }
 
         @inlinable
-        public var peek: Property<Buffer<S>.Ring.Peek, Self>.Borrow.Typed<S.Element> {
-            _read {
-                yield Property<Buffer<S>.Ring.Peek, Self>.Borrow.Typed<S.Element>(self)
-            }
-        }
-
-        @inlinable
-        public var remove: Property<Buffer<S>.Ring.Remove, Self>.Inout.Typed<S.Element> {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Property<Buffer<S>.Ring.Remove, Self>.Inout.Typed<S.Element> = .init(&self)
-                yield &view
-            }
+        public mutating func removeAll()
+        where S: Store.Ledgered.`Protocol` {
+            _removeAll()
         }
     }
 
@@ -243,6 +232,11 @@
         public func withBack<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
             peek(at: .back, body)
         }
+
+        @inlinable
+        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+            peek(at: position) { $0 }
+        }
     }
 
     extension Buffer.Ring.Bounded where S: ~Copyable {
@@ -276,5 +270,16 @@
                 }
             }
         }
+    }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable, S.Element: Copyable {
+
+        /// The element at the front. The buffer must not be empty.
+        @inlinable
+        public var front: S.Element { peek(at: .front) }
+
+        /// The element at the back. The buffer must not be empty.
+        @inlinable
+        public var back: S.Element { peek(at: .back) }
     }
 #endif

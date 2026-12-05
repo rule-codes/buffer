@@ -36,7 +36,7 @@
             var rest = consume buffer
             var result: [Int] = []
             while !rest.isEmpty {
-                result.append(rest.remove.first())
+                result.append(rest.remove(from: .front))
             }
             return result
         }
@@ -47,7 +47,7 @@
             var rest = consume buffer
             var result: [Int] = []
             while !rest.isEmpty {
-                let m = rest.remove.first()
+                let m = rest.remove(from: .front)
                 result.append(m.value)
             }
             return result

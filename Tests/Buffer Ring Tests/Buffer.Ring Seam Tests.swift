@@ -25,12 +25,12 @@
         @Test
         func `the growable ring preserves FIFO order through its public seam`() {
             var ring = GrowableRing<Int>(minimumCapacity: 4)
-            ring.push.back(1)
-            ring.push.back(2)
-            ring.push.back(3)
-            #expect(ring.pop.front() == 1)
-            #expect(ring.pop.front() == 2)
-            #expect(ring.pop.front() == 3)
+            ring.push(1, to: .back)
+            ring.push(2, to: .back)
+            ring.push(3, to: .back)
+            #expect(ring.pop(from: .front) == 1)
+            #expect(ring.pop(from: .front) == 2)
+            #expect(ring.pop(from: .front) == 3)
             let isEmpty = ring.isEmpty
             #expect(isEmpty)
         }
@@ -38,11 +38,11 @@
         @Test
         func `the bounded ring rejects overflow through its public seam`() {
             var ring = BoundedRing<Int>(minimumCapacity: 2)
-            #expect(ring.push.back(1) == nil)
-            #expect(ring.push.back(2) == nil)
-            #expect(ring.push.back(3) == 3)
-            #expect(ring.pop.front() == 1)
-            #expect(ring.pop.front() == 2)
+            #expect(ring.push(1, to: .back) == nil)
+            #expect(ring.push(2, to: .back) == nil)
+            #expect(ring.push(3, to: .back) == 3)
+            #expect(ring.pop(from: .front) == 1)
+            #expect(ring.pop(from: .front) == 2)
         }
     }
 

@@ -28,7 +28,7 @@
                 var result = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
                     minimumCapacity: .one
                 )
-                result.push.back(consume expression)
+                result.push(consume expression, to: .back)
                 return result
             }
 
@@ -50,7 +50,7 @@
                     minimumCapacity: .zero
                 )
                 if let value = consume expression {
-                    result.push.back(consume value)
+                    result.push(consume value, to: .back)
                 }
                 return result
             }
@@ -89,7 +89,7 @@
                 var result = consume accumulated
                 var rest = consume next
                 while !rest.isEmpty {
-                    result.push.back(rest.pop.front())
+                    result.push(rest.pop(from: .front), to: .back)
                 }
                 return result
             }
@@ -163,7 +163,7 @@
                 minimumCapacity: .zero
             )
             for value in expression {
-                result.push.back(value)
+                result.push(value, to: .back)
             }
             return result
         }

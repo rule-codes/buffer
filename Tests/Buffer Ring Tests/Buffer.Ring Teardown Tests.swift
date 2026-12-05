@@ -36,13 +36,13 @@
         let capacity = Int(ring.capacity.underlying.rawValue)
         var next = 0
         while next < capacity {
-            ring.push.back(Tracked(id: next, tally: tally))
+            ring.push(Tracked(id: next, tally: tally), to: .back)
             next += 1
         }
-        _ = ring.pop.front()
-        _ = ring.pop.front()
+        _ = ring.pop(from: .front)
+        _ = ring.pop(from: .front)
         while !ring.isFull {
-            ring.push.back(Tracked(id: next, tally: tally))
+            ring.push(Tracked(id: next, tally: tally), to: .back)
             next += 1
         }
         return Array(2..<next)
@@ -52,13 +52,13 @@
         let capacity = Int(ring.capacity.underlying.rawValue)
         var next = 0
         while next < capacity {
-            _ = ring.push.back(Tracked(id: next, tally: tally))
+            _ = ring.push(Tracked(id: next, tally: tally), to: .back)
             next += 1
         }
-        _ = ring.pop.front()
-        _ = ring.pop.front()
+        _ = ring.pop(from: .front)
+        _ = ring.pop(from: .front)
         while !ring.isFull {
-            _ = ring.push.back(Tracked(id: next, tally: tally))
+            _ = ring.push(Tracked(id: next, tally: tally), to: .back)
             next += 1
         }
         return Array(2..<next)
@@ -103,7 +103,7 @@
                 var ring = Ring(minimumCapacity: 4)
                 var live = wrap(&ring, tally: tally)
                 total = live.count + 2
-                ring.push.back(Tracked(id: total, tally: tally))
+                ring.push(Tracked(id: total, tally: tally), to: .back)
                 live.append(total)
                 total += 1
                 #expect(ring.count.underlying.rawValue == UInt(live.count))
@@ -119,11 +119,11 @@
             let tally = Tally()
             do {
                 var ring = Ring(minimumCapacity: 8)
-                ring.push.back(Tracked(id: 0, tally: tally))
-                ring.push.back(Tracked(id: 1, tally: tally))
+                ring.push(Tracked(id: 0, tally: tally), to: .back)
+                ring.push(Tracked(id: 1, tally: tally), to: .back)
                 let checkpoint = ring.checkpoint
-                ring.push.back(Tracked(id: 2, tally: tally))
-                ring.push.back(Tracked(id: 3, tally: tally))
+                ring.push(Tracked(id: 2, tally: tally), to: .back)
+                ring.push(Tracked(id: 3, tally: tally), to: .back)
                 ring.restore(to: checkpoint)
                 #expect(tally.destroyed.sorted() == [2, 3])
                 #expect(ring.count.underlying.rawValue == 2)
@@ -136,10 +136,10 @@
             let tally = Tally()
             do {
                 var ring = BoundedRing(minimumCapacity: 8)
-                _ = ring.push.back(Tracked(id: 0, tally: tally))
+                _ = ring.push(Tracked(id: 0, tally: tally), to: .back)
                 let checkpoint = ring.checkpoint
-                _ = ring.push.back(Tracked(id: 1, tally: tally))
-                _ = ring.push.back(Tracked(id: 2, tally: tally))
+                _ = ring.push(Tracked(id: 1, tally: tally), to: .back)
+                _ = ring.push(Tracked(id: 2, tally: tally), to: .back)
                 ring.restore(to: checkpoint)
                 #expect(tally.destroyed.sorted() == [1, 2])
                 #expect(ring.count.underlying.rawValue == 1)
@@ -155,10 +155,10 @@
         func `restore after the front was popped traps`() async {
             await #expect(processExitsWith: .failure) {
                 var ring = IntRing(minimumCapacity: 8)
-                ring.push.back(1)
-                ring.push.back(2)
+                ring.push(1, to: .back)
+                ring.push(2, to: .back)
                 let checkpoint = ring.checkpoint
-                _ = ring.pop.front()
+                _ = ring.pop(from: .front)
                 ring.restore(to: checkpoint)
             }
         }
@@ -177,7 +177,7 @@
         func `pop front on an empty ring traps`() async {
             await #expect(processExitsWith: .failure) {
                 var ring = IntRing(minimumCapacity: 4)
-                _ = ring.pop.front()
+                _ = ring.pop(from: .front)
             }
         }
 
@@ -185,7 +185,7 @@
         func `pop back on an empty bounded ring traps`() async {
             await #expect(processExitsWith: .failure) {
                 var ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.pop.back()
+                _ = ring.pop(from: .back)
             }
         }
 
@@ -193,7 +193,7 @@
         func `peek front on an empty ring traps`() async {
             await #expect(processExitsWith: .failure) {
                 let ring = IntRing(minimumCapacity: 4)
-                _ = ring.peek.front
+                _ = ring.peek(at: .front)
             }
         }
 
@@ -201,7 +201,7 @@
         func `peek back on an empty bounded ring traps`() async {
             await #expect(processExitsWith: .failure) {
                 let ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.peek.back
+                _ = ring.peek(at: .back)
             }
         }
 
@@ -225,7 +225,7 @@
         func `subscript at count traps`() async {
             await #expect(processExitsWith: .failure) {
                 var ring = IntRing(minimumCapacity: 4)
-                ring.push.back(1)
+                ring.push(1, to: .back)
                 _ = ring[Index<Int>(_unchecked: Ordinal(1))]
             }
         }
@@ -234,7 +234,7 @@
         func `bounded subscript at count traps`() async {
             await #expect(processExitsWith: .failure) {
                 var ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.push.back(1)
+                _ = ring.push(1, to: .back)
                 _ = ring[Index<Int>(_unchecked: Ordinal(1))]
             }
         }

@@ -39,7 +39,7 @@
             var rest = consume buffer
             var result: [Int] = []
             while !rest.isEmpty {
-                result.append(rest.pop.front())
+                result.append(rest.pop(from: .front))
             }
             return result
         }
@@ -50,7 +50,7 @@
             var rest = consume buffer
             var result: [Int] = []
             while !rest.isEmpty {
-                let m = rest.pop.front()
+                let m = rest.pop(from: .front)
                 result.append(m.value)
             }
             return result
@@ -262,7 +262,7 @@
     extension `Buffer.Ring.Builder Tests`.Integration {
 
         @Test
-        func `Builder result is mutable - pushBack continues sequence`() {
+        func `Builder result is mutable - push to the back continues sequence`() {
             var buffer: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring = Buffer<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>
             >.Ring {
@@ -270,7 +270,7 @@
                 2
                 3
             }
-            buffer.push.back(4)
+            buffer.push(4, to: .back)
             #expect(`Buffer.Ring.Builder Tests`.collected(buffer) == [1, 2, 3, 4])
         }
 
@@ -282,7 +282,7 @@
                 2
                 3
             }
-            buffer.push.front(1)
+            buffer.push(1, to: .front)
 
             #expect(`Buffer.Ring.Builder Tests`.collected(buffer) == [1, 2, 3])
         }

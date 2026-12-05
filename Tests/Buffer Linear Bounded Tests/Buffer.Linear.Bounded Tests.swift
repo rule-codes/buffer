@@ -91,7 +91,7 @@
         }
 
         @Test
-        func `append and removeLast`() {
+        func `append and remove from the back`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
                 minimumCapacity: .init(_unchecked: Cardinal(4))
             )
@@ -99,14 +99,14 @@
             _ = buffer.append(20)
             _ = buffer.append(30)
 
-            #expect(buffer.remove.last() == 30)
-            #expect(buffer.remove.last() == 20)
-            #expect(buffer.remove.last() == 10)
+            #expect(buffer.remove(from: .back) == 30)
+            #expect(buffer.remove(from: .back) == 20)
+            #expect(buffer.remove(from: .back) == 10)
             #expect(buffer.isEmpty == true)
         }
 
         @Test
-        func `append and removeFirst`() {
+        func `append and remove from the front`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
                 minimumCapacity: .init(_unchecked: Cardinal(4))
             )
@@ -114,9 +114,9 @@
             _ = buffer.append(20)
             _ = buffer.append(30)
 
-            #expect(buffer.remove.first() == 10)
-            #expect(buffer.remove.first() == 20)
-            #expect(buffer.remove.first() == 30)
+            #expect(buffer.remove(from: .front) == 10)
+            #expect(buffer.remove(from: .front) == 20)
+            #expect(buffer.remove(from: .front) == 30)
             #expect(buffer.isEmpty == true)
         }
 
@@ -128,7 +128,7 @@
             _ = buffer.append(1)
             _ = buffer.append(2)
             _ = buffer.append(3)
-            buffer.remove.all()
+            buffer.removeAll()
             #expect(buffer.isEmpty == true)
             #expect(buffer.count == .zero)
         }
@@ -185,7 +185,7 @@
         }
 
         @Test
-        func `peekFront and peekBack`() {
+        func `peek at the front and the back`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
                 minimumCapacity: .init(_unchecked: Cardinal(4))
             )
@@ -193,8 +193,8 @@
             _ = buffer.append(20)
             _ = buffer.append(30)
 
-            #expect(buffer.peek.front == 10)
-            #expect(buffer.peek.back == 30)
+            #expect(buffer.peek(at: .front) == 10)
+            #expect(buffer.peek(at: .back) == 30)
             #expect(buffer.count == .init(_unchecked: Cardinal(3)))
         }
 
@@ -221,7 +221,7 @@
             let rejected = buffer.append(42)
             #expect(rejected == nil)
             #expect(buffer.count == .init(_unchecked: Cardinal(1)))
-            #expect(buffer.remove.last() == 42)
+            #expect(buffer.remove(from: .back) == 42)
             #expect(buffer.isEmpty == true)
         }
     }
@@ -264,7 +264,7 @@
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
                         .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.remove.first()
+                    _ = buffer.remove(from: .front)
                 }
             }
         #endif
@@ -275,7 +275,7 @@
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
                         .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.remove.last()
+                    _ = buffer.remove(from: .back)
                 }
             }
         #endif
@@ -286,7 +286,7 @@
                 await #expect(processExitsWith: .failure) {
                     let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
                         .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.peek.front
+                    _ = buffer.peek(at: .front)
                 }
             }
         #endif
@@ -297,7 +297,7 @@
                 await #expect(processExitsWith: .failure) {
                     let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
                         .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.peek.back
+                    _ = buffer.peek(at: .back)
                 }
             }
         #endif
@@ -319,7 +319,7 @@
             }
             #expect(buffer.isFull == true)
 
-            buffer.remove.all()
+            buffer.removeAll()
             #expect(buffer.isEmpty == true)
 
             i = 0
@@ -328,7 +328,7 @@
                 i += 1
             }
             #expect(buffer.isFull == true)
-            #expect(buffer.peek.front == 0)
+            #expect(buffer.peek(at: .front) == 0)
         }
     }
 #endif

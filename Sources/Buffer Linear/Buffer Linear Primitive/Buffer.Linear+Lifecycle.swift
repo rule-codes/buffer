@@ -4,8 +4,8 @@
     public import Memory
     import Memory_Small
     import Ordinal
-    public import Ownership
-    public import Property
+    import Ownership
+    import Property
     import Span
     public import Storage
     public import Store
@@ -85,18 +85,6 @@
             Self.remove(from: position, header: &header, storage: &storage)
         }
 
-        @available(*, deprecated, message: "rewrite: remove(from: .front)")
-        @inlinable
-        public mutating func removeFirst() -> S.Element {
-            remove(from: .front)
-        }
-
-        @available(*, deprecated, message: "rewrite: remove(from: .back)")
-        @inlinable
-        public mutating func removeLast() -> S.Element {
-            remove(from: .back)
-        }
-
         @inlinable
         public mutating func removeAll() {
             _removeAll()
@@ -162,16 +150,6 @@
     extension Buffer.Linear where S: ~Copyable {
 
         @usableFromInline
-        mutating func _removeFirst() -> S.Element {
-            Self.remove(from: .front, header: &header, storage: &storage)
-        }
-
-        @usableFromInline
-        mutating func _removeLast() -> S.Element {
-            Self.remove(from: .back, header: &header, storage: &storage)
-        }
-
-        @usableFromInline
         mutating func _removeAll() {
             Self.deinitialize(header: &header, storage: &storage)
         }
@@ -180,51 +158,20 @@
     extension Buffer.Linear where S: ~Copyable {
 
         @inlinable
-        public var peek: Peek.View {
-            _read {
-                yield Peek.View(self)
-            }
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
+            precondition(
+                header.count > .zero,
+                position == .front
+                    ? "Cannot peek the front of an empty buffer"
+                    : "Cannot peek the back of an empty buffer"
+            )
+            guard position == .back else { return body(storage[Index<S.Element>.zero]) }
+            return body(storage[header.count.subtract.saturating(.one).map { Ordinal($0.rawValue) }])
         }
 
         @inlinable
-        public var remove: Remove.View {
-            mutating _read {
-                yield.init(&self)
-            }
-            mutating _modify {
-                var view: Remove.View = .init(&self)
-                yield &view
-            }
-        }
-    }
-
-    extension Property.Inout.Typed where Base: ~Copyable, Element: ~Copyable {
-
-        @inlinable
-        public mutating func first<Resource: Memory.Growable & ~Copyable>() -> Element
-        where
-            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Remove,
-            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
-        {
-            base.value._removeFirst()
-        }
-
-        @inlinable
-        public mutating func last<Resource: Memory.Growable & ~Copyable>() -> Element
-        where
-            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Remove,
-            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
-        {
-            base.value._removeLast()
-        }
-
-        @inlinable
-        public mutating func all<Resource: Memory.Growable & ~Copyable>()
-        where
-            Tag == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Remove,
-            Base == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
-        {
-            base.value._removeAll()
+        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+            peek(at: position) { $0 }
         }
     }
 
@@ -235,5 +182,16 @@
             storage.initialization = header.initialization
             _removeAll()
         }
+    }
+
+    extension Buffer.Linear where S: ~Copyable, S.Element: Copyable {
+
+        /// The element at the front. The buffer must not be empty.
+        @inlinable
+        public var front: S.Element { peek(at: .front) }
+
+        /// The element at the back. The buffer must not be empty.
+        @inlinable
+        public var back: S.Element { peek(at: .back) }
     }
 #endif

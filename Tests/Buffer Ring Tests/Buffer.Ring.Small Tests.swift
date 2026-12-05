@@ -21,12 +21,12 @@
     extension `Buffer.Ring.Small Tests` {
 
         @Test
-        func `construct + enqueue (form-2, inline→heap spill) + drain via popFront (form-1)`() {
+        func `construct + enqueue (form-2, inline→heap spill) + drain via pop from the front (form-1)`() {
 
             var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 4)
 
             (1...16).forEach { value in
-                ring.push.back(value)
+                ring.push(value, to: .back)
             }
             #expect(ring.count.underlying.rawValue == 16)
 
@@ -42,9 +42,9 @@
         @Test
         func `consuming .drain (form-1) over Memory.Small<64>`() {
             var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 2)
-            ring.push.back(100)
-            ring.push.back(200)
-            ring.push.back(300)
+            ring.push(100, to: .back)
+            ring.push(200, to: .back)
+            ring.push(300, to: .back)
             #expect(ring.count.underlying.rawValue == 3)
 
             var seen: [Int] = []

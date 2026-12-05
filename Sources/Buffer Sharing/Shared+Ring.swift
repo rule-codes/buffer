@@ -30,7 +30,7 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded {
-            self.init(box: Ownership.Box(buffer, drain: { $0.remove.all() }))
+            self.init(box: Ownership.Box(buffer, drain: { $0.removeAll() }))
         }
     }
 
@@ -60,7 +60,7 @@
             self.init(
                 box: Ownership.Box(
                     buffer,
-                    drain: { $0.remove.all() },
+                    drain: { $0.removeAll() },
                     clone: { $0.clone() }
                 )
             )

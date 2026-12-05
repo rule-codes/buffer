@@ -102,7 +102,7 @@
                 s.initialize(at: 0, to: 2)
                 let t = s
                 s.modify { ring in
-                    ring.push.front(1)
+                    ring.push(1, to: .front)
                 }
                 let myFront = s[0]
                 let myCount = s.count
@@ -122,7 +122,7 @@
                         GrowableRing<ScopedItem>(minimumCapacity: Tagged<ScopedItem, Cardinal>(2))
                     )
                     s.modify(consuming: ScopedItem(1)) { ring, item in
-                        ring.push.back(item)
+                        ring.push(item, to: .back)
                     }
                     let n = s.count
                     #expect(n == Tagged<ScopedItem, Cardinal>(1))
@@ -151,7 +151,7 @@
                 s.initialize(at: 0, to: 1)
                 s.initialize(at: 1, to: 2)
                 let rejected = s.modify { ring in
-                    ring.push.back(3)
+                    ring.push(3, to: .back)
                 }
                 #expect(rejected == 3)
                 let n = s.count
