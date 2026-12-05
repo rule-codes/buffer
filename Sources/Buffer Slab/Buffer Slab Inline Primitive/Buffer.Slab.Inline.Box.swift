@@ -1,6 +1,6 @@
 #if Slab
     import Affine
-    import Bit_Vector_Static
+    import Bit_Vector
     import Index
     import Ordinal
     import Storage

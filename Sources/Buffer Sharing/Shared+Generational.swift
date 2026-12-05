@@ -4,9 +4,6 @@
     import Carrier
     import Index
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Pool
-    import Memory_Allocator_Protocol
     import Memory_Small
     import Ordinal
     public import Ownership
@@ -79,7 +76,7 @@
         public mutating func grow(to slotCapacity: Tagged<Element, Cardinal>)
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
             unshare()
-            unsafe box.unguarded.grow(to: slotCapacity)
+            unsafe box.unguarded.reserve(minimum: slotCapacity)
         }
     }
 #endif

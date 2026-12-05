@@ -3,7 +3,7 @@
     import Cardinal
     import Carrier
     import Index
-    import Memory_Allocator
+    import Memory
     import Memory_Small
     import Ordinal
     import Property

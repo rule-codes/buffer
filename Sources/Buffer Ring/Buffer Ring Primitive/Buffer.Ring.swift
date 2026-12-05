@@ -5,8 +5,7 @@
     import Difference
     import Index
     import Iterator
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
+    public import Memory
     import Ordinal
     import Ownership
     import Property
@@ -87,7 +86,7 @@
             storage: inout S
         ) where S: Store.Ledgered.`Protocol` {
             let countOffset = Index<S.Element>.Offset(header.count)
-            let tail = Index.Modular.advanced(header.head, by: countOffset, capacity: header.capacity)
+            let tail = Cyclic.Group.advanced(header.head, by: countOffset, capacity: header.capacity)
 
             storage.initialize(at: tail, to: consume element)
 
@@ -104,7 +103,7 @@
             precondition(!header.isEmpty, "ring: pop on an empty ring")
             let element = storage.move(at: header.head)
 
-            header.head = Index.Modular.successor(of: header.head, capacity: header.capacity)
+            header.head = Cyclic.Group.successor(of: header.head, capacity: header.capacity)
 
             header.count = header.count.subtract.saturating(.one)
 
@@ -119,7 +118,7 @@
             header: inout Header,
             storage: inout S
         ) where S: Store.Ledgered.`Protocol` {
-            header.head = Index.Modular.predecessor(of: header.head, capacity: header.capacity)
+            header.head = Cyclic.Group.predecessor(of: header.head, capacity: header.capacity)
 
             storage.initialize(at: header.head, to: consume element)
 
@@ -136,7 +135,7 @@
             precondition(!header.isEmpty, "ring: pop on an empty ring")
             let newCount = header.count.subtract.saturating(.one)
             let lastOffset = Index<S.Element>.Offset(newCount)
-            let lastSlot = Index.Modular.advanced(
+            let lastSlot = Cyclic.Group.advanced(
                 header.head,
                 by: lastOffset,
                 capacity: header.capacity
@@ -219,7 +218,7 @@
             forLogical logicalIndex: Index<S.Element>,
             header: Header
         ) -> Index<S.Element> {
-            Index.Modular.physical(
+            Cyclic.Group.physical(
                 forLogical: logicalIndex,
                 head: header.head,
                 capacity: header.capacity
@@ -508,7 +507,7 @@
                     index < header.count.map { Ordinal($0) },
                     "ring: index out of range"
                 )
-                let physical = Index.Modular.physical(
+                let physical = Cyclic.Group.physical(
                     forLogical: index,
                     head: header.head,
                     capacity: header.capacity
@@ -520,7 +519,7 @@
                     index < header.count.map { Ordinal($0) },
                     "ring: index out of range"
                 )
-                let physical = Index.Modular.physical(
+                let physical = Cyclic.Group.physical(
                     forLogical: index,
                     head: header.head,
                     capacity: header.capacity
@@ -549,7 +548,7 @@
             guard position == .back else { return body(storage[header.head]) }
             return body(
                 storage[
-                    Index.Modular.advanced(
+                    Cyclic.Group.advanced(
                         header.head,
                         by: Index<S.Element>.Offset(
                             header.count.subtract.saturating(.one)

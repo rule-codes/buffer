@@ -5,7 +5,6 @@
     import Carrier
     public import Index
     public import Memory
-    public import Memory_Allocator
     public import Memory_Small
     import Ordinal
     import Property

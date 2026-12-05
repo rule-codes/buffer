@@ -6,7 +6,6 @@
     import Carrier
     import Index
     import Memory
-    import Memory_Allocator
     import Memory_Small
     import Ordinal
     import Buffer_Sharing

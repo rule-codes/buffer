@@ -4,8 +4,6 @@
     import Finite
     import Index
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
     import Memory_Small
     import Ordinal
     import Ownership
@@ -84,7 +82,7 @@
                 minimumCapacity: capacity
             )
 
-            try storage.withOutputSpan(addingCapacity: capacity) { output throws(Failure) in
+            try storage.append(addingCapacity: capacity) { output throws(Failure) in
                 try initializer(&output)
             }
             var header = Buffer.Linear.Header(capacity: capacity)

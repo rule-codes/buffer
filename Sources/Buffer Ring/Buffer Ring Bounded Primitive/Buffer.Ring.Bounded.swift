@@ -7,8 +7,6 @@
     import Index
     import Iterator
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
     import Memory_Small
     import Ordinal
     import Ownership
@@ -190,7 +188,7 @@
                     index < header.count.map { Ordinal($0) },
                     "ring: index out of range"
                 )
-                let physical = Index.Modular.physical(
+                let physical = Cyclic.Group.physical(
                     forLogical: index,
                     head: header.head,
                     capacity: header.capacity
@@ -202,7 +200,7 @@
                     index < header.count.map { Ordinal($0) },
                     "ring: index out of range"
                 )
-                let physical = Index.Modular.physical(
+                let physical = Cyclic.Group.physical(
                     forLogical: index,
                     head: header.head,
                     capacity: header.capacity
@@ -223,7 +221,7 @@
             guard position == .back else { return body(storage[header.head]) }
             return body(
                 storage[
-                    Index.Modular.advanced(
+                    Cyclic.Group.advanced(
                         header.head,
                         by: Index<S.Element>.Offset(
                             header.count.subtract.saturating(.one)

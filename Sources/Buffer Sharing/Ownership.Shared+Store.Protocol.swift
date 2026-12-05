@@ -3,7 +3,7 @@
     public import Cardinal
     import Carrier
     public import Index
-    import Memory_Allocator_Protocol
+    import Memory
     import Ordinal
     public import Ownership
     import Property

@@ -6,8 +6,6 @@
     import Carrier
     import Index
     public import Memory
-    public import Memory_Allocator
-    import Memory_Allocator_Protocol
     import Ordinal
     public import Ownership
     import Property

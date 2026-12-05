@@ -3,7 +3,6 @@
     import Buffer_Test_Support
     import Cardinal
     import Memory
-    import Memory_Allocator
     import Memory_Small
     import Ordinal
     import Storage

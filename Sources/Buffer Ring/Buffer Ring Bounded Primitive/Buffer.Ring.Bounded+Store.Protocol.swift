@@ -24,7 +24,7 @@
                     "ring: index out of range"
                 )
                 yield storage[
-                    Index.Modular.physical(
+                    Cyclic.Group.physical(
                         forLogical: slot,
                         head: header.head,
                         capacity: header.capacity
@@ -37,7 +37,7 @@
                     "ring: index out of range"
                 )
                 yield &storage[
-                    Index.Modular.physical(
+                    Cyclic.Group.physical(
                         forLogical: slot,
                         head: header.head,
                         capacity: header.capacity
@@ -53,7 +53,7 @@
                 "ring seam: initialize is lawful only at the back (slot == count)"
             )
             precondition(!header.isFull, "ring seam: initialize on a full ring")
-            let tail = Index.Modular.advanced(
+            let tail = Cyclic.Group.advanced(
                 header.head,
                 by: Index<S.Element>.Offset(header.count),
                 capacity: header.capacity
@@ -68,7 +68,7 @@
             precondition(!header.isEmpty, "ring seam: move on an empty ring")
             if slot == .zero {
                 let element = storage.move(at: header.head)
-                header.head = Index.Modular.successor(of: header.head, capacity: header.capacity)
+                header.head = Cyclic.Group.successor(of: header.head, capacity: header.capacity)
                 header.count = header.count.subtract.saturating(.one)
                 storage.initialization = .init(header)
                 return element
@@ -78,7 +78,7 @@
                 slot == newCount.map { Ordinal($0.rawValue) },
                 "ring seam: move is lawful only at the front or the back"
             )
-            let last = Index.Modular.advanced(
+            let last = Cyclic.Group.advanced(
                 header.head,
                 by: Index<S.Element>.Offset(newCount),
                 capacity: header.capacity

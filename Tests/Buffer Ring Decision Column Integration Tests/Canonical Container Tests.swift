@@ -3,7 +3,6 @@
     import Buffer_Ring
     import Index
     import Memory
-    import Memory_Allocator
     import Storage
     import Testing
 

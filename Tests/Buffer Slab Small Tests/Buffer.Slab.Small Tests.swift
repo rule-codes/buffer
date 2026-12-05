@@ -1,7 +1,7 @@
 #if Slab
     import Buffer_Slab
     import Buffer_Test_Support
-    import Memory_Allocator
+    import Memory
     import Memory_Small
     import Storage
     import Testing

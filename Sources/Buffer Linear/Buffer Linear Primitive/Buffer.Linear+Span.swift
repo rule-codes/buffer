@@ -2,7 +2,6 @@
     import Cardinal
     import Index
     public import Memory
-    public import Memory_Allocator
     import Ordinal
     import Ownership
     public import Span

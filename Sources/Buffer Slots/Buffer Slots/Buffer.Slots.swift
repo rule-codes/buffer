@@ -5,7 +5,6 @@
     import Carrier
     public import Index
     public import Memory
-    public import Memory_Allocator
     public import Memory_Small
     import Ordinal
     import Property
@@ -138,7 +137,7 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            try storage.withLanes { lanes throws(Failure) -> R in
+            func read(_ lanes: borrowing Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>) throws(Failure) -> R {
                 let span = lanes.span
                 return try span.withUnsafeBufferPointer { buffer throws(Failure) -> R in
 
@@ -148,6 +147,7 @@
                     return try unsafe body(base)
                 }
             }
+            return try read(storage.lanes)
         }
 
         @inlinable
@@ -165,7 +165,7 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            try storage.withMutableLanes { lanes throws(Failure) -> R in
+            func write(_ lanes: inout Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>) throws(Failure) -> R {
                 var span = lanes.mutableSpan
                 return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
 
@@ -175,6 +175,7 @@
                     return try unsafe body(base)
                 }
             }
+            return try write(&storage.lanes)
         }
 
         @available(*, deprecated, renamed: "withUnsafePointer(_:)")

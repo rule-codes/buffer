@@ -2,8 +2,6 @@
     public import Cardinal
     public import Index
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
     import Memory_Small
     import Ordinal
     public import Ownership
@@ -156,7 +154,7 @@
                 minimumCapacity: minimumCapacity
             )
 
-            storage.withOutputSpan(addingCapacity: minimumCapacity) { output in
+            storage.append(addingCapacity: minimumCapacity) { output in
                 body(&output)
             }
             var header = Buffer.Linear.Header(capacity: minimumCapacity)

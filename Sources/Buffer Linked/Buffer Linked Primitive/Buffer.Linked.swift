@@ -1,8 +1,6 @@
 #if Linked
     public import Buffer
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Pool
     public import Buffer_Sharing
     internal import Storage
     public import Store
@@ -75,7 +73,7 @@
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             guard _capacity < minimumCapacity else { return }
             let newCapacity = Swift::max(minimumCapacity, Swift::max(_capacity * 2, 4))
-            storage.grow(to: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
+            storage.reserve(minimum: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
             _capacity = newCapacity
         }
 

@@ -1,10 +1,9 @@
 #if Slab
     import Affine
-    public import Bit_Vector_Bounded
+    public import Bit_Vector
     public import Cardinal
     public import Index
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
+    public import Memory
     import Ordinal
     import Sequence
     public import Storage

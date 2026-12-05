@@ -3,8 +3,6 @@
     import Finite
     import Index
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
     import Memory_Small
     import Ordinal
     import Ownership
@@ -160,7 +158,7 @@
                 minimumCapacity: capacity
             )
 
-            try initializer(&storage.outputSpan)
+            try initializer(&storage.output)
             var header = Self.Header(capacity: storage.capacity)
             header.count = storage.initialization.count
             self.init(header: header, storage: storage)
@@ -173,7 +171,7 @@
 
             storage.initialization = header.initialization
             defer { header.count = storage.initialization.count }
-            return try body(&storage.outputSpan)
+            return try body(&storage.output)
         }
 
         @inlinable
@@ -188,7 +186,7 @@
 
             storage.initialization = header.initialization
             defer { header.count = storage.initialization.count }
-            try storage.withOutputSpan(addingCapacity: addingCapacity, initializer)
+            try storage.append(addingCapacity: addingCapacity, initializingWith: initializer)
         }
     }
 

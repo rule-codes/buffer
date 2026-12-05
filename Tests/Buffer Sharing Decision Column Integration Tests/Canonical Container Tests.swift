@@ -4,7 +4,6 @@
     import Cardinal
     import Index
     import Memory
-    import Memory_Allocator
     import Buffer_Sharing
     import Storage
     import Tagged

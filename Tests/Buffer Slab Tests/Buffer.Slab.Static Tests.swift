@@ -1,9 +1,9 @@
 #if Slab
-    import Bit_Vector_Bounded
+    import Bit_Vector
     import Buffer_Slab
     import Buffer_Test_Support
     import Index
-    import Memory_Allocator
+    import Memory
     import Memory_Small
     import Storage
     import Testing

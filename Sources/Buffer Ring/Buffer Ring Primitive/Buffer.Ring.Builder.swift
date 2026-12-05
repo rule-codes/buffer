@@ -6,7 +6,6 @@
     import Index
     import Iterator
     public import Memory
-    public import Memory_Allocator_Protocol
     import Memory_Small
     import Ordinal
     import Ownership

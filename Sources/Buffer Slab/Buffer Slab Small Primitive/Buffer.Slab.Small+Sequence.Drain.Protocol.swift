@@ -2,7 +2,7 @@
     import Affine
     public import Cardinal
     public import Index
-    public import Memory_Allocator
+    public import Memory
     public import Memory_Small
     import Ordinal
     public import Storage

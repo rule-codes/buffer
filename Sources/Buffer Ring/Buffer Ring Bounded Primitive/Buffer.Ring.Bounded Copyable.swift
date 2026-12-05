@@ -6,8 +6,6 @@
     public import Index
     import Iterator
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
     public import Memory_Small
     public import Ordinal
     public import Ownership
@@ -53,7 +51,7 @@
         public var back: Element {
             precondition(!base.value.header.isEmpty, "ring: back of an empty ring")
             return base.value.storage[
-                Index.Modular.advanced(
+                Cyclic.Group.advanced(
                     base.value.header.head,
                     by: Index<Element>.Offset(
                         base.value.header.count.subtract.saturating(.one)
@@ -81,7 +79,7 @@
         public var back: Element {
             precondition(!base.value.header.isEmpty, "ring: back of an empty ring")
             return base.value.storage[
-                Index.Modular.advanced(
+                Cyclic.Group.advanced(
                     base.value.header.head,
                     by: Index<Element>.Offset(
                         base.value.header.count.subtract.saturating(.one)

@@ -3,7 +3,6 @@
     import Buffer_Linear
     import Cardinal
     import Memory
-    import Memory_Allocator
     import Memory_Small
     import Buffer_Sharing
     import Storage

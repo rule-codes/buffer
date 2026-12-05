@@ -1,9 +1,9 @@
 #if Slab
     import Affine
-    public import Bit_Vector_Bounded
+    public import Bit_Vector
     import Growth
     public import Index
-    public import Memory_Allocator
+    public import Memory
     public import Memory_Small
     import Ordinal
     public import Storage
