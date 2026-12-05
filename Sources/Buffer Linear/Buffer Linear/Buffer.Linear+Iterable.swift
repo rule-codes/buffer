@@ -10,8 +10,6 @@
 
     extension Buffer.Linear: Iterable where S: Span.`Protocol`, S: ~Copyable {
 
-        public typealias Element = S.Element
-
         @_implements(Iterable,Iterator)
         public typealias IterableIterator = Iterator.Chunk<S.Element>
 

@@ -19,6 +19,10 @@
 
         @frozen
         public struct Ring: ~Copyable {
+            // Declared here, not in a conditional extension: there, debug info built with assertions (Windows)
+            // stopped on it (rule-codes/toolchain-issues#9).
+            public typealias Element = S.Element
+
 
             @usableFromInline
             var header: Header

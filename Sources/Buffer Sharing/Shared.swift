@@ -17,9 +17,13 @@
 
     @frozen
     public struct __BufferShared<
-        Element: ~Copyable,
+        Value: ~Copyable,
         B: Store.`Protocol` & Buffer.`Protocol` & ~Copyable
-    >: ~Copyable where B.Element == Element {
+    >: ~Copyable where B.Element == Value {
+
+        // Declared here, not inferred from the parameter by a conformance: debug info built with assertions
+        // (Windows) stopped on the inferred one (rule-codes/toolchain-issues#9).
+        public typealias Element = Value
 
         @usableFromInline
         internal var box: Ownership.Box<B>
