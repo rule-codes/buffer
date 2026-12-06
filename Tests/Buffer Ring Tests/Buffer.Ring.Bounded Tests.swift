@@ -20,7 +20,7 @@
     }
 
     extension `Buffer.Ring.Bounded Tests` {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension `Buffer.Ring.Bounded Tests`.Unit {
@@ -107,7 +107,7 @@
         }
     }
 
-    extension `Buffer.Ring.Bounded Tests`.EdgeCase {
+    extension `Buffer.Ring.Bounded Tests`.`Edge Case` {
 
         @Test
         func `capacity-of-1 ring`() {

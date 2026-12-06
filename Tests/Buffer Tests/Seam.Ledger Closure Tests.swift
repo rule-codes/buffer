@@ -57,9 +57,7 @@ extension CountLaggingColumn {
     var capacity: Index<Int>.Count { lawful.capacity }
     var count: Index<Int>.Count {
 
-        lawful.slots.isEmpty
-            ? Index<Int>.Count(UInt(0))
-            : Index<Int>.Count(UInt(lawful.slots.count - 1))
+        Index<Int>.Count(UInt(lawful.slots.dropLast().count))
     }
 
     subscript(slot: Index<Int>) -> Int {

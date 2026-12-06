@@ -144,7 +144,7 @@
                                 var mine = frozen
                                 mine.append(Payload(100 &+ t))
                                 mine.withMutableSpan { span in
-                                    for i in 0..<span.count where i % 2 == 0 {
+                                    for i in span.indices where i % 2 == 0 {
                                         span[i] = Payload(span[i].value &+ 1000)
                                     }
                                 }

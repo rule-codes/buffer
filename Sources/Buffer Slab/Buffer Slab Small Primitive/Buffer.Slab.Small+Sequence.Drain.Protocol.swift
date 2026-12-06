@@ -92,13 +92,9 @@
                     buf.insert(consume element, at: slot)
                     self = Self(_storage: .inline(consume buf))
                 } else {
-                    self = Self(_storage: .inline(consume buf))
-                    _spillToHeapMoving(coveringAtLeast: slot)
-                    guard case .heap(var buf) = _storage else {
-                        fatalError("expected heap mode after spill")
-                    }
-                    buf.insert(consume element, at: slot)
-                    self = Self(_storage: .heap(consume buf))
+                    var heap = Self._spill(consume buf, coveringAtLeast: slot)
+                    heap.insert(consume element, at: slot)
+                    self = Self(_storage: .heap(consume heap))
                 }
             }
         }
@@ -158,11 +154,8 @@
         ) -> Buffer.Slab
         where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {
             var old = heap
-            let oldCapacity = Int(bitPattern: old.capacity)
-            let requiredForSlot = Int(bitPattern: slot) + 1
-            let newCapacity = Tagged<E, Cardinal>(
-                _unchecked: Cardinal(UInt(Swift.max(requiredForSlot, oldCapacity * 2)))
-            )
+            let requiredForSlot = Tagged<Bit, Cardinal>(slot).retag(E.self) + .one
+            let newCapacity = Tagged<E, Cardinal>.max(requiredForSlot, (old.capacity + old.capacity).retag(E.self))
             var grown = Buffer.Slab(minimumCapacity: newCapacity)
             old.occupied.forEach { occupied in
                 grown.insert(old.remove(at: occupied), at: occupied)
@@ -170,35 +163,30 @@
             return grown
         }
 
+        /// Moves every element of the inline `buf` into a heap slab whose capacity
+        /// covers `slot`, keeping each element at its slot.
         @usableFromInline
-        mutating func _spillToHeapMoving<E>(coveringAtLeast slot: Index::Index<Bit::Bit>)
+        static func _spill<E>(
+            _ buf: consuming Buffer.Slab.Inline<inlineCapacity>,
+            coveringAtLeast slot: Index::Index<Bit::Bit>
+        ) -> Buffer.Slab
         where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {
-            switch _storage {
-            case .heap(let buf):
-                self = Self(_storage: .heap(consume buf))
-                return
-
-            case .inline(var buf):
-                let requiredForSlot = Int(bitPattern: slot) + 1
-                let newCapacity = Tagged<E, Cardinal>(
-                    _unchecked: Cardinal(UInt(Swift.max(requiredForSlot, inlineCapacity * 2)))
-                )
-                var heap = Buffer.Slab(minimumCapacity: newCapacity)
-
-                var slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(0))
-                let end = Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(inlineCapacity))).map(
-                    Ordinal.init
-                )
-                while slot < end {
-                    if buf.isOccupied(at: slot) {
-                        heap.insert(buf.remove(at: slot), at: slot)
-                    }
-                    slot += .one
+            var inline = buf
+            let requiredForSlot = Tagged<Bit, Cardinal>(slot).retag(E.self) + .one
+            let newCapacity = Tagged<E, Cardinal>.max(
+                requiredForSlot,
+                Tagged<E, Cardinal>(_unchecked: Cardinal(UInt(inlineCapacity * 2)))
+            )
+            var heap = Buffer.Slab(minimumCapacity: newCapacity)
+            var position: Index::Index<Bit::Bit> = .zero
+            let end = Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(inlineCapacity))).map(Ordinal.init)
+            while position < end {
+                if inline.isOccupied(at: position) {
+                    heap.insert(inline.remove(at: position), at: position)
                 }
-
-                self = Self(_storage: .heap(consume heap))
-
+                position += .one
             }
+            return heap
         }
     }
 

@@ -74,7 +74,7 @@
         @Test
         func `init with zero capacity`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                capacity: .init(_unchecked: Cardinal(0))
+                capacity: .zero
             ) { _ in }
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
@@ -144,7 +144,7 @@
 
             var capturedCapacity = -1
             var capturedIsFull = false
-            buffer.append(addingCapacity: .init(_unchecked: Cardinal(0))) { span in
+            buffer.append(addingCapacity: .zero) { span in
                 capturedCapacity = span.capacity
                 capturedIsFull = span.isFull
             }

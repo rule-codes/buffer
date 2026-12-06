@@ -19,7 +19,7 @@
     }
 
     extension `Buffer.Ring.Static Tests` {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension `Buffer.Ring.Static Tests`.Unit {
@@ -247,7 +247,7 @@
         }
     }
 
-    extension `Buffer.Ring.Static Tests`.EdgeCase {
+    extension `Buffer.Ring.Static Tests`.`Edge Case` {
 
         @Test
         func `wrap-around correctness`() {

@@ -16,7 +16,7 @@
     }
 
     extension LinearHeaderTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension LinearHeaderTests.Unit {
@@ -27,7 +27,7 @@
             let header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
                 capacity: .init(_unchecked: Cardinal(8))
             )
-            #expect(header.count == .init(_unchecked: Cardinal(0)))
+            #expect(header.count == .zero)
             #expect(header.capacity == cap)
         }
 
@@ -71,7 +71,7 @@
         }
     }
 
-    extension LinearHeaderTests.EdgeCase {
+    extension LinearHeaderTests.`Edge Case` {
 
         @Test
         func `initialization linearize — always starts from zero`() {

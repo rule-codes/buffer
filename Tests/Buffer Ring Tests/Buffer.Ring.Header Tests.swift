@@ -19,7 +19,7 @@
     }
 
     extension `Buffer.Ring.Header Tests` {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension `Buffer.Ring.Header Tests`.Unit {
@@ -116,7 +116,7 @@
         }
     }
 
-    extension `Buffer.Ring.Header Tests`.EdgeCase {
+    extension `Buffer.Ring.Header Tests`.`Edge Case` {
 
         @Test
         func `cyclic head wraps at capacity`() {

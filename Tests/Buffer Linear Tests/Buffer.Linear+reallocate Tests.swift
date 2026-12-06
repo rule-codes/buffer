@@ -28,7 +28,7 @@
         @Test
         func `reallocate can shrink`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(0))
+                minimumCapacity: .zero
             )
             buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
             buffer.append(1)
@@ -54,7 +54,7 @@
         @Test
         func `reallocate preserves existing elements on shrink`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(0))
+                minimumCapacity: .zero
             )
             buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
             buffer.append(42)

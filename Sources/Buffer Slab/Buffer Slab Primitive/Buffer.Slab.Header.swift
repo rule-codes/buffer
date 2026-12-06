@@ -7,6 +7,7 @@
 
     extension Buffer.Slab where S: ~Copyable {
 
+        @frozen
         public struct Header {
 
             public var bitmap: Bit.Vector.Bounded

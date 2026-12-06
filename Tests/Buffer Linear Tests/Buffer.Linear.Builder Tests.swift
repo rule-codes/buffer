@@ -17,7 +17,7 @@
     }
 
     extension LinearBuilderTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
 
         @Suite struct NonCopyable {}
 
@@ -208,7 +208,7 @@
         }
     }
 
-    extension LinearBuilderTests.EdgeCase {
+    extension LinearBuilderTests.`Edge Case` {
 
         @Test
         func `Deeply nested conditionals`() {

@@ -7,6 +7,7 @@
 
     extension Buffer.Slab.Header where S: ~Copyable {
 
+        @frozen
         public struct Static<let wordCount: Int>: Copyable, Sendable {
 
             public var bitmap: Bit.Vector.Static<wordCount>

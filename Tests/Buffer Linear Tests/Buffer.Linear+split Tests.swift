@@ -16,7 +16,7 @@
     }
 
     extension LinearSplitTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension LinearSplitTests.Unit {
@@ -37,7 +37,7 @@
         }
     }
 
-    extension LinearSplitTests.EdgeCase {
+    extension LinearSplitTests.`Edge Case` {
 
         @Test
         func `split with zero maximum has an empty prefix`() {

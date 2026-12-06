@@ -17,7 +17,7 @@
     }
 
     extension LinearGrowableTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension LinearGrowableTests.Unit {
@@ -122,10 +122,10 @@
         @Test
         func `single element`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(1))
+                minimumCapacity: .one
             )
             buffer.append(42)
-            #expect(buffer.count == .init(_unchecked: Cardinal(1)))
+            #expect(buffer.count == .one)
             #expect(buffer.remove(from: .back) == 42)
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
@@ -183,7 +183,7 @@
         }
     }
 
-    extension LinearGrowableTests.EdgeCase {
+    extension LinearGrowableTests.`Edge Case` {
 
         @Test
         func `truncate to zero empties buffer`() {
@@ -211,7 +211,7 @@
             )
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
-            #expect(buffer.count == .init(_unchecked: Cardinal(0)))
+            #expect(buffer.count == .zero)
         }
 
         #if os(macOS) || os(Linux) || os(Windows)

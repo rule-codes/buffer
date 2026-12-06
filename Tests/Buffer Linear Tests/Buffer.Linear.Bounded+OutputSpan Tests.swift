@@ -16,7 +16,7 @@
     }
 
     extension LinearBoundedOutputSpanTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
 
         @Suite struct NonCopyable {}
 
@@ -76,7 +76,7 @@
         @Test
         func `init with zero capacity`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(0))
+                capacity: .zero
             ) { _ in }
             #expect(buffer.isEmpty == true)
             #expect(buffer.count == .zero)
@@ -96,7 +96,7 @@
         }
     }
 
-    extension LinearBoundedOutputSpanTests.EdgeCase {
+    extension LinearBoundedOutputSpanTests.`Edge Case` {
 
         @Test
         func `OutputSpan freeCapacity decreases with appends`() throws {
@@ -148,7 +148,7 @@
                 .Bounded(capacity: .init(_unchecked: Cardinal(5))) { span in
                     span.append(MoveOnly(42))
                 }
-            #expect(buffer.count == .init(_unchecked: Cardinal(1)))
+            #expect(buffer.count == .one)
             #expect(buffer.capacity == .init(_unchecked: Cardinal(5)))
         }
     }

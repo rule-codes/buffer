@@ -169,6 +169,7 @@
     private enum ScopedProbe {}
 
     extension ScopedProbe {
+        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
         nonisolated(unsafe) static var _destroyed: [Int] = []
         static func reset() { unsafe _destroyed = [] }
         static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -186,9 +187,9 @@
                     var s = SharedRing<DrainItem>(
                         GrowableRing<DrainItem>(minimumCapacity: Tagged<DrainItem, Cardinal>(4))
                     )
-                    s.initialize(at: Index<DrainItem>(Ordinal(UInt(0))), to: DrainItem(1))
-                    s.initialize(at: Index<DrainItem>(Ordinal(UInt(1))), to: DrainItem(2))
-                    let taken = s.move(at: Index<DrainItem>(Ordinal(UInt(0))))
+                    s.initialize(at: 0, to: DrainItem(1))
+                    s.initialize(at: 1, to: DrainItem(2))
+                    let taken = s.move(at: 0)
                     let tid = taken.id
                     #expect(tid == 1)
                     _ = consume taken
@@ -206,7 +207,7 @@
                     var s = SharedBoundedRing<DrainItem>(
                         BoundedRing<DrainItem>(minimumCapacity: Tagged<DrainItem, Cardinal>(2))
                     )
-                    s.initialize(at: Index<DrainItem>(Ordinal(UInt(0))), to: DrainItem(5))
+                    s.initialize(at: 0, to: DrainItem(5))
                 }
                 let all = DrainProbe.destroyedSorted
                 #expect(all == [5])
@@ -223,6 +224,7 @@
     private enum DrainProbe {}
 
     extension DrainProbe {
+        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
         nonisolated(unsafe) static var _destroyed: [Int] = []
         static func reset() { unsafe _destroyed = [] }
         static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

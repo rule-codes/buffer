@@ -16,7 +16,7 @@
     }
 
     extension LinearStaticTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension LinearStaticTests.Unit {
@@ -127,7 +127,7 @@
             let last = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
                 .remove(from: .back, header: &header, storage: &storage)
             #expect(last == 20)
-            #expect(header.count == .init(_unchecked: Cardinal(1)))
+            #expect(header.count == .one)
 
             let first = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
                 .remove(from: .back, header: &header, storage: &storage)
@@ -204,7 +204,7 @@
         }
     }
 
-    extension LinearStaticTests.EdgeCase {
+    extension LinearStaticTests.`Edge Case` {
 
         @Test
         func `append then consumeBack round-trips single element`() {

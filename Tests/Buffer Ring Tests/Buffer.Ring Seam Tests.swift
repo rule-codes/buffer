@@ -147,6 +147,7 @@
     private enum SeamProbe {}
 
     extension SeamProbe {
+        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
         nonisolated(unsafe) static var _destroyed: [Int] = []
         static func reset() { unsafe _destroyed = [] }
         static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

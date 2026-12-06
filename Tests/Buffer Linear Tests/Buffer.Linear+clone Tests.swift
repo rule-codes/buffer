@@ -29,7 +29,7 @@
         @Test
         func `clone sizes capacity to count`() {
             var source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(0))
+                minimumCapacity: .zero
             )
             source.reserve(minimum: .init(_unchecked: Cardinal(100)))
             source.append(1)
@@ -46,7 +46,7 @@
         @Test
         func `clone of empty buffer`() {
             let source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(0))
+                minimumCapacity: .zero
             )
             let cloned = source.clone()
             let clonedIsEmpty = cloned.isEmpty

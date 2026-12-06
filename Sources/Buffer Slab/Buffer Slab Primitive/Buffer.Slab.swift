@@ -7,6 +7,7 @@
 
     extension Buffer where S: Store.`Protocol`, S: ~Copyable {
 
+        @frozen
         public struct Slab: ~Copyable {
 
             @usableFromInline

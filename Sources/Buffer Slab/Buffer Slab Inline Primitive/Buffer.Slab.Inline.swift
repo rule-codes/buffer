@@ -13,6 +13,7 @@
         /// initialization ledger is kept empty between operations and names a slot
         /// only while an element is moved out of it, so teardown, `removeAll()`,
         /// `drain` and every mutation consult the bitmap alone.
+        @frozen
         public struct Inline<let wordCount: Int>: ~Copyable {
 
             @usableFromInline

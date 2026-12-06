@@ -20,7 +20,7 @@
     }
 
     extension `Buffer.Ring.Builder Tests` {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
 
         @Suite struct NonCopyable {}
 
@@ -212,7 +212,7 @@
         }
     }
 
-    extension `Buffer.Ring.Builder Tests`.EdgeCase {
+    extension `Buffer.Ring.Builder Tests`.`Edge Case` {
 
         @Test
         func `Deeply nested conditionals`() {

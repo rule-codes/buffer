@@ -20,7 +20,7 @@
     }
 
     extension `Buffer.Ring Tests` {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension `Buffer.Ring Tests`.Unit {
@@ -237,7 +237,7 @@
         }
     }
 
-    extension `Buffer.Ring Tests`.EdgeCase {
+    extension `Buffer.Ring Tests`.`Edge Case` {
 
         @Test
         func `empty buffer operations`() {

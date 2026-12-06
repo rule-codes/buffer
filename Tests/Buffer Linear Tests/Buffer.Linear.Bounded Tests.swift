@@ -18,7 +18,7 @@
     }
 
     extension LinearBoundedTests {
-        @Suite struct EdgeCase {}
+        @Suite struct `Edge Case` {}
     }
 
     extension LinearBoundedTests.Unit {
@@ -216,17 +216,17 @@
         @Test
         func `single element`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                minimumCapacity: .init(_unchecked: Cardinal(1))
+                minimumCapacity: .one
             )
             let rejected = buffer.append(42)
             #expect(rejected == nil)
-            #expect(buffer.count == .init(_unchecked: Cardinal(1)))
+            #expect(buffer.count == .one)
             #expect(buffer.remove(from: .back) == 42)
             #expect(buffer.isEmpty == true)
         }
     }
 
-    extension LinearBoundedTests.EdgeCase {
+    extension LinearBoundedTests.`Edge Case` {
 
         #if os(macOS) || os(Linux) || os(Windows)
             @Test
