@@ -1,3 +1,5 @@
+public import Ordinal
+
 extension Model {
 
     public enum Element {}
@@ -6,12 +8,12 @@ extension Model {
 extension Model.Element {
 
     public struct Tracked: ~Copyable {
-        public let id: Int
-        public let group: Int
-        public let serial: Int
+        public let id: Ordinal
+        public let group: Ordinal
+        public let serial: Ordinal
         private let census: Model.Census
 
-        public init(id: Int, group: Int = 0, census: Model.Census) {
+        public init(id: Ordinal, group: Ordinal = .zero, census: Model.Census) {
             self.id = id
             self.group = group
             self.census = census

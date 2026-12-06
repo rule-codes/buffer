@@ -1,8 +1,10 @@
+public import Ordinal
+
 extension Model {
 
     public final class Census {
-        public private(set) var born: [Int] = []
-        public private(set) var died: [Int] = []
+        public private(set) var born: [Ordinal] = []
+        public private(set) var died: [Ordinal] = []
 
         public init() {}
     }
@@ -10,13 +12,13 @@ extension Model {
 
 extension Model.Census {
 
-    public func mint() -> Int {
-        let serial = born.count
+    public func mint() -> Ordinal {
+        let serial = Ordinal(UInt(born.count))
         born.append(serial)
         return serial
     }
 
-    public func record(death serial: Int) {
+    public func record(death serial: Ordinal) {
         died.append(serial)
     }
 

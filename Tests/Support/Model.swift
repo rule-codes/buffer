@@ -1,3 +1,6 @@
+public import Cardinal
+public import Ordinal
+
 #if canImport(Darwin)
     import Darwin
 #elseif os(Android)
@@ -30,11 +33,11 @@ extension Model.Random {
         return mixed ^ (mixed >> 31)
     }
 
-    public mutating func below(_ bound: Int) -> Int {
-        Int(next() % UInt64(bound))
+    public mutating func below(_ bound: Cardinal) -> Ordinal {
+        Ordinal(UInt(next() % UInt64(UInt(bitPattern: Int(bitPattern: bound)))))
     }
 
-    public mutating func chance(_ percent: Int) -> Bool {
+    public mutating func chance(_ percent: Cardinal) -> Bool {
         below(100) < percent
     }
 }
@@ -80,15 +83,15 @@ extension Model.Verdict {
 
 extension Model {
 
-    public static func operations(default count: Int) -> Int {
+    public static func operations(default count: Cardinal) -> Cardinal {
         guard
             let raw = environment("MODEL_SOAK_OPERATIONS"),
-            let soak = Int(raw),
+            let soak = UInt(raw),
             soak > 0
         else {
             return count
         }
-        return soak
+        return Cardinal(soak)
     }
 
     public static func seeds(default fixed: [UInt64]) -> [UInt64] {
@@ -103,9 +106,9 @@ extension Model {
         return fixed + extras
     }
 
-    public static func shouldAudit(op index: Int, of operations: Int) -> Bool {
+    public static func shouldAudit(op index: Ordinal, of operations: Cardinal) -> Bool {
         if operations <= 4_096 { return true }
-        return index % 64 == 0 || index == operations - 1
+        return index % Cardinal(64) == .zero || index.successor.saturating() == Ordinal(operations)
     }
 
     private static func environment(_ name: String) -> String? {

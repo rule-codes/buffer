@@ -16,18 +16,18 @@
     extension Buffer.Linked where S: ~Copyable {
 
         @inlinable
-        public init<E>(_ elements: [E], minimumCapacity: Int) throws(Self.Error)
+        public init<E>(_ elements: [E], minimumCapacity: Index<E>.Count) throws(Self.Error)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            self.init(minimumCapacity: Index<E>.Count(UInt(Swift::max(minimumCapacity, Swift::max(elements.count, 1)))))
+            self.init(minimumCapacity: .max(minimumCapacity, Index<E>.Count(UInt(Swift::max(elements.count, 1)))))
             for element in elements {
                 try insert(element, at: .back)
             }
         }
 
         @inlinable
-        public init<E>(_ elements: [E], minimumCapacity: Int) throws(Self.Error)
+        public init<E>(_ elements: [E], minimumCapacity: Index<E>.Count) throws(Self.Error)
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared {
-            self.init(minimumCapacity: Index<E>.Count(UInt(Swift::max(minimumCapacity, Swift::max(elements.count, 1)))))
+            self.init(minimumCapacity: .max(minimumCapacity, Index<E>.Count(UInt(Swift::max(elements.count, 1)))))
             for element in elements {
                 try insert(element, at: .back)
             }
