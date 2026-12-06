@@ -10,16 +10,18 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearHeaderTests {
-        @Suite struct Unit {}
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct `Header State` {
+            @Suite struct Unit {}
+        }
     }
 
-    extension LinearHeaderTests {
+    extension `Buffer.Linear Tests`.`Header State` {
         @Suite struct `Edge Case` {}
     }
 
-    extension LinearHeaderTests.Unit {
+    extension `Buffer.Linear Tests`.`Header State`.Unit {
 
         @Test
         func `init sets count to zero`() {
@@ -71,7 +73,7 @@
         }
     }
 
-    extension LinearHeaderTests.`Edge Case` {
+    extension `Buffer.Linear Tests`.`Header State`.`Edge Case` {
 
         @Test
         func `initialization linearize — always starts from zero`() {

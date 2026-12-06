@@ -3,7 +3,7 @@ import Index
 import Testing
 
 @Suite
-struct `Buffer Capacity Tests` {
+struct `Buffer.Capacity Tests` {
 
     @Test
     func `Buffer Capacity wraps Index Count, reused not reinvented`() {

@@ -10,16 +10,18 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearBoundedBuilderTests {
+    extension `Buffer.Linear.Bounded Tests` {
+        @Suite
+        struct `Result Builder` {
+        }
     }
 
-    extension LinearBoundedBuilderTests {
-        @Suite struct WithinCapacity {}
+    extension `Buffer.Linear.Bounded Tests`.`Result Builder` {
+        @Suite struct `Within Capacity` {}
 
         @Suite struct Overflow {}
 
-        @Suite struct NonCopyable {}
+        @Suite struct `Non Copyable` {}
     }
 
     private struct Move: ~Copyable {
@@ -27,7 +29,7 @@
         init(_ value: Int) { self.value = value }
     }
 
-    extension LinearBoundedBuilderTests.WithinCapacity {
+    extension `Buffer.Linear.Bounded Tests`.`Result Builder`.`Within Capacity` {
 
         @Test
         func `Constructs within capacity`() throws {
@@ -41,7 +43,7 @@
         }
     }
 
-    extension LinearBoundedBuilderTests.Overflow {
+    extension `Buffer.Linear.Bounded Tests`.`Result Builder`.Overflow {
 
         @Test
         func `Throws on overflow`() {
@@ -60,7 +62,7 @@
         }
     }
 
-    extension LinearBoundedBuilderTests.NonCopyable {
+    extension `Buffer.Linear.Bounded Tests`.`Result Builder`.`Non Copyable` {
 
         @Test
         func `Constructs noncopyable bounded buffer`() throws {

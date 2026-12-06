@@ -64,178 +64,182 @@
         return Array(2..<next)
     }
 
-    @Suite
-    struct `Buffer.Ring Teardown Tests` {
+    extension `Buffer.Ring Tests` {
+        @Suite
+        struct Teardown {
 
-        @Test
-        func `draining a wrapped ring destroys each element exactly once`() {
-            let tally = Tally()
-            var live: [Int] = []
-            do {
-                var ring = Ring(minimumCapacity: 4)
-                live = wrap(&ring, tally: tally)
-                var drained: [Int] = []
-                ring.drain { element in drained.append(element.id) }
-                #expect(drained == live)
+            @Test
+            func `draining a wrapped ring destroys each element exactly once`() {
+                let tally = Tally()
+                var live: [Int] = []
+                do {
+                    var ring = Ring(minimumCapacity: 4)
+                    live = wrap(&ring, tally: tally)
+                    var drained: [Int] = []
+                    ring.drain { element in drained.append(element.id) }
+                    #expect(drained == live)
+                }
+                #expect(tally.destroyed.sorted() == Array(0..<(live.count + 2)))
             }
-            #expect(tally.destroyed.sorted() == Array(0..<(live.count + 2)))
-        }
 
-        @Test
-        func `draining a wrapped bounded ring destroys each element exactly once`() {
-            let tally = Tally()
-            var live: [Int] = []
-            do {
-                var ring = BoundedRing(minimumCapacity: 4)
-                live = wrap(&ring, tally: tally)
-                var drained: [Int] = []
-                ring.drain { element in drained.append(element.id) }
-                #expect(drained == live)
+            @Test
+            func `draining a wrapped bounded ring destroys each element exactly once`() {
+                let tally = Tally()
+                var live: [Int] = []
+                do {
+                    var ring = BoundedRing(minimumCapacity: 4)
+                    live = wrap(&ring, tally: tally)
+                    var drained: [Int] = []
+                    ring.drain { element in drained.append(element.id) }
+                    #expect(drained == live)
+                }
+                #expect(tally.destroyed.sorted() == Array(0..<(live.count + 2)))
             }
-            #expect(tally.destroyed.sorted() == Array(0..<(live.count + 2)))
-        }
 
-        @Test
-        func `growing a wrapped ring destroys each element exactly once`() {
-            let tally = Tally()
-            var total = 0
-            do {
-                var ring = Ring(minimumCapacity: 4)
-                var live = wrap(&ring, tally: tally)
-                total = live.count + 2
-                ring.push(Tracked(id: total, tally: tally), to: .back)
-                live.append(total)
-                total += 1
-                #expect(ring.count.underlying.rawValue == UInt(live.count))
-                var order: [Int] = []
-                ring.forEach { order.append($0.id) }
-                #expect(order == live)
+            @Test
+            func `growing a wrapped ring destroys each element exactly once`() {
+                let tally = Tally()
+                var total = 0
+                do {
+                    var ring = Ring(minimumCapacity: 4)
+                    var live = wrap(&ring, tally: tally)
+                    total = live.count + 2
+                    ring.push(Tracked(id: total, tally: tally), to: .back)
+                    live.append(total)
+                    total += 1
+                    #expect(ring.count.underlying.rawValue == UInt(live.count))
+                    var order: [Int] = []
+                    ring.forEach { order.append($0.id) }
+                    #expect(order == live)
+                }
+                #expect(tally.destroyed.sorted() == Array(0..<total))
             }
-            #expect(tally.destroyed.sorted() == Array(0..<total))
-        }
 
-        @Test
-        func `restore destroys the elements pushed since the checkpoint`() {
-            let tally = Tally()
-            do {
-                var ring = Ring(minimumCapacity: 8)
-                ring.push(Tracked(id: 0, tally: tally), to: .back)
-                ring.push(Tracked(id: 1, tally: tally), to: .back)
-                let checkpoint = ring.checkpoint
-                ring.push(Tracked(id: 2, tally: tally), to: .back)
-                ring.push(Tracked(id: 3, tally: tally), to: .back)
-                ring.restore(to: checkpoint)
-                #expect(tally.destroyed.sorted() == [2, 3])
-                #expect(ring.count.underlying.rawValue == 2)
+            @Test
+            func `restore destroys the elements pushed since the checkpoint`() {
+                let tally = Tally()
+                do {
+                    var ring = Ring(minimumCapacity: 8)
+                    ring.push(Tracked(id: 0, tally: tally), to: .back)
+                    ring.push(Tracked(id: 1, tally: tally), to: .back)
+                    let checkpoint = ring.checkpoint
+                    ring.push(Tracked(id: 2, tally: tally), to: .back)
+                    ring.push(Tracked(id: 3, tally: tally), to: .back)
+                    ring.restore(to: checkpoint)
+                    #expect(tally.destroyed.sorted() == [2, 3])
+                    #expect(ring.count.underlying.rawValue == 2)
+                }
+                #expect(tally.destroyed.sorted() == [0, 1, 2, 3])
             }
-            #expect(tally.destroyed.sorted() == [0, 1, 2, 3])
-        }
 
-        @Test
-        func `bounded restore destroys the elements pushed since the checkpoint`() {
-            let tally = Tally()
-            do {
-                var ring = BoundedRing(minimumCapacity: 8)
-                _ = ring.push(Tracked(id: 0, tally: tally), to: .back)
-                let checkpoint = ring.checkpoint
-                _ = ring.push(Tracked(id: 1, tally: tally), to: .back)
-                _ = ring.push(Tracked(id: 2, tally: tally), to: .back)
-                ring.restore(to: checkpoint)
-                #expect(tally.destroyed.sorted() == [1, 2])
-                #expect(ring.count.underlying.rawValue == 1)
+            @Test
+            func `bounded restore destroys the elements pushed since the checkpoint`() {
+                let tally = Tally()
+                do {
+                    var ring = BoundedRing(minimumCapacity: 8)
+                    _ = ring.push(Tracked(id: 0, tally: tally), to: .back)
+                    let checkpoint = ring.checkpoint
+                    _ = ring.push(Tracked(id: 1, tally: tally), to: .back)
+                    _ = ring.push(Tracked(id: 2, tally: tally), to: .back)
+                    ring.restore(to: checkpoint)
+                    #expect(tally.destroyed.sorted() == [1, 2])
+                    #expect(ring.count.underlying.rawValue == 1)
+                }
+                #expect(tally.destroyed.sorted() == [0, 1, 2])
             }
-            #expect(tally.destroyed.sorted() == [0, 1, 2])
         }
     }
 
-    @Suite
-    struct `Buffer.Ring Precondition Tests` {
+    extension `Buffer.Ring Tests` {
+        @Suite
+        struct Preconditions {
 
-        @Test
-        func `restore after the front was popped traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var ring = IntRing(minimumCapacity: 8)
-                ring.push(1, to: .back)
-                ring.push(2, to: .back)
-                let checkpoint = ring.checkpoint
-                _ = ring.pop(from: .front)
-                ring.restore(to: checkpoint)
+            @Test
+            func `restore after the front was popped traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntRing(minimumCapacity: 8)
+                    ring.push(1, to: .back)
+                    ring.push(2, to: .back)
+                    let checkpoint = ring.checkpoint
+                    _ = ring.pop(from: .front)
+                    ring.restore(to: checkpoint)
+                }
             }
-        }
 
-        @Test
-        func `restore after growth traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var ring = IntRing(minimumCapacity: 1)
-                let checkpoint = ring.checkpoint
-                ring.reserve(minimum: 64)
-                ring.restore(to: checkpoint)
+            @Test
+            func `restore after growth traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntRing(minimumCapacity: 1)
+                    let checkpoint = ring.checkpoint
+                    ring.reserve(minimum: 64)
+                    ring.restore(to: checkpoint)
+                }
             }
-        }
 
-        @Test
-        func `pop front on an empty ring traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var ring = IntRing(minimumCapacity: 4)
-                _ = ring.pop(from: .front)
+            @Test
+            func `pop front on an empty ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntRing(minimumCapacity: 4)
+                    _ = ring.pop(from: .front)
+                }
             }
-        }
 
-        @Test
-        func `pop back on an empty bounded ring traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.pop(from: .back)
+            @Test
+            func `pop back on an empty bounded ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntBoundedRing(minimumCapacity: 4)
+                    _ = ring.pop(from: .back)
+                }
             }
-        }
 
-        @Test
-        func `peek front on an empty ring traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let ring = IntRing(minimumCapacity: 4)
-                _ = ring.peek(at: .front)
+            @Test
+            func `peek front on an empty ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    let ring = IntRing(minimumCapacity: 4)
+                    _ = ring.peek(at: .front)
+                }
             }
-        }
 
-        @Test
-        func `peek back on an empty bounded ring traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.peek(at: .back)
+            @Test
+            func `peek back on an empty bounded ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    let ring = IntBoundedRing(minimumCapacity: 4)
+                    _ = ring.peek(at: .back)
+                }
             }
-        }
 
-        @Test
-        func `withFront on an empty ring traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let ring = IntRing(minimumCapacity: 4)
-                _ = ring.peek(at: .front) { $0 }
+            @Test
+            func `withFront on an empty ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    let ring = IntRing(minimumCapacity: 4)
+                    _ = ring.peek(at: .front) { $0 }
+                }
             }
-        }
 
-        @Test
-        func `withBack on an empty bounded ring traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.peek(at: .back) { $0 }
+            @Test
+            func `withBack on an empty bounded ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    let ring = IntBoundedRing(minimumCapacity: 4)
+                    _ = ring.peek(at: .back) { $0 }
+                }
             }
-        }
 
-        @Test
-        func `subscript at count traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var ring = IntRing(minimumCapacity: 4)
-                ring.push(1, to: .back)
-                _ = ring[Index<Int>(_unchecked: Ordinal(1))]
+            @Test
+            func `subscript at count traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntRing(minimumCapacity: 4)
+                    ring.push(1, to: .back)
+                    _ = ring[Index<Int>(_unchecked: Ordinal(1))]
+                }
             }
-        }
 
-        @Test
-        func `bounded subscript at count traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var ring = IntBoundedRing(minimumCapacity: 4)
-                _ = ring.push(1, to: .back)
-                _ = ring[Index<Int>(_unchecked: Ordinal(1))]
+            @Test
+            func `bounded subscript at count traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntBoundedRing(minimumCapacity: 4)
+                    _ = ring.push(1, to: .back)
+                    _ = ring[Index<Int>(_unchecked: Ordinal(1))]
+                }
             }
         }
     }

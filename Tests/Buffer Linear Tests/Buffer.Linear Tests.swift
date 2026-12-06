@@ -11,16 +11,16 @@
     import Testing
 
     @Suite
-    struct LinearGrowableTests {
+    struct `Buffer.Linear Tests` {
         @Suite struct Unit {}
         @Suite struct Integration {}
     }
 
-    extension LinearGrowableTests {
+    extension `Buffer.Linear Tests` {
         @Suite struct `Edge Case` {}
     }
 
-    extension LinearGrowableTests.Unit {
+    extension `Buffer.Linear Tests`.Unit {
 
         @Test
         func `append and remove from the front`() {
@@ -183,7 +183,7 @@
         }
     }
 
-    extension LinearGrowableTests.`Edge Case` {
+    extension `Buffer.Linear Tests`.`Edge Case` {
 
         @Test
         func `truncate to zero empties buffer`() {
@@ -295,7 +295,7 @@
         #endif
     }
 
-    extension LinearGrowableTests.Integration {
+    extension `Buffer.Linear Tests`.Integration {
 
         @Test
         func `drain then reuse`() {

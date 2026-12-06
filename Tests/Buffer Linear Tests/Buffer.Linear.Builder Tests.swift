@@ -10,18 +10,20 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearBuilderTests {
-        @Suite struct Unit {}
-        @Suite struct Integration {}
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct `Result Builder` {
+            @Suite struct Unit {}
+            @Suite struct Integration {}
+        }
     }
 
-    extension LinearBuilderTests {
+    extension `Buffer.Linear Tests`.`Result Builder` {
         @Suite struct `Edge Case` {}
 
-        @Suite struct NonCopyable {}
+        @Suite struct `Non Copyable` {}
 
-        @Suite struct StaticMethods {}
+        @Suite struct `Static Methods` {}
     }
 
     private struct Move: ~Copyable {
@@ -29,7 +31,7 @@
         init(_ value: Int) { self.value = value }
     }
 
-    extension LinearBuilderTests {
+    extension `Buffer.Linear Tests`.`Result Builder` {
         fileprivate static func collected(
             _ buffer: consuming Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
         ) -> [Int] {
@@ -54,14 +56,14 @@
         }
     }
 
-    extension LinearBuilderTests.Unit {
+    extension `Buffer.Linear Tests`.`Result Builder`.Unit {
 
         @Test
         func `Single element expression`() {
             let buffer: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear = Buffer<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>
             >.Linear { 42 }
-            #expect(LinearBuilderTests.collected(buffer) == [42])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [42])
         }
 
         @Test
@@ -73,7 +75,7 @@
                 2
                 3
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3])
         }
 
         @Test
@@ -84,7 +86,7 @@
                 1
                 2
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2])
         }
 
         @Test
@@ -93,7 +95,7 @@
             let buffer: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear = Buffer<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>
             >.Linear { value }
-            #expect(LinearBuilderTests.collected(buffer) == [42])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [42])
         }
 
         @Test
@@ -118,7 +120,7 @@
                 none
                 3
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3])
         }
 
         @Test
@@ -131,7 +133,7 @@
         }
     }
 
-    extension LinearBuilderTests.Unit {
+    extension `Buffer.Linear Tests`.`Result Builder`.Unit {
 
         @Test
         func `Conditional include`() {
@@ -145,7 +147,7 @@
                 }
                 3
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3])
         }
 
         @Test
@@ -160,7 +162,7 @@
                 }
                 3
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 3])
         }
 
         @Test
@@ -175,7 +177,7 @@
                     2
                 }
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1])
         }
 
         @Test
@@ -190,7 +192,7 @@
                     2
                 }
             }
-            #expect(LinearBuilderTests.collected(buffer) == [2])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [2])
         }
 
         @Test
@@ -204,11 +206,11 @@
                 }
                 3
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3])
         }
     }
 
-    extension LinearBuilderTests.`Edge Case` {
+    extension `Buffer.Linear Tests`.`Result Builder`.`Edge Case` {
 
         @Test
         func `Deeply nested conditionals`() {
@@ -232,7 +234,7 @@
                 }
                 99
             }
-            #expect(LinearBuilderTests.collected(buffer) == [0, 1, 3, 4, 99])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [0, 1, 3, 4, 99])
         }
 
         @Test
@@ -251,11 +253,11 @@
                 9
                 10
             }
-            #expect(LinearBuilderTests.collected(buffer) == Swift::Array(1...10))
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == Swift::Array(1...10))
         }
     }
 
-    extension LinearBuilderTests.Integration {
+    extension `Buffer.Linear Tests`.`Result Builder`.Integration {
 
         @Test
         func `Builder result is mutable`() {
@@ -267,7 +269,7 @@
                 3
             }
             buffer.append(4)
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3, 4])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3, 4])
         }
 
         @Test
@@ -279,11 +281,11 @@
             #expect(isEmpty)
             buffer.append(1)
             buffer.append(2)
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2])
         }
     }
 
-    extension LinearBuilderTests.NonCopyable {
+    extension `Buffer.Linear Tests`.`Result Builder`.`Non Copyable` {
 
         @Test
         func `Builder with single noncopyable element`() {
@@ -292,7 +294,7 @@
             >.Linear {
                 Move(42)
             }
-            #expect(LinearBuilderTests.collected(buffer) == [42])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [42])
         }
 
         @Test
@@ -304,7 +306,7 @@
                 Move(2)
                 Move(3)
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3])
         }
 
         @Test
@@ -319,7 +321,7 @@
                 }
                 Move(3)
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 2, 3])
         }
 
         @Test
@@ -334,7 +336,7 @@
                 }
                 Move(3)
             }
-            #expect(LinearBuilderTests.collected(buffer) == [1, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [1, 3])
         }
 
         @Test
@@ -349,7 +351,7 @@
                     Move(20)
                 }
             }
-            #expect(LinearBuilderTests.collected(buffer) == [10])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(buffer) == [10])
         }
 
         @Test
@@ -362,13 +364,13 @@
         }
     }
 
-    extension LinearBuilderTests.StaticMethods {
+    extension `Buffer.Linear Tests`.`Result Builder`.`Static Methods` {
 
         @Test
         func `buildExpression single element`() {
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildExpression(42)
-            #expect(LinearBuilderTests.collected(result) == [42])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [42])
         }
 
         @Test
@@ -382,7 +384,7 @@
             }
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildExpression(input)
-            #expect(LinearBuilderTests.collected(result) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [1, 2, 3])
         }
 
         @Test
@@ -390,7 +392,7 @@
             let value: Int? = 42
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildExpression(value)
-            #expect(LinearBuilderTests.collected(result) == [42])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [42])
         }
 
         @Test
@@ -413,7 +415,7 @@
             }
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildPartialBlock(first: first)
-            #expect(LinearBuilderTests.collected(result) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [1, 2, 3])
         }
 
         @Test
@@ -443,7 +445,7 @@
                     accumulated: acc,
                     next: next
                 )
-            #expect(LinearBuilderTests.collected(result) == [1, 2, 3, 4])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [1, 2, 3, 4])
         }
 
         @Test
@@ -463,7 +465,7 @@
                 }
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildOptional(component)
-            #expect(LinearBuilderTests.collected(result) == [1, 2])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [1, 2])
         }
 
         @Test
@@ -485,7 +487,7 @@
             }
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildEither(first: first)
-            #expect(LinearBuilderTests.collected(result) == [1, 2])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [1, 2])
         }
 
         @Test
@@ -498,7 +500,7 @@
             }
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildEither(second: second)
-            #expect(LinearBuilderTests.collected(result) == [3, 4])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [3, 4])
         }
 
         @Test
@@ -511,7 +513,7 @@
                 }
             let result = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Builder
                 .buildLimitedAvailability(component)
-            #expect(LinearBuilderTests.collected(result) == [1, 2, 3])
+            #expect(`Buffer.Linear Tests`.`Result Builder`.collected(result) == [1, 2, 3])
         }
     }
 #endif

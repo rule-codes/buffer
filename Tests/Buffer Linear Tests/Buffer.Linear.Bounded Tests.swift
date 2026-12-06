@@ -12,16 +12,16 @@
     import Testing
 
     @Suite
-    struct LinearBoundedTests {
+    struct `Buffer.Linear.Bounded Tests` {
         @Suite struct Unit {}
         @Suite struct Integration {}
     }
 
-    extension LinearBoundedTests {
+    extension `Buffer.Linear.Bounded Tests` {
         @Suite struct `Edge Case` {}
     }
 
-    extension LinearBoundedTests.Unit {
+    extension `Buffer.Linear.Bounded Tests`.Unit {
 
         @Test
         func `init creates empty bounded buffer`() {
@@ -226,7 +226,7 @@
         }
     }
 
-    extension LinearBoundedTests.`Edge Case` {
+    extension `Buffer.Linear.Bounded Tests`.`Edge Case` {
 
         #if os(macOS) || os(Linux) || os(Windows)
             @Test
@@ -303,7 +303,7 @@
         #endif
     }
 
-    extension LinearBoundedTests.Integration {
+    extension `Buffer.Linear.Bounded Tests`.Integration {
 
         @Test
         func `fill drain fill cycle`() {

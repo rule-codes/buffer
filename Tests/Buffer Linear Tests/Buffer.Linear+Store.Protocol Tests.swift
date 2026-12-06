@@ -24,15 +24,17 @@
         store.initialization.count
     }
 
-    @Suite
-    struct LinearStoreProtocolTests {
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct `Store Protocol` {
+        }
     }
 
-    extension LinearStoreProtocolTests {
+    extension `Buffer.Linear Tests`.`Store Protocol` {
         @Suite struct Regression {}
     }
 
-    extension LinearStoreProtocolTests.Regression {
+    extension `Buffer.Linear Tests`.`Store Protocol`.Regression {
 
         @Test
         func `swapAt exchanges two interior elements through the generic Store Protocol seam`() {

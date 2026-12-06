@@ -10,16 +10,18 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearStaticTests {
-        @Suite struct Unit {}
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct `Static Methods` {
+            @Suite struct Unit {}
+        }
     }
 
-    extension LinearStaticTests {
+    extension `Buffer.Linear Tests`.`Static Methods` {
         @Suite struct `Edge Case` {}
     }
 
-    extension LinearStaticTests.Unit {
+    extension `Buffer.Linear Tests`.`Static Methods`.Unit {
 
         @Test
         func `append increments count and stores element`() {
@@ -204,7 +206,7 @@
         }
     }
 
-    extension LinearStaticTests.`Edge Case` {
+    extension `Buffer.Linear Tests`.`Static Methods`.`Edge Case` {
 
         @Test
         func `append then consumeBack round-trips single element`() {

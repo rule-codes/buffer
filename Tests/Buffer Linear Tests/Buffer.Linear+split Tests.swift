@@ -10,16 +10,18 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearSplitTests {
-        @Suite struct Unit {}
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct Splitting {
+            @Suite struct Unit {}
+        }
     }
 
-    extension LinearSplitTests {
+    extension `Buffer.Linear Tests`.Splitting {
         @Suite struct `Edge Case` {}
     }
 
-    extension LinearSplitTests.Unit {
+    extension `Buffer.Linear Tests`.Splitting.Unit {
 
         @Test
         func `split preserves order in independently owned parts`() {
@@ -37,7 +39,7 @@
         }
     }
 
-    extension LinearSplitTests.`Edge Case` {
+    extension `Buffer.Linear Tests`.Splitting.`Edge Case` {
 
         @Test
         func `split with zero maximum has an empty prefix`() {

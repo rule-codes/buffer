@@ -18,11 +18,11 @@
     }
 
     extension `Buffer.Ring.Bounded+Builder Tests` {
-        @Suite struct WithinCapacity {}
+        @Suite struct `Within Capacity` {}
 
         @Suite struct Overflow {}
 
-        @Suite struct NonCopyable {}
+        @Suite struct `Non Copyable` {}
     }
 
     private struct Move: ~Copyable {
@@ -30,7 +30,7 @@
         init(_ value: Int) { self.value = value }
     }
 
-    extension `Buffer.Ring.Bounded+Builder Tests`.WithinCapacity {
+    extension `Buffer.Ring.Bounded+Builder Tests`.`Within Capacity` {
 
         @Test
         func `Constructs within capacity`() throws {
@@ -64,7 +64,7 @@
         }
     }
 
-    extension `Buffer.Ring.Bounded+Builder Tests`.NonCopyable {
+    extension `Buffer.Ring.Bounded+Builder Tests`.`Non Copyable` {
 
         @Test
         func `Constructs noncopyable bounded ring`() throws {

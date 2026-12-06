@@ -19,15 +19,17 @@
         store.swapAt(i, j)
     }
 
-    @Suite
-    struct LinearBoundedStoreProtocolTests {
+    extension `Buffer.Linear.Bounded Tests` {
+        @Suite
+        struct `Store Protocol` {
+        }
     }
 
-    extension LinearBoundedStoreProtocolTests {
+    extension `Buffer.Linear.Bounded Tests`.`Store Protocol` {
         @Suite struct Regression {}
     }
 
-    extension LinearBoundedStoreProtocolTests.Regression {
+    extension `Buffer.Linear.Bounded Tests`.`Store Protocol`.Regression {
 
         @Test
         func `swapAt exchanges two interior elements through the generic Store Protocol seam`() {

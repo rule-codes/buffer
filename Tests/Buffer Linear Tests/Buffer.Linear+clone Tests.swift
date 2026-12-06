@@ -10,61 +10,63 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearCloneTests {
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct Cloning {
 
-        @Test
-        func `clone produces independent storage`() {
-            var original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
-                1, 2, 3,
-            ])
-            let cloned = original.clone()
+            @Test
+            func `clone produces independent storage`() {
+                var original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
+                    1, 2, 3,
+                ])
+                let cloned = original.clone()
 
-            original.append(999)
+                original.append(999)
 
-            #expect(original.count == .init(_unchecked: Cardinal(4)))
-            #expect(cloned.count == .init(_unchecked: Cardinal(3)))
-        }
+                #expect(original.count == .init(_unchecked: Cardinal(4)))
+                #expect(cloned.count == .init(_unchecked: Cardinal(3)))
+            }
 
-        @Test
-        func `clone sizes capacity to count`() {
-            var source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .zero
-            )
-            source.reserve(minimum: .init(_unchecked: Cardinal(100)))
-            source.append(1)
-            source.append(2)
+            @Test
+            func `clone sizes capacity to count`() {
+                var source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
+                    minimumCapacity: .zero
+                )
+                source.reserve(minimum: .init(_unchecked: Cardinal(100)))
+                source.append(1)
+                source.append(2)
 
-            let cloned = source.clone()
+                let cloned = source.clone()
 
-            #expect(cloned.count == .init(_unchecked: Cardinal(2)))
-            #expect(cloned.capacity >= .init(_unchecked: Cardinal(2)))
+                #expect(cloned.count == .init(_unchecked: Cardinal(2)))
+                #expect(cloned.capacity >= .init(_unchecked: Cardinal(2)))
 
-            #expect(cloned.capacity < source.capacity)
-        }
+                #expect(cloned.capacity < source.capacity)
+            }
 
-        @Test
-        func `clone of empty buffer`() {
-            let source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .zero
-            )
-            let cloned = source.clone()
-            let clonedIsEmpty = cloned.isEmpty
-            #expect(clonedIsEmpty)
-        }
+            @Test
+            func `clone of empty buffer`() {
+                let source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
+                    minimumCapacity: .zero
+                )
+                let cloned = source.clone()
+                let clonedIsEmpty = cloned.isEmpty
+                #expect(clonedIsEmpty)
+            }
 
-        @Test
-        func `clone with explicit capacity`() {
-            var source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
-                10, 20, 30,
-            ])
-            let cloned = source.clone(capacity: .init(_unchecked: Cardinal(50)))
+            @Test
+            func `clone with explicit capacity`() {
+                var source = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
+                    10, 20, 30,
+                ])
+                let cloned = source.clone(capacity: .init(_unchecked: Cardinal(50)))
 
-            #expect(cloned.count == .init(_unchecked: Cardinal(3)))
-            #expect(cloned.capacity >= .init(_unchecked: Cardinal(50)))
+                #expect(cloned.count == .init(_unchecked: Cardinal(3)))
+                #expect(cloned.capacity >= .init(_unchecked: Cardinal(50)))
 
-            source.append(999)
-            #expect(cloned.count == .init(_unchecked: Cardinal(3)))
+                source.append(999)
+                #expect(cloned.count == .init(_unchecked: Cardinal(3)))
+            }
         }
     }
 #endif

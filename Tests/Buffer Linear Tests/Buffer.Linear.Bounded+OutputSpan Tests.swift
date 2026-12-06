@@ -10,15 +10,17 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearBoundedOutputSpanTests {
-        @Suite struct Unit {}
+    extension `Buffer.Linear.Bounded Tests` {
+        @Suite
+        struct `Output Span` {
+            @Suite struct Unit {}
+        }
     }
 
-    extension LinearBoundedOutputSpanTests {
+    extension `Buffer.Linear.Bounded Tests`.`Output Span` {
         @Suite struct `Edge Case` {}
 
-        @Suite struct NonCopyable {}
+        @Suite struct `Non Copyable` {}
 
         @Suite struct Throwing {}
     }
@@ -32,7 +34,7 @@
         case deliberate
     }
 
-    extension LinearBoundedOutputSpanTests.Unit {
+    extension `Buffer.Linear.Bounded Tests`.`Output Span`.Unit {
 
         @Test
         func `init fills the OutputSpan exactly`() throws {
@@ -96,7 +98,7 @@
         }
     }
 
-    extension LinearBoundedOutputSpanTests.`Edge Case` {
+    extension `Buffer.Linear.Bounded Tests`.`Output Span`.`Edge Case` {
 
         @Test
         func `OutputSpan freeCapacity decreases with appends`() throws {
@@ -129,7 +131,7 @@
         }
     }
 
-    extension LinearBoundedOutputSpanTests.NonCopyable {
+    extension `Buffer.Linear.Bounded Tests`.`Output Span`.`Non Copyable` {
 
         @Test
         func `init with noncopyable elements`() throws {
@@ -153,7 +155,7 @@
         }
     }
 
-    extension LinearBoundedOutputSpanTests.Throwing {
+    extension `Buffer.Linear.Bounded Tests`.`Output Span`.Throwing {
 
         @Test
         func `init throws propagates the error`() {

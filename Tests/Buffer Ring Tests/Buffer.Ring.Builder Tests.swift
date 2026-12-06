@@ -22,9 +22,9 @@
     extension `Buffer.Ring.Builder Tests` {
         @Suite struct `Edge Case` {}
 
-        @Suite struct NonCopyable {}
+        @Suite struct `Non Copyable` {}
 
-        @Suite struct StaticMethods {}
+        @Suite struct `Static Methods` {}
     }
 
     private struct Move: ~Copyable {
@@ -288,7 +288,7 @@
         }
     }
 
-    extension `Buffer.Ring.Builder Tests`.NonCopyable {
+    extension `Buffer.Ring.Builder Tests`.`Non Copyable` {
 
         @Test
         func `Builder with single noncopyable element`() {
@@ -367,7 +367,7 @@
         }
     }
 
-    extension `Buffer.Ring.Builder Tests`.StaticMethods {
+    extension `Buffer.Ring.Builder Tests`.`Static Methods` {
 
         @Test
         func `buildExpression single element`() {

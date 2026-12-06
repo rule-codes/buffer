@@ -10,18 +10,20 @@
     import Tagged
     import Testing
 
-    @Suite
-    struct LinearOutputSpanTests {
+    extension `Buffer.Linear Tests` {
+        @Suite
+        struct `Output Span` {
+        }
     }
 
-    extension LinearOutputSpanTests {
+    extension `Buffer.Linear Tests`.`Output Span` {
         @Suite struct Init {}
 
         @Suite struct Append {}
 
         @Suite struct Edit {}
 
-        @Suite struct NonCopyable {}
+        @Suite struct `Non Copyable` {}
 
         @Suite struct Throwing {}
     }
@@ -35,7 +37,7 @@
         case deliberate
     }
 
-    extension LinearOutputSpanTests.Init {
+    extension `Buffer.Linear Tests`.`Output Span`.Init {
 
         @Test
         func `init with capacity and full population`() throws {
@@ -82,7 +84,7 @@
         }
     }
 
-    extension LinearOutputSpanTests.Append {
+    extension `Buffer.Linear Tests`.`Output Span`.Append {
 
         @Test
         func `append adds to existing buffer`() throws {
@@ -154,7 +156,7 @@
         }
     }
 
-    extension LinearOutputSpanTests.Edit {
+    extension `Buffer.Linear Tests`.`Output Span`.Edit {
 
         @Test
         func `edit can append beyond current count up to capacity`() throws {
@@ -217,7 +219,7 @@
         }
     }
 
-    extension LinearOutputSpanTests.NonCopyable {
+    extension `Buffer.Linear Tests`.`Output Span`.`Non Copyable` {
 
         @Test
         func `init with noncopyable elements`() throws {
@@ -247,7 +249,7 @@
         }
     }
 
-    extension LinearOutputSpanTests.Throwing {
+    extension `Buffer.Linear Tests`.`Output Span`.Throwing {
 
         @Test
         func `init throw destroys partial state and propagates error`() {
