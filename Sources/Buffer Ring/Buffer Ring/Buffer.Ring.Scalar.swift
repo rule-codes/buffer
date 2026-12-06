@@ -40,7 +40,7 @@
 
         @inlinable
         public mutating func next() -> S.Element? {
-            let end = base.count.map { Ordinal($0.rawValue) }
+            let end = base.count.map(Ordinal.init)
             guard position < end else { return nil }
             defer { position = (position + .one) }
             let physical = Buffer.Ring.slot(forLogical: position, header: base._header)

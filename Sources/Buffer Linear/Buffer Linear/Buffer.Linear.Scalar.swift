@@ -35,7 +35,7 @@
 
         @inlinable
         public mutating func next() -> S.Element? {
-            let end = base.count.map { Ordinal($0.rawValue) }
+            let end = base.count.map(Ordinal.init)
             guard position < end else { return nil }
             defer { position = (position + .one) }
 
@@ -45,7 +45,5 @@
 
     extension Buffer.Linear.Bounded where S: Span.`Protocol`, S: Copyable, S.Element: Copyable {
 
-        @available(*, deprecated, renamed: "Buffer.Linear.Scalar")
-        public typealias Scalar = Buffer<S>.Linear.Scalar
     }
 #endif

@@ -18,7 +18,5 @@
     extension Buffer.Slab.Small where S: ~Copyable {
     }
 
-    extension Buffer.Slab.Small._Representation: @unsafe @unchecked Sendable
-    where S: ~Copyable, S: Sendable, S.Element: Sendable {}
     extension Buffer.Slab.Small: Sendable where S: ~Copyable, S: Sendable, S.Element: Sendable {}
 #endif

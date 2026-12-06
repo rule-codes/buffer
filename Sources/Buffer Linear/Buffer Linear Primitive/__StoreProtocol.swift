@@ -16,7 +16,7 @@
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
         ) {
-            let slot = count.map { Ordinal($0.rawValue) }
+            let slot = count.map(Ordinal.init)
             storage.initialize(at: slot, to: consume element)
             count = count.add.saturating(.one)
         }
@@ -29,7 +29,7 @@
             precondition(count > .zero, "Cannot remove the first element of an empty buffer")
             let element = storage.move(at: .zero)
             if count > .one {
-                let secondSlot = Tagged<Element, Cardinal>.one.map { Ordinal($0.rawValue) }
+                let secondSlot = Tagged<Element, Cardinal>.one.map(Ordinal.init)
                 let followingCount = count.subtract.saturating(.one)
                 storage.moveInitialize(from: secondSlot, to: .zero, count: followingCount)
             }
@@ -74,7 +74,7 @@
         ) -> Element {
             precondition(count > .zero, "Cannot remove the last element of an empty buffer")
             let newCount = count.subtract.saturating(.one)
-            let element = storage.move(at: newCount.map { Ordinal($0.rawValue) })
+            let element = storage.move(at: newCount.map(Ordinal.init))
             count = newCount
             return element
         }
@@ -106,7 +106,7 @@
             storage: inout Self
         ) {
             guard newCount < count else { return }
-            let start: Index<Element> = newCount.map { Ordinal($0.rawValue) }
+            let start: Index<Element> = newCount.map(Ordinal.init)
             storage.deinitialize(
                 range: start..<(start + count.subtract.saturating(newCount))
             )

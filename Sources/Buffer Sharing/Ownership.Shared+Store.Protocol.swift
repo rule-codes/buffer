@@ -48,14 +48,6 @@
             Self._write(&box.value)
         }
 
-        @available(*, deprecated, renamed: "unshare()")
-        @inlinable
-        @discardableResult
-        public mutating func ensureUnique() -> Bool {
-            let shared = !box.isUnique
-            unshare()
-            return shared
-        }
     }
 
     extension __BufferShared: Buffer.`Protocol` where Element: ~Copyable, B: ~Copyable {

@@ -6,4 +6,7 @@
             case heap(Buffer.Slab)
         }
     }
+
+    extension Buffer.Slab.Small._Representation: Sendable
+    where S: ~Copyable, S: Sendable, S.Element: Sendable {}
 #endif

@@ -19,7 +19,7 @@
         @inlinable
         public mutating func initialize(at slot: Index<S.Element>, to element: consuming S.Element) {
             precondition(
-                slot == header.count.map { Ordinal($0.rawValue) },
+                slot == header.count.map(Ordinal.init),
                 "Buffer.Linear.Bounded.initialize(at:to:): the contiguous discipline only appends at the trailing slot (slot == count)"
             )
             storage.initialize(at: slot, to: element)
@@ -30,7 +30,7 @@
         public mutating func move(at slot: Index<S.Element>) -> S.Element {
             precondition(
                 header.count > .zero
-                    && slot == header.count.subtract.saturating(.one).map { Ordinal($0.rawValue) },
+                    && slot == header.count.subtract.saturating(.one).map(Ordinal.init),
                 "Buffer.Linear.Bounded.move(at:): the contiguous discipline only retracts the trailing slot (slot == count.subtract.saturating(.one))"
             )
             let element = storage.move(at: slot)

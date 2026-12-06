@@ -4,7 +4,6 @@
     public import Cyclic
     import Index
     import Iterator
-    public import Ordinal
     import Ownership
     import Property
     import Sequence
@@ -24,7 +23,7 @@
             @inlinable
             public init() {
 
-                self.head = Tagged(_unchecked: Cyclic::Cyclic.Group.Static<slots>.Element(__unchecked: .zero))
+                self.head = Tagged(_unchecked: .zero)
                 self.count = .zero
             }
         }
@@ -43,9 +42,6 @@
             Tagged<S.Element, Cardinal>(UInt(slots))
         }
 
-        @available(*, deprecated, renamed: "capacity")
-        @inlinable
-        public static var slotCapacity: Tagged<S.Element, Cardinal> { capacity }
     }
 
     extension Buffer.Ring.Header.Static where S: ~Copyable {
@@ -56,7 +52,5 @@
 
     extension Buffer.Ring.Header where S: ~Copyable {
 
-        @available(*, deprecated, renamed: "Static")
-        public typealias Cyclic<let capacity: Int> = Static<capacity>
     }
 #endif

@@ -94,7 +94,7 @@
                     : "Cannot peek the back of an empty buffer"
             )
             guard position == .back else { return body(storage[Index<S.Element>.zero]) }
-            return body(storage[header.count.subtract.saturating(.one).map { Ordinal($0.rawValue) }])
+            return body(storage[header.count.subtract.saturating(.one).map(Ordinal.init)])
         }
 
         @inlinable

@@ -14,20 +14,6 @@
             }
         }
 
-        @available(*, deprecated, message: "rewrite: insert($0, at: .front)")
-        @inlinable
-        public mutating func insertFront<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
-        where S.Element == Buffer<E>.Node<N> {
-            try insert(element, at: .front)
-        }
-
-        @available(*, deprecated, message: "rewrite: insert($0, at: .back)")
-        @inlinable
-        public mutating func insertBack<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
-        where S.Element == Buffer<E>.Node<N> {
-            try insert(element, at: .back)
-        }
-
         @inlinable
         public mutating func remove<E: ~Copyable>(from position: Buffer.Position) -> E?
         where S.Element == Buffer<E>.Node<N> {
@@ -35,20 +21,6 @@
             case .front: _removeFront()
             case .back: _removeBack()
             }
-        }
-
-        @available(*, deprecated, message: "rewrite: remove(from: .front)")
-        @inlinable
-        public mutating func removeFront<E: ~Copyable>() -> E?
-        where S.Element == Buffer<E>.Node<N> {
-            remove(from: .front)
-        }
-
-        @available(*, deprecated, message: "rewrite: remove(from: .back)")
-        @inlinable
-        public mutating func removeBack<E: ~Copyable>() -> E?
-        where S.Element == Buffer<E>.Node<N> {
-            remove(from: .back)
         }
 
         @inlinable
@@ -166,14 +138,6 @@
             }
         }
 
-        @available(*, deprecated, message: "rewrite: forEach(from: .back, $0)")
-        @inlinable
-        public func forEachReversed<E: ~Copyable, Failure: Swift::Error>(
-            _ body: (borrowing E) throws(Failure) -> Void
-        ) throws(Failure)
-        where S.Element == Buffer<E>.Node<N> {
-            try forEach(from: .back, body)
-        }
     }
 
     extension Buffer.Linked where S: Store.Generational.`Protocol`, S: ~Copyable {
@@ -188,22 +152,5 @@
             return try body(storage[handle].element)
         }
 
-        @available(*, deprecated, message: "rewrite: peek(at: .front, $0)")
-        @inlinable
-        public func peekFront<E: ~Copyable, R, Failure: Swift::Error>(
-            _ body: (borrowing E) throws(Failure) -> R
-        ) throws(Failure) -> R?
-        where S.Element == Buffer<E>.Node<N> {
-            try peek(at: .front, body)
-        }
-
-        @available(*, deprecated, message: "rewrite: peek(at: .back, $0)")
-        @inlinable
-        public func peekBack<E: ~Copyable, R, Failure: Swift::Error>(
-            _ body: (borrowing E) throws(Failure) -> R
-        ) throws(Failure) -> R?
-        where S.Element == Buffer<E>.Node<N> {
-            try peek(at: .back, body)
-        }
     }
 #endif

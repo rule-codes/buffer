@@ -21,6 +21,4 @@
 
     extension Buffer.Node: Copyable where S: Copyable {}
 
-    @available(*, deprecated, message: "rewrite: Buffer<$0>.Node<$1>")
-    public typealias Node<Element: ~Copyable, let N: Int> = Buffer<Element>.Node<N>
 #endif

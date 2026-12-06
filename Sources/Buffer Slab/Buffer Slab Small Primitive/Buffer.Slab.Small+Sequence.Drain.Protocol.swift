@@ -76,12 +76,6 @@
             }
         }
 
-        @available(*, deprecated, renamed: "vacancy()")
-        @inlinable
-        public func firstVacant() -> Index::Index<Bit::Bit>? {
-            vacancy()
-        }
-
         @inlinable
         public mutating func insert<E>(_ element: consuming E, at slot: Index::Index<Bit::Bit>)
         where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {
@@ -185,7 +179,7 @@
                 return
 
             case .inline(var buf):
-                let requiredForSlot = Int(slot.underlying.rawValue + 1)
+                let requiredForSlot = Int(bitPattern: slot) + 1
                 let newCapacity = Tagged<E, Cardinal>(
                     _unchecked: Cardinal(UInt(Swift.max(requiredForSlot, inlineCapacity * 2)))
                 )
@@ -199,7 +193,7 @@
                     if buf.isOccupied(at: slot) {
                         heap.insert(buf.remove(at: slot), at: slot)
                     }
-                    slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(slot.underlying.rawValue + 1))
+                    slot += .one
                 }
 
                 self = Self(_storage: .heap(consume heap))

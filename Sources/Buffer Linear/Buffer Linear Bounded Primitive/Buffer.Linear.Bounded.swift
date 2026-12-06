@@ -16,8 +16,8 @@
 
         @frozen
         public struct Bounded: ~Copyable {
-            // Declared here, not in a conditional extension: there, debug info built with assertions (Windows)
-            // stopped on it (rule-codes/toolchain-issues#9).
+            // swift-linter:disable:next minimal type body
+            // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
             public typealias Element = S.Element
 
             @usableFromInline
@@ -34,7 +34,7 @@
         }
     }
 
-    extension Buffer.Linear.Bounded: @unsafe @unchecked Sendable
+    extension Buffer.Linear.Bounded: Sendable
     where S: Store.`Protocol` & ~Copyable & Sendable {}
 
     extension Buffer.Linear.Bounded where S: ~Copyable {
@@ -66,7 +66,7 @@
         @usableFromInline
         package mutating func _drain(_ body: (consuming S.Element) -> Void) {
             var position: Index<S.Element> = .zero
-            let end = header.count.map { Ordinal($0.rawValue) }
+            let end = header.count.map(Ordinal.init)
             while position < end {
                 body(storage.move(at: position))
                 position += .one
@@ -130,7 +130,7 @@
         @inlinable
         public func forEach<E: Swift::Error>(_ body: (borrowing S.Element) throws(E) -> Void) throws(E) {
             var slot: Index<S.Element> = .zero
-            let end = header.count.map { Ordinal($0.rawValue) }
+            let end = header.count.map(Ordinal.init)
             while slot < end {
                 try body(storage[slot])
                 slot += .one

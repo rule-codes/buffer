@@ -37,5 +37,7 @@
         }
     }
 
-    extension Buffer.Slab: @unsafe @unchecked Sendable where S: Sendable {}
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the buffer is ~Copyable and owns its box alone, so the box is never reached from two threads.
+    extension Buffer.Slab: @unchecked Sendable where S: Sendable {}
 #endif

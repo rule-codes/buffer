@@ -21,8 +21,8 @@
         B: Store.`Protocol` & Buffer.`Protocol` & ~Copyable
     >: ~Copyable where B.Element == Value {
 
-        // Declared here, not inferred from the parameter by a conformance: debug info built with assertions
-        // (Windows) stopped on the inferred one (rule-codes/toolchain-issues#9).
+        // swift-linter:disable:next minimal type body
+        // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
         public typealias Element = Value
 
         @usableFromInline

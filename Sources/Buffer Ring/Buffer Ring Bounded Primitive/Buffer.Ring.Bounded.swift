@@ -21,10 +21,9 @@
 
         @frozen
         public struct Bounded: ~Copyable {
-            // Declared here, not in a conditional extension: there, debug info built with assertions (Windows)
-            // stopped on it (rule-codes/toolchain-issues#9).
+            // swift-linter:disable:next minimal type body
+            // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
             public typealias Element = S.Element
-
 
             @usableFromInline
             var header: Header
@@ -40,7 +39,7 @@
         }
     }
 
-    extension Buffer.Ring.Bounded: @unsafe @unchecked Sendable
+    extension Buffer.Ring.Bounded: Sendable
     where S: Store.`Protocol` & ~Copyable & Sendable {}
 
     extension Buffer.Ring.Bounded where S: ~Copyable {
@@ -225,18 +224,6 @@
             )
         }
 
-        @available(*, deprecated, message: "rewrite: peek(at: .front, $0)")
-        @inlinable
-        public func withFront<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
-            peek(at: .front, body)
-        }
-
-        @available(*, deprecated, message: "rewrite: peek(at: .back, $0)")
-        @inlinable
-        public func withBack<R: ~Copyable>(_ body: (borrowing S.Element) -> R) -> R {
-            peek(at: .back, body)
-        }
-
         @inlinable
         public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
             peek(at: position) { $0 }
@@ -250,7 +237,7 @@
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
             var fresh = S.create(minimumCapacity: header.capacity)
             var slot: Index<Element> = .zero
-            let end = header.count.map { Ordinal($0.rawValue) }
+            let end = header.count.map(Ordinal.init)
             while slot < end {
                 fresh.initialize(at: slot, to: self[slot])
                 slot = (slot + Tagged<Element, Cardinal>.one)

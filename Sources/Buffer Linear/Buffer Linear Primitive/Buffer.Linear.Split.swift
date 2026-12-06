@@ -28,6 +28,6 @@
         }
     }
 
-    extension Buffer.Linear.Split: @unsafe @unchecked Sendable
+    extension Buffer.Linear.Split: Sendable
     where S: Store.`Protocol` & ~Copyable & Sendable {}
 #endif

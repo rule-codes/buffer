@@ -15,10 +15,9 @@
 
         @frozen
         public struct Linear: ~Copyable {
-            // Declared here, not in a conditional extension: there, debug info built with assertions (Windows)
-            // stopped on it (rule-codes/toolchain-issues#9).
+            // swift-linter:disable:next minimal type body
+            // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
             public typealias Element = S.Element
-
 
             @usableFromInline
             var header: Header
@@ -34,7 +33,7 @@
         }
     }
 
-    extension Buffer.Linear: @unsafe @unchecked Sendable
+    extension Buffer.Linear: Sendable
     where S: Store.`Protocol` & ~Copyable & Sendable {}
 
     extension Buffer.Linear where S: ~Copyable {
@@ -47,7 +46,7 @@
         @usableFromInline
         package mutating func _drain(_ body: (consuming S.Element) -> Void) {
             var position: Index<S.Element> = .zero
-            let end = header.count.map { Ordinal($0.rawValue) }
+            let end = header.count.map(Ordinal.init)
             while position < end {
                 body(storage.move(at: position))
                 position += .one
@@ -77,24 +76,6 @@
             case .front: S.linearRemoveFirst(count: &header.count, storage: &storage)
             case .back: S.linearConsumeBack(count: &header.count, storage: &storage)
             }
-        }
-
-        @available(*, deprecated, message: "rewrite: remove(from: .front, header: $0, storage: $1)")
-        @inlinable
-        public static func removeFirst(
-            header: inout Header,
-            storage: inout S
-        ) -> S.Element {
-            remove(from: .front, header: &header, storage: &storage)
-        }
-
-        @available(*, deprecated, message: "rewrite: remove(from: .back, header: $0, storage: $1)")
-        @inlinable
-        public static func consumeBack(
-            header: inout Header,
-            storage: inout S
-        ) -> S.Element {
-            remove(from: .back, header: &header, storage: &storage)
         }
 
         @inlinable
@@ -130,15 +111,6 @@
             storage: inout S
         ) {
             S.linearDeinitializeAll(count: &header.count, storage: &storage)
-        }
-
-        @available(*, deprecated, renamed: "deinitialize(header:storage:)")
-        @inlinable
-        public static func deinitializeAll(
-            header: inout Header,
-            storage: inout S
-        ) {
-            deinitialize(header: &header, storage: &storage)
         }
 
         @inlinable
@@ -253,7 +225,7 @@
         @inlinable
         public func forEach<E: Swift::Error>(_ body: (borrowing S.Element) throws(E) -> Void) throws(E) {
             var slot: Index<S.Element> = .zero
-            let end = header.count.map { Ordinal($0.rawValue) }
+            let end = header.count.map(Ordinal.init)
             while slot < end {
                 try body(storage[slot])
                 slot += .one
@@ -288,14 +260,14 @@
             var remainderStorage = S.create(minimumCapacity: remainderCount)
 
             var sourceSlot: Index<Element> = .zero
-            let prefixEnd = prefixCount.map { Ordinal($0.rawValue) }
+            let prefixEnd = prefixCount.map(Ordinal.init)
             while sourceSlot < prefixEnd {
                 prefixStorage.initialize(at: sourceSlot, to: source.storage.move(at: sourceSlot))
                 sourceSlot += Tagged<Element, Cardinal>.one
             }
 
             var remainderSlot: Index<Element> = .zero
-            let sourceEnd = source.header.count.map { Ordinal($0.rawValue) }
+            let sourceEnd = source.header.count.map(Ordinal.init)
             while sourceSlot < sourceEnd {
                 remainderStorage.initialize(
                     at: remainderSlot,

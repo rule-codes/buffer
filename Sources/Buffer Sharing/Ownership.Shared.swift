@@ -45,15 +45,6 @@
             return try unsafe Self._withMutableSpan(&box.unguarded, body)
         }
 
-        @available(*, deprecated, message: "rewrite: withMutableSpan(assumingUnique: $0)")
-        @inlinable
-        public mutating func withMutableSpanAssumingUnique<Resource: Memory.Region & ~Copyable, R, Failure: Swift::Error>(
-            _ body: (inout Span<Element>.Mutable) throws(Failure) -> R
-        ) throws(Failure) -> R
-        where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            try withMutableSpan(assumingUnique: body)
-        }
-
         @inlinable
         package static func _withSpan<Resource: Memory.Region & ~Copyable, R, Failure: Swift::Error>(
             _ buffer:
@@ -112,14 +103,6 @@
             return try unsafe body(&box.unguarded)
         }
 
-        @available(*, deprecated, renamed: "modify(_:)")
-        @inlinable
-        public mutating func withUnique<R: ~Copyable, Failure: Swift::Error>(
-            _ body: (inout B) throws(Failure) -> R
-        ) throws(Failure) -> R {
-            try modify(body)
-        }
-
         @inlinable
         public mutating func modify<T: ~Copyable, R: ~Copyable, Failure: Swift::Error>(
             consuming payload: consuming T,
@@ -129,15 +112,6 @@
             return try unsafe body(&box.unguarded, payload)
         }
 
-        @available(*, deprecated, renamed: "modify(consuming:_:)")
-        @inlinable
-        public mutating func withUnique<T: ~Copyable, R: ~Copyable, Failure: Swift::Error>(
-            consuming payload: consuming T,
-            _ body: (inout B, consuming T) throws(Failure) -> R
-        ) throws(Failure) -> R {
-            try modify(consuming: payload, body)
-        }
-
         @inlinable
         public func read<R: ~Copyable, Failure: Swift::Error>(
             _ body: (borrowing B) throws(Failure) -> R
@@ -145,12 +119,5 @@
             try unsafe body(box.unguarded)
         }
 
-        @available(*, deprecated, renamed: "read(_:)")
-        @inlinable
-        public func withColumn<R: ~Copyable, Failure: Swift::Error>(
-            _ body: (borrowing B) throws(Failure) -> R
-        ) throws(Failure) -> R {
-            try read(body)
-        }
     }
 #endif

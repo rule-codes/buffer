@@ -30,7 +30,7 @@
                     if header.bitmap[slot] {
                         _ = vacate(slot)
                     }
-                    slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(slot.underlying.rawValue + 1))
+                    slot += .one
                 }
             }
         }

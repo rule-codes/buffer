@@ -76,12 +76,6 @@
             return slot
         }
 
-        @available(*, deprecated, renamed: "vacancy()")
-        @inlinable
-        public func firstVacant() -> Index::Index<Bit::Bit>? {
-            vacancy()
-        }
-
         @inlinable
         public mutating func removeAll() {
             box.removeAll()

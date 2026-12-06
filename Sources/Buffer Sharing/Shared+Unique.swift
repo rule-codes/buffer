@@ -83,13 +83,6 @@
             unsafe box.unguarded.append(element)
         }
 
-        @available(*, deprecated, renamed: "append(assumingUnique:)")
-        @inlinable
-        public mutating func appendAssumingUnique<Resource: Memory.Growable & ~Copyable>(_ element: consuming Element)
-        where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            append(assumingUnique: element)
-        }
-
         @inlinable
         public mutating func remove<Resource: Memory.Growable & ~Copyable>(
             from position: Buffer<B>.Position
@@ -103,17 +96,6 @@
             return unsafe box.unguarded.remove(from: position)
         }
 
-        @available(*, deprecated, message: "rewrite: remove(from: .back)")
-        @inlinable
-        public mutating func removeLast<Resource: Memory.Growable & ~Copyable>()
-            -> Element
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            remove(from: .back)
-        }
-
         @inlinable
         public mutating func remove<Resource: Memory.Growable & ~Copyable>(
             assumingUnique position: Buffer<B>.Position
@@ -124,14 +106,6 @@
             return unsafe box.unguarded.remove(from: position)
         }
 
-        @available(*, deprecated, message: "rewrite: remove(assumingUnique: .back)")
-        @inlinable
-        public mutating func removeLastAssumingUnique<Resource: Memory.Growable & ~Copyable>()
-            -> Element
-        where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            remove(assumingUnique: .back)
-        }
-
         @inlinable
         public mutating func reserve<Resource: Memory.Growable & ~Copyable>(minimum minimumCapacity: Tagged<Element, Cardinal>)
         where
@@ -140,16 +114,6 @@
         {
             unshare()
             unsafe box.unguarded.reserve(minimum: minimumCapacity)
-        }
-
-        @available(*, deprecated, renamed: "reserve(minimum:)")
-        @inlinable
-        public mutating func reserveCapacity<Resource: Memory.Growable & ~Copyable>(_ minimumCapacity: Tagged<Element, Cardinal>)
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            reserve(minimum: minimumCapacity)
         }
 
         @inlinable

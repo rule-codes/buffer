@@ -101,17 +101,6 @@
             }
         }
 
-        @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-        @inlinable
-        public mutating func removeAll<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            // swift-linter:disable:next bool public parameter
-            // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
-            keepingCapacity: Bool
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            removeAll(capacity: keepingCapacity ? .kept : .released)
-        }
-
         @inlinable
         public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimum minimumCapacity: Tagged<Element, Cardinal>
@@ -120,15 +109,6 @@
             if minimumCapacity > header.capacity {
                 _growTo(minimumCapacity)
             }
-        }
-
-        @available(*, deprecated, renamed: "reserve(minimum:)")
-        @inlinable
-        public mutating func reserveCapacity<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ minimumCapacity: Tagged<Element, Cardinal>
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            reserve(minimum: minimumCapacity)
         }
 
         @inlinable
@@ -166,7 +146,7 @@
                     : "Cannot peek the back of an empty buffer"
             )
             guard position == .back else { return body(storage[Index<S.Element>.zero]) }
-            return body(storage[header.count.subtract.saturating(.one).map { Ordinal($0.rawValue) }])
+            return body(storage[header.count.subtract.saturating(.one).map(Ordinal.init)])
         }
 
         @inlinable

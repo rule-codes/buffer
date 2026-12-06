@@ -53,7 +53,7 @@
 
     extension Buffer.Linked: Copyable where S: Copyable {}
 
-    extension Buffer.Linked: @unchecked Sendable where S: Sendable {}
+    extension Buffer.Linked: Sendable where S: Sendable {}
 
     extension Buffer.Linked where S: ~Copyable {
 
@@ -83,25 +83,12 @@
             _growTo(Int(bitPattern: minimumCapacity))
         }
 
-        @available(*, deprecated, message: "rewrite: reserve(minimum: .init(UInt($0)))")
-        @inlinable
-        public mutating func ensureCapacity<E: ~Copyable>(_ minimumCapacity: Int)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            _growTo(minimumCapacity)
-        }
-
         @inlinable
         public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             _growTo(_count + Int(bitPattern: additional))
         }
 
-        @available(*, deprecated, message: "rewrite: reserve(additional: .init(UInt($0)))")
-        @inlinable
-        public mutating func reserveAdditionalCapacity<E: ~Copyable>(_ additional: Int)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            _growTo(_count + additional)
-        }
     }
 
     extension Buffer.Linked where S: ~Copyable {
@@ -151,15 +138,6 @@
             _growTo(Int(bitPattern: minimumCapacity))
         }
 
-        @available(*, deprecated, message: "rewrite: reserve(minimum: .init(UInt($0)))")
-        @inlinable
-        public mutating func ensureCapacity<E: ~Copyable>(_ minimumCapacity: Int)
-        where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
-        {
-            _growTo(minimumCapacity)
-        }
-
         @inlinable
         public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
         where
@@ -168,14 +146,6 @@
             _growTo(_count + Int(bitPattern: additional))
         }
 
-        @available(*, deprecated, message: "rewrite: reserve(additional: .init(UInt($0)))")
-        @inlinable
-        public mutating func reserveAdditionalCapacity<E: ~Copyable>(_ additional: Int)
-        where
-            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
-        {
-            _growTo(_count + additional)
-        }
     }
 
     extension Buffer.Linked where S: ~Copyable {

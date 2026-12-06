@@ -57,29 +57,11 @@
             }
         }
 
-        @available(*, deprecated, renamed: "forEach(header:storage:_:)")
-        @inlinable
-        public static func forEachOccupied(
-            header: borrowing Header,
-            storage: borrowing S,
-            _ body: (Index<S.Element>) -> Void
-        ) {
-            forEach(header: header, storage: storage, body)
-        }
-
         @inlinable
         public static func vacancy(
             header: borrowing Header
         ) -> Index::Index<Bit::Bit>? {
             header.vacancy(maximum: header.bitmap.capacity.maximum)
-        }
-
-        @available(*, deprecated, renamed: "vacancy(header:)")
-        @inlinable
-        public static func firstVacant(
-            header: borrowing Header
-        ) -> Index::Index<Bit::Bit>? {
-            vacancy(header: header)
         }
 
         @inlinable
@@ -94,13 +76,5 @@
             }
         }
 
-        @available(*, deprecated, renamed: "deinitialize(header:storage:)")
-        @inlinable
-        public static func deinitializeAll(
-            header: inout Header,
-            storage: inout S
-        ) {
-            deinitialize(header: &header, storage: &storage)
-        }
     }
 #endif

@@ -19,7 +19,7 @@
         @inlinable
         public mutating func initialize(at slot: Index<S.Element>, to element: consuming S.Element) {
             precondition(
-                slot == header.count.map { Ordinal($0.rawValue) },
+                slot == header.count.map(Ordinal.init),
                 "ring seam: initialize is lawful only at the back (slot == count)"
             )
             precondition(!header.isFull, "ring seam: initialize on a full ring")
@@ -45,7 +45,7 @@
             }
             let newCount = header.count.subtract.saturating(.one)
             precondition(
-                slot == newCount.map { Ordinal($0.rawValue) },
+                slot == newCount.map(Ordinal.init),
                 "ring seam: move is lawful only at the front or the back"
             )
             let last = Cyclic.Group.advanced(

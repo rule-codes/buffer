@@ -86,7 +86,7 @@
                     _ = vacate(slot)
                     header.bitmap[slot] = false
                 }
-                slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(slot.underlying.rawValue + 1))
+                slot += .one
             }
         }
 
@@ -100,7 +100,7 @@
                     header.bitmap[slot] = false
                     body(consume element)
                 }
-                slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(slot.underlying.rawValue + 1))
+                slot += .one
             }
         }
     }
@@ -121,11 +121,13 @@
                 if header.bitmap[slot] {
                     result.append(storage[slot.retag(S.Element.self)])
                 }
-                slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(slot.underlying.rawValue + 1))
+                slot += .one
             }
             return result
         }
     }
 
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the buffer is ~Copyable and owns its box alone, so the box is never reached from two threads.
     extension Buffer.Slab.Inline: @unchecked Sendable where S: ~Copyable, S.Element: Sendable {}
 #endif

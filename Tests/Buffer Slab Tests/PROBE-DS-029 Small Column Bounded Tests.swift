@@ -7,8 +7,6 @@
     import Storage
     import Testing
 
-    enum `PROBE-DS-029 Small Column Tests` {}
-
     extension `PROBE-DS-029 Small Column Tests` {
         @Suite
         struct `Buffer.Slab.Bounded — DS-029 Small-column probe` {

@@ -55,23 +55,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
-        .testTarget(
-            name: "Absorbed swift-buffer-storage Tests",
-            dependencies: [
-                .product(name: "Index", package: "index"),
-                .product(name: "Store", package: "store"),
-                .target(name: "Buffer"),
-            ],
-            path: "Tests/Absorbed swift-buffer-storage Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-buffer-index Tests",
-            dependencies: [
-                .product(name: "Index", package: "index"),
-                .target(name: "Buffer"),
-            ],
-            path: "Tests/Absorbed swift-buffer-index Tests"
-        ),
         .target(
             name: "Buffer",
             dependencies: [
@@ -150,41 +133,6 @@ let package = Package(
             ],
             path: "Tests/Buffer Linear Tests"
         ),
-        .testTarget(
-            name: "Buffer Linear Bounded Tests",
-            dependencies: [
-                .target(name: "Buffer"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Sequence", package: "sequence"),
-                .product(name: "Iterator", package: "iterator"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Span", package: "span"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Ownership", package: "ownership"),
-                .target(name: "Buffer Linear"),
-                .target(name: "Buffer Test Support"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Memory Small", package: "memory"),
-            ],
-            path: "Tests/Buffer Linear Bounded Tests"
-        ),
-        .testTarget(
-            name: "Buffer Linear Decision Column Integration Tests",
-            dependencies: [
-                .target(name: "Buffer Linear"),
-                .target(name: "Buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
-            ],
-            path: "Tests/Buffer Linear Decision Column Integration Tests"
-        ),
         .target(
             name: "Buffer Ring",
             dependencies: [
@@ -227,19 +175,9 @@ let package = Package(
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Property", package: "property"),
                 .product(name: "Memory Small", package: "memory"),
+                .target(name: "Buffer"),
             ],
             path: "Tests/Buffer Ring Tests"
-        ),
-        .testTarget(
-            name: "Buffer Ring Decision Column Integration Tests",
-            dependencies: [
-                .target(name: "Buffer Ring"),
-                .target(name: "Buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Index", package: "index"),
-            ],
-            path: "Tests/Buffer Ring Decision Column Integration Tests"
         ),
         .target(
             name: "Buffer Slab",
@@ -276,41 +214,6 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
             ],
             path: "Tests/Buffer Slab Tests"
-        ),
-        .testTarget(
-            name: "Buffer Slab Bounded Tests",
-            dependencies: [
-                .target(name: "Buffer Slab"),
-                .target(name: "Buffer Test Support"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Small", package: "memory"),
-                .product(name: "Storage", package: "storage"),
-            ],
-            path: "Tests/Buffer Slab Bounded Tests"
-        ),
-        .testTarget(
-            name: "Buffer Slab Inline Tests",
-            dependencies: [
-                .target(name: "Buffer Test Support"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Storage", package: "storage"),
-                .target(name: "Buffer Slab"),
-                .product(name: "Memory Small", package: "memory"),
-            ],
-            path: "Tests/Buffer Slab Inline Tests"
-        ),
-        .testTarget(
-            name: "Buffer Slab Small Tests",
-            dependencies: [
-                .target(name: "Buffer Test Support"),
-                .product(name: "Memory", package: "memory"),
-                .target(name: "Buffer Slab"),
-                .product(name: "Memory Small", package: "memory"),
-                .product(name: "Storage", package: "storage"),
-            ],
-            path: "Tests/Buffer Slab Small Tests"
         ),
         .target(
             name: "Buffer Slots",
@@ -412,20 +315,6 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory"),
             ],
             path: "Tests/Buffer Sharing Tests"
-        ),
-        .testTarget(
-            name: "Buffer Sharing Decision Column Integration Tests",
-            dependencies: [
-                .target(name: "Buffer Sharing"),
-                .target(name: "Buffer Linear"),
-                .target(name: "Buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
-            ],
-            path: "Tests/Buffer Sharing Decision Column Integration Tests"
         ),
         .target(
             name: "Buffer Storage",
