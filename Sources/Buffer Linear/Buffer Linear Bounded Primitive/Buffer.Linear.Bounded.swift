@@ -7,8 +7,9 @@
     import Memory_Small
     import Ordinal
     import Ownership
+    import Property
     public import Span
-    import Storage
+    public import Storage
     public import Store
     import Tagged
 
@@ -16,8 +17,9 @@
 
         @frozen
         public struct Bounded: ~Copyable {
-            // swift-linter:disable:next minimal type body
-            // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
+            // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
+            // debug info built with assertions (Windows) stopped on those.
+            // TRACKING: rule-codes/toolchain-issues#9
             public typealias Element = S.Element
 
             @usableFromInline
@@ -135,6 +137,20 @@
                 try body(storage[slot])
                 slot += .one
             }
+        }
+    }
+
+    extension Buffer.Linear.Bounded where S: ~Copyable {
+
+        @inlinable
+        public init<E, Resource: Memory.Growable & ~Copyable>(_ elements: [E], capacity: UInt) throws(Self.Error)
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            guard elements.count <= Int(capacity) else { throw .capacityExceeded }
+            var buffer = Self(minimumCapacity: .init(capacity))
+            for element in elements {
+                _ = buffer.append(element)
+            }
+            self = buffer
         }
     }
 #endif

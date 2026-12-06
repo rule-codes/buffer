@@ -53,7 +53,7 @@
             @Test
             func `readers stay on the seed while writers detach away`() async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 8)
-                (0..<4).forEach { i in proto.append(i &* 10) }
+                for i in 0..<4 { proto.append(i &* 10) }
                 let frozen = proto
                 let outcomes = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
                     for _ in 0..<8 {
@@ -73,7 +73,7 @@
                     for t in 0..<8 {
                         group.addTask {
                             var mine = frozen
-                            (0..<99).forEach { k in
+                            for k in 0..<99 {
                                 mine.append(t &* 1000 &+ k)
                                 if k % 3 == 0 { _ = mine.remove(from: .back) }
                             }
@@ -97,7 +97,7 @@
                 width: Int
             ) async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 8)
-                (0..<4).forEach { i in proto.append(i) }
+                for i in 0..<4 { proto.append(i) }
                 let frozen = proto
                 let outcomes = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
                     for t in 0..<width {
@@ -126,7 +126,7 @@
                                     let consistent = mine.withSpan { span in
                                         guard span.count == model.count else { return false }
                                         var same = true
-                                        (0..<span.count).forEach { i in same = same && (span[i] == model[i]) }
+                                        for i in span.indices { same = same && (span[i] == model[i]) }
                                         return same
                                     }
                                     good = good && consistent
@@ -135,7 +135,7 @@
                             let final = mine.withSpan { span in
                                 guard span.count == model.count else { return false }
                                 var same = true
-                                (0..<span.count).forEach { i in same = same && (span[i] == model[i]) }
+                                for i in span.indices { same = same && (span[i] == model[i]) }
                                 return same
                             }
                             return good && final
@@ -160,7 +160,7 @@
                 Ledger.reset()
                 do {
                     var proto: SharedColumn<Payload> = makeShared(capacity: 8)
-                    (0..<4).forEach { i in proto.append(Payload(i)) }
+                    for i in 0..<4 { proto.append(Payload(i)) }
                     let frozen = proto
                     let outcomes = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
 
@@ -172,7 +172,7 @@
                                     let values = mine.withSpan { span in
                                         var out: [Int] = []
                                         out.reserveCapacity(span.count)
-                                        (0..<span.count).forEach { i in out.append(span[i].value) }
+                                        for i in span.indices { out.append(span[i].value) }
                                         return out
                                     }
                                     good = good && (values == [0, 1, 2, 3])
@@ -183,21 +183,21 @@
                         for t in 0..<6 {
                             group.addTask {
                                 var mine = frozen
-                                (0..<20).forEach { k in
+                                for k in 0..<20 {
                                     mine.append(Payload(t &* 100 &+ k))
                                 }
                                 mine.withMutableSpan { span in
-                                    (0..<4).forEach { i in span[i] = Payload(span[i].value &+ 50) }
+                                    for i in 0..<4 { span[i] = Payload(span[i].value &+ 50) }
                                 }
                                 let values = mine.withSpan { span in
                                     var out: [Int] = []
                                     out.reserveCapacity(span.count)
-                                    (0..<span.count).forEach { i in out.append(span[i].value) }
+                                    for i in span.indices { out.append(span[i].value) }
                                     return out
                                 }
                                 var model: [Int] = []
-                                (0..<4).forEach { i in model.append(i &+ 50) }
-                                (0..<20).forEach { k in model.append(t &* 100 &+ k) }
+                                for i in 0..<4 { model.append(i &+ 50) }
+                                for k in 0..<20 { model.append(t &* 100 &+ k) }
                                 return values == model
                             }
                         }

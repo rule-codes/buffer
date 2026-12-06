@@ -20,5 +20,16 @@
         {
             base.value.header.bitmap.ones.forEach(body)
         }
+
+        @inlinable
+        public func occupied<Element>(
+            _ body: (Index::Index<Bit::Bit>) -> Void
+        )
+        where
+            Tag == Sequence.ForEach,
+            Base == Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Element>>.Slab.Bounded
+        {
+            base.value.header.bitmap.ones.forEach(body)
+        }
     }
 #endif

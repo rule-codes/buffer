@@ -362,9 +362,9 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 8
             )
-            (0..<8).forEach { i in buffer.push(i, to: .back) }
+            for i in 0..<8 { buffer.push(i, to: .back) }
             for _ in 0..<5 { _ = buffer.pop(from: .front) }
-            (100..<104).forEach { i in buffer.push(i, to: .back) }
+            for i in 100..<104 { buffer.push(i, to: .back) }
 
             var collected: [Int] = []
             buffer.drain { collected.append($0) }
@@ -376,7 +376,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
                 minimumCapacity: 8
             )
-            (0..<4).forEach { i in buffer.push(i, to: .back) }
+            for i in 0..<4 { buffer.push(i, to: .back) }
             for _ in 0..<2 { _ = buffer.pop(from: .front) }
 
             var collected: [Int] = []

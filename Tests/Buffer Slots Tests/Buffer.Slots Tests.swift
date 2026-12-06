@@ -159,7 +159,7 @@
         @Test
         func `all metadata initially uniform`() {
             let buffer = Slots(capacity: capacity(8), metadataInitial: 0x80)
-            (UInt(0)..<8).forEach { i in
+            for i in UInt(0)..<8 {
                 #expect(buffer[metadata: slot(i)] == 0x80)
             }
         }
@@ -267,7 +267,7 @@
 
             let matches = unsafe buffer.withUnsafePointer { ptr in
                 var result: [Int] = []
-                (0..<8).forEach { i in
+                for i in 0..<8 {
                     if unsafe ptr[i] == 0x42 {
                         result.append(i)
                     }
@@ -284,7 +284,7 @@
         func `a new buffer holds the initial metadata in every slot`() {
             let buffer = Slots(capacity: capacity(5), metadataInitial: 0x5A)
             var metadata: [UInt8] = []
-            (0..<5).forEach { position in
+            for position in 0..<5 {
                 metadata.append(buffer[metadata: slot(UInt(position))])
             }
             #expect(metadata == [0x5A, 0x5A, 0x5A, 0x5A, 0x5A])
@@ -295,7 +295,7 @@
             var buffer = Slots(capacity: capacity(5), metadataInitial: 0x80)
             buffer.fill(payload: 7)
             var first: [Int] = []
-            (0..<5).forEach { position in
+            for position in 0..<5 {
                 first.append(buffer[payload: slot(UInt(position))])
             }
             #expect(first == [7, 7, 7, 7, 7])
@@ -303,7 +303,7 @@
             buffer[payload: slot(2)] = 99
             buffer.fill(payload: -3)
             var second: [Int] = []
-            (0..<5).forEach { position in
+            for position in 0..<5 {
                 second.append(buffer[payload: slot(UInt(position))])
             }
             #expect(second == [-3, -3, -3, -3, -3])
@@ -316,7 +316,7 @@
             buffer[metadata: slot(4)] = 0x42
             buffer.fill(metadata: 0x22)
             var metadata: [UInt8] = []
-            (0..<5).forEach { position in
+            for position in 0..<5 {
                 metadata.append(buffer[metadata: slot(UInt(position))])
             }
             #expect(metadata == [0x22, 0x22, 0x22, 0x22, 0x22])
@@ -326,7 +326,7 @@
         func `clone holds the same metadata and payload in every slot`() {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             buffer.fill(payload: 0)
-            (0..<4).forEach { position in
+            for position in 0..<4 {
                 buffer[metadata: slot(UInt(position))] = UInt8(10 + position)
                 buffer[payload: slot(UInt(position))] = 100 + position
             }
@@ -337,7 +337,7 @@
             #expect(copyCapacity == capacity(4))
             var metadata: [UInt8] = []
             var payload: [Int] = []
-            (0..<4).forEach { position in
+            for position in 0..<4 {
                 metadata.append(copy[metadata: slot(UInt(position))])
                 payload.append(copy[payload: slot(UInt(position))])
             }

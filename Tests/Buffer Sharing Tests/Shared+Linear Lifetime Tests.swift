@@ -141,7 +141,7 @@
                 let census = Census()
                 do {
                     var column = SharedColumn<Token>(Column<Token>(minimumCapacity: .zero))
-                    (0..<40).forEach { id in
+                    for id in 0..<40 {
                         column.append(assumingUnique: Token(id: id, census: census))
                     }
                     let taken = column.remove(assumingUnique: .back)

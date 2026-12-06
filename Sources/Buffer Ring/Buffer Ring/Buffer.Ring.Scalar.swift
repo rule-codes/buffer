@@ -16,12 +16,6 @@
     extension Buffer.Ring where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         public struct Scalar: Iterator::Iterator.`Protocol`<S.Element, Never>, ~Copyable {
-            @_implements(Iterator::Iterator.`Protocol`,Element)
-            public typealias ScalarElement = S.Element
-
-            @_implements(Iterator::Iterator.`Protocol`,Failure)
-            public typealias ScalarFailure = Never
-
             @usableFromInline
             var base: Buffer<S>.Ring
 
@@ -34,6 +28,15 @@
                 self.position = .zero
             }
         }
+    }
+
+    extension Buffer.Ring.Scalar where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+
+        @_implements(Iterator::Iterator.`Protocol`,Element)
+        public typealias ScalarElement = S.Element
+
+        @_implements(Iterator::Iterator.`Protocol`,Failure)
+        public typealias ScalarFailure = Never
     }
 
     extension Buffer.Ring.Scalar where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {

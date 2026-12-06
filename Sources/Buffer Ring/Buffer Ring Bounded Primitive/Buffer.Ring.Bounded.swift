@@ -1,6 +1,6 @@
 #if Ring
     public import Buffer
-    import Cardinal
+    public import Cardinal
     import Carrier
     public import Cyclic
     import Difference
@@ -13,16 +13,17 @@
     import Property
     import Sequence
     import Span
-    import Storage
+    public import Storage
     public import Store
-    import Tagged
+    public import Tagged
 
     extension Buffer.Ring where S: ~Copyable {
 
         @frozen
         public struct Bounded: ~Copyable {
-            // swift-linter:disable:next minimal type body
-            // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
+            // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
+            // debug info built with assertions (Windows) stopped on those.
+            // TRACKING: rule-codes/toolchain-issues#9
             public typealias Element = S.Element
 
             @usableFromInline
@@ -272,5 +273,23 @@
         /// The element at the back. The buffer must not be empty.
         @inlinable
         public var back: S.Element { peek(at: .back) }
+    }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @inlinable
+        public init<Element, Resource: Memory.Growable & ~Copyable>(
+            _ elements: [Element],
+            capacity: UInt
+        ) throws(Self.Error) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            guard elements.count <= Int(capacity) else { throw .capacityExceeded }
+            var buffer = Self(
+                minimumCapacity: Tagged<Element, Cardinal>(_unchecked: Cardinal(capacity))
+            )
+            for element in elements {
+                _ = buffer._pushBack(element)
+            }
+            self = buffer
+        }
     }
 #endif

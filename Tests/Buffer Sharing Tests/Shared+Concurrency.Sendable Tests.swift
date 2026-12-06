@@ -24,8 +24,8 @@
         SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
     }
 
-    private func makeSharedMoveOnly<E: ~Copyable>(capacity: UInt) -> SharedColumn<E> {
-        SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
+    private func makeSharedMoveOnly(capacity: UInt) -> SharedColumn<Item> {
+        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
     }
 
     private struct Item: ~Copyable, Sendable {

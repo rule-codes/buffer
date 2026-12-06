@@ -19,8 +19,9 @@
 
         @frozen
         public struct Ring: ~Copyable {
-            // swift-linter:disable:next minimal type body
-            // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
+            // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
+            // debug info built with assertions (Windows) stopped on those.
+            // TRACKING: rule-codes/toolchain-issues#9
             public typealias Element = S.Element
 
             @usableFromInline

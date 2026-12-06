@@ -86,7 +86,7 @@
                 do {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Counted>>.Slab
                         .Inline<8>()
-                    (0..<n).forEach { i in
+                    for i in 0..<n {
                         buffer.insert(
                             Counted(i, ledger),
                             at: Index::Index<Bit::Bit>(Ordinal(UInt(i)))

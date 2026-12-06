@@ -56,7 +56,7 @@
             @Test(arguments: [2, 8, 32])
             func `concurrent mutate-detach: every sibling matches its forked model`(width: Int) async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 16)
-                (0..<8).forEach { i in proto.append(i) }
+                for i in 0..<8 { proto.append(i) }
                 let frozen = proto
                 let outcomes = await withTaskGroup(of: (Int, [Int]).self, returning: [Int: [Int]].self) {
                     group in
@@ -65,13 +65,13 @@
                             var mine = frozen
                             mine.append(100 &+ t)
                             mine.withMutableSpan { span in
-                                (0..<span.count).forEach { i in span[i] &+= t }
+                                for i in span.indices { span[i] &+= t }
                             }
                             _ = mine.remove(from: .back)
                             let snapshot = mine.withSpan { span in
                                 var out: [Int] = []
                                 out.reserveCapacity(span.count)
-                                (0..<span.count).forEach { i in out.append(span[i]) }
+                                for i in span.indices { out.append(span[i]) }
                                 return out
                             }
                             return (t, snapshot)
@@ -82,7 +82,7 @@
                     return collected
                 }
                 #expect(outcomes.count == width)
-                (0..<width).forEach { t in
+                for t in 0..<width {
                     var model = Array(0..<8)
                     model.append(100 &+ t)
                     model = model.map { $0 &+ t }
@@ -91,7 +91,7 @@
                 }
                 let source = proto.withSpan { span in
                     var out: [Int] = []
-                    (0..<span.count).forEach { i in out.append(span[i]) }
+                    for i in span.indices { out.append(span[i]) }
                     return out
                 }
                 #expect(source == Array(0..<8))
@@ -136,7 +136,7 @@
                 Ledger.reset()
                 do {
                     var proto: SharedColumn<Payload> = makeShared(capacity: 16)
-                    (0..<8).forEach { i in proto.append(Payload(i)) }
+                    for i in 0..<8 { proto.append(Payload(i)) }
                     let frozen = proto
                     let checks = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
                         for t in 0..<16 {
@@ -152,11 +152,11 @@
                                 let values = mine.withSpan { span in
                                     var out: [Int] = []
                                     out.reserveCapacity(span.count)
-                                    (0..<span.count).forEach { i in out.append(span[i].value) }
+                                    for i in span.indices { out.append(span[i].value) }
                                     return out
                                 }
                                 var model: [Int] = []
-                                (0..<8).forEach { i in model.append(i % 2 == 0 ? i &+ 1000 : i) }
+                                for i in 0..<8 { model.append(i % 2 == 0 ? i &+ 1000 : i) }
                                 model.append(1100 &+ t)
                                 return values == model
                             }

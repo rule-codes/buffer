@@ -21,10 +21,6 @@
         B: Store.`Protocol` & Buffer.`Protocol` & ~Copyable
     >: ~Copyable where B.Element == Value {
 
-        // swift-linter:disable:next minimal type body
-        // REASON: declared in the type, not a conditional extension or inferred: debug info built with assertions stopped on that (rule-codes/toolchain-issues#9).
-        public typealias Element = Value
-
         @usableFromInline
         internal var box: Ownership.Box<B>
 
@@ -43,4 +39,12 @@
     extension __BufferShared: Copyable where Element: Copyable, B: ~Copyable {}
 
     extension __BufferShared: Sendable where Element: ~Copyable, B: Sendable & ~Copyable {}
+
+    extension __BufferShared where Value: ~Copyable, B: ~Copyable {
+
+        // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
+        // debug info built with assertions (Windows) stopped on those.
+        // TRACKING: rule-codes/toolchain-issues#9
+        public typealias Element = Value
+    }
 #endif

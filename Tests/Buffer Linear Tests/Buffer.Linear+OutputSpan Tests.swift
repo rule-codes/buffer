@@ -110,7 +110,7 @@
             let capacityBefore = buffer.capacity
 
             buffer.append(addingCapacity: .init(_unchecked: Cardinal(10))) { span in
-                (0..<10).forEach { i in
+                for i in 0..<10 {
                     span.append(100 + i)
                 }
             }
@@ -202,7 +202,7 @@
             ])
             buffer.reserve(minimum: .init(_unchecked: Cardinal(10)))
 
-            do {
+            do throws(FixtureError) {
                 try buffer.edit { span throws(FixtureError) in
                     span.append(40)
                     span.append(50)
@@ -269,7 +269,7 @@
             )
             buffer.append(100)
 
-            do {
+            do throws(FixtureError) {
                 try buffer.append(addingCapacity: .init(_unchecked: Cardinal(5))) { span throws(FixtureError) in
                     span.append(1)
                     span.append(2)

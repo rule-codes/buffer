@@ -41,14 +41,14 @@
             let census = Census()
             do {
                 var buffer = Column<Tracked>(minimumCapacity: .one)
-                (0..<100).forEach { id in
+                for id in 0..<100 {
                     buffer.append(Tracked(id, in: census))
                 }
 
                 #expect(census.destroyed == [])
                 #expect(buffer.count == .init(_unchecked: Cardinal(100)))
                 var ids: [Int] = []
-                (0..<100).forEach { position in
+                for position in 0..<100 {
                     ids.append(buffer[slot(position)].id)
                 }
                 #expect(ids == Array(0..<100))
@@ -65,7 +65,7 @@
             #expect(buffer.count == .init(_unchecked: Cardinal(3)))
             #expect(buffer.capacity >= .init(_unchecked: Cardinal(64)))
             var elements: [String] = []
-            (0..<3).forEach { position in
+            for position in 0..<3 {
                 elements.append(buffer[slot(position)])
             }
             #expect(elements == ["a long enough string to live on the heap", "second", "third"])
@@ -78,7 +78,7 @@
                 var copy: Column<Tracked>
                 do {
                     var original = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(8)))
-                    (0..<5).forEach { id in
+                    for id in 0..<5 {
                         original.append(Tracked(id, in: census))
                     }
                     copy = original.clone()
@@ -87,7 +87,7 @@
                 #expect(census.destroyed == [])
                 #expect(copy.count == .init(_unchecked: Cardinal(5)))
                 var ids: [Int] = []
-                (0..<5).forEach { position in
+                for position in 0..<5 {
                     ids.append(copy[slot(position)].id)
                 }
                 #expect(ids == [0, 1, 2, 3, 4])
@@ -106,7 +106,7 @@
             #expect(copy.count == .init(_unchecked: Cardinal(2)))
             #expect(copy.capacity >= .init(_unchecked: Cardinal(32)))
             var elements: [String] = []
-            (0..<2).forEach { position in
+            for position in 0..<2 {
                 elements.append(copy[slot(position)])
             }
             #expect(elements == ["a long enough string to live on the heap", "second"])
@@ -117,7 +117,7 @@
             let census = Census()
             do {
                 var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(8)))
-                (0..<5).forEach { id in
+                for id in 0..<5 {
                     buffer.append(Tracked(id, in: census))
                 }
                 let capacity = buffer.capacity
@@ -143,7 +143,7 @@
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Tracked>.create(
                 minimumCapacity: .init(_unchecked: Cardinal(4))
             )
-            (0..<3).forEach { id in
+            for id in 0..<3 {
                 storage.initialize(at: slot(id), to: Tracked(id, in: census))
             }
             storage.initialization = .empty
@@ -162,7 +162,7 @@
         func `removing all without keeping capacity destroys each element once`() {
             let census = Census()
             var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(8)))
-            (0..<3).forEach { id in
+            for id in 0..<3 {
                 buffer.append(Tracked(id, in: census))
             }
 

@@ -49,8 +49,8 @@
         SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
     }
 
-    private func makeSharedMoveOnly<E: ~Copyable>(capacity: UInt) -> SharedColumn<E> {
-        SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
+    private func makeSharedMoveOnly(capacity: UInt) -> SharedColumn<Item> {
+        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
     }
 
     @Suite(.serialized)
@@ -166,7 +166,7 @@
             a.append(3)
             let sum = a.withSpan { span in
                 var acc = 0
-                (0..<span.count).forEach { i in acc += span[i] }
+                for i in span.indices { acc += span[i] }
                 return acc
             }
             #expect(sum == 6)

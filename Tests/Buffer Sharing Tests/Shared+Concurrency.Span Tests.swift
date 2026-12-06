@@ -22,8 +22,8 @@
         SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
     }
 
-    private func makeSharedMoveOnly<E: ~Copyable>(capacity: UInt) -> SharedColumn<E> {
-        SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
+    private func makeSharedMoveOnly(capacity: UInt) -> SharedColumn<Item> {
+        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
     }
 
     private enum Ledger {}
@@ -67,7 +67,7 @@
                             var mine = frozen
                             let before = mine.withSpan { span in
                                 var acc = 0
-                                (0..<span.count).forEach { i in acc &+= span[i] }
+                                for i in span.indices { acc &+= span[i] }
                                 return acc
                             }
                             let sharedBefore = (mine._boxID == frozen._boxID)
@@ -77,7 +77,7 @@
                             let diverged = (mine._boxID != frozen._boxID)
                             let after = mine.withSpan { span in
                                 var acc = 0
-                                (0..<span.count).forEach { i in acc &+= span[i] }
+                                for i in span.indices { acc &+= span[i] }
                                 return acc
                             }
                             return before == 6 && sharedBefore && diverged && after == 46 &+ t

@@ -25,7 +25,7 @@
 
             var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 4)
 
-            (1...16).forEach { value in
+            for value in 1...16 {
                 ring.push(value, to: .back)
             }
             #expect(ring.count.underlying.rawValue == 16)
