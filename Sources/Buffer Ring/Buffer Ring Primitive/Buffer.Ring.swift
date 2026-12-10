@@ -19,8 +19,6 @@
 
         @frozen
         public struct Ring: ~Copyable {
-            // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
-            // debug info built with assertions (Windows) stopped on those.
             // TRACKING: rule-codes/toolchain-issues#9
             public typealias Element = S.Element
 
@@ -49,12 +47,6 @@
             Checkpoint(head: header.head, count: header.count, capacity: header.capacity)
         }
 
-        /// Drops, and destroys, every element pushed at the back since `checkpoint`.
-        ///
-        /// Lawful only while the ring still holds the checkpoint's front: the same
-        /// storage (no growth or compaction since) and the same head, with at least
-        /// the checkpoint's count. Anything else traps rather than exposing emptied
-        /// or relocated slots.
         @inlinable
         public mutating func restore(to checkpoint: Checkpoint)
         where S: Store.Ledgered.`Protocol` {
@@ -466,11 +458,9 @@
 
     extension Buffer.Ring where S: ~Copyable, S.Element: Copyable {
 
-        /// The element at the front. The buffer must not be empty.
         @inlinable
         public var front: S.Element { peek(at: .front) }
 
-        /// The element at the back. The buffer must not be empty.
         @inlinable
         public var back: S.Element { peek(at: .back) }
     }

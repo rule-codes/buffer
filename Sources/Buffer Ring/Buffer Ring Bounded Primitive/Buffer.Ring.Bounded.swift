@@ -21,8 +21,6 @@
 
         @frozen
         public struct Bounded: ~Copyable {
-            // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
-            // debug info built with assertions (Windows) stopped on those.
             // TRACKING: rule-codes/toolchain-issues#9
             public typealias Element = S.Element
 
@@ -69,10 +67,6 @@
             Buffer.Ring.Checkpoint(head: header.head, count: header.count, capacity: header.capacity)
         }
 
-        /// Drops, and destroys, every element pushed at the back since `checkpoint`.
-        ///
-        /// Lawful only while the ring still holds the checkpoint's front (the same
-        /// head, with at least the checkpoint's count); anything else traps.
         @inlinable
         public mutating func restore(to checkpoint: Buffer.Ring.Checkpoint)
         where S: Store.Ledgered.`Protocol` {
@@ -142,7 +136,6 @@
 
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
-        /// Pushes `element` at `position`; a full ring returns it unpushed.
         @inlinable
         @discardableResult
         public mutating func push(
@@ -266,11 +259,9 @@
 
     extension Buffer.Ring.Bounded where S: ~Copyable, S.Element: Copyable {
 
-        /// The element at the front. The buffer must not be empty.
         @inlinable
         public var front: S.Element { peek(at: .front) }
 
-        /// The element at the back. The buffer must not be empty.
         @inlinable
         public var back: S.Element { peek(at: .back) }
     }

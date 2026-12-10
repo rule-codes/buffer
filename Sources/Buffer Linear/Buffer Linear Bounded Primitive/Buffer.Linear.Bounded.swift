@@ -17,8 +17,6 @@
 
         @frozen
         public struct Bounded: ~Copyable {
-            // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
-            // debug info built with assertions (Windows) stopped on those.
             // TRACKING: rule-codes/toolchain-issues#9
             public typealias Element = S.Element
 

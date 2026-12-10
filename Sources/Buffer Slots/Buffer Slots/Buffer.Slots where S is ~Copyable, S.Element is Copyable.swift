@@ -38,10 +38,6 @@
 
     extension Buffer.Slots where S: ~Copyable {
 
-        /// A copy with its own storage, holding the same metadata and the same payload.
-        ///
-        /// Each plane is copied in one pass as far as it is initialised: the metadata always is, and the payload
-        /// is once `fill(payload:)` has written every slot.
         @inlinable
         public borrowing func clone<M: BitwiseCopyable, E: BitwiseCopyable>() -> Self
         where

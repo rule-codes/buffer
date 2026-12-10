@@ -126,11 +126,9 @@
 
     extension Buffer.Linear.Bounded where S: ~Copyable, S.Element: Copyable {
 
-        /// The element at the front. The buffer must not be empty.
         @inlinable
         public var front: S.Element { peek(at: .front) }
 
-        /// The element at the back. The buffer must not be empty.
         @inlinable
         public var back: S.Element { peek(at: .back) }
     }

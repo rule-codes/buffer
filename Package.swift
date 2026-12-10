@@ -52,6 +52,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/affine", branch: "main"),
         .package(url: "https://github.com/rule-codes/pair", branch: "main"),
         .package(url: "https://github.com/rule-codes/bit", branch: "main", traits: [.defaults, "Vector"]),
+        .package(url: "https://github.com/rule-codes/link", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
@@ -63,6 +64,9 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Bit", package: "bit"),
+                .product(name: "Bit Vector", package: "bit"),
+                .product(name: "Link", package: "link"),
             ],
             path: "Sources/Buffer"
         ),

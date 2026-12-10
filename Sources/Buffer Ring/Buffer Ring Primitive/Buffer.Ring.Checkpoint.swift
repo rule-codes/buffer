@@ -14,7 +14,7 @@
 
     extension Buffer.Ring where S: ~Copyable {
 
-        public struct Checkpoint: Copyable, Sendable {
+        @frozen public struct Checkpoint: Copyable, Sendable {
             @usableFromInline
             package let head: Index<S.Element>
 

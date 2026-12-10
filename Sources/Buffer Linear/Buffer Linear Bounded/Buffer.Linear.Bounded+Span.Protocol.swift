@@ -12,6 +12,8 @@
     extension Buffer.Linear.Bounded where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the array and fixed packages hand this pointer to C and to the standard library
         public func withUnsafeBufferPointer<R, E: Swift::Error>(
             _ body: (UnsafeBufferPointer<S.Element>) throws(E) -> R
         ) throws(E) -> R {

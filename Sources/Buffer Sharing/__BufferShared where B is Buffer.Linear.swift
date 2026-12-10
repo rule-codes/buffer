@@ -15,10 +15,6 @@
 
     extension __BufferShared where Element: ~Copyable, B: ~Copyable {
 
-        /// Shares a linear buffer.
-        ///
-        /// The box drains nothing before it destroys the buffer: its storage destroys its own elements, as it does
-        /// for a buffer that was never shared, so emptying the buffer first would do that work twice over.
         @inlinable
         public init<Resource: Memory.Growable & SendableMetatype & ~Copyable>(
             _ buffer:
@@ -31,9 +27,6 @@
 
     extension __BufferShared where Element: Copyable, B: ~Copyable {
 
-        /// Shares a linear buffer whose copies detach on write.
-        ///
-        /// The box drains nothing before it destroys the buffer, for the reason given on the initializer above.
         @inlinable
         public init<Resource: Memory.Growable & SendableMetatype & ~Copyable>(
             _ buffer:

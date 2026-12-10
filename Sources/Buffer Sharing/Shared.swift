@@ -24,7 +24,6 @@
         @usableFromInline
         internal var box: Ownership.Box<B>
 
-        /// Shares the buffer a box holds; the box decides how the buffer is drained and cloned.
         @inlinable
         public init(box: consuming Ownership.Box<B>) {
             self.box = box
@@ -42,8 +41,6 @@
 
     extension __BufferShared where Value: ~Copyable, B: ~Copyable {
 
-        // WHY: declared in the type, not in a conditional extension or inferred by a conformance:
-        // debug info built with assertions (Windows) stopped on those.
         // TRACKING: rule-codes/toolchain-issues#9
         public typealias Element = Value
     }

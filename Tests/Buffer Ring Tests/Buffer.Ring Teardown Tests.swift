@@ -30,8 +30,6 @@
     private typealias IntRing = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring
     private typealias IntBoundedRing = IntRing.Bounded
 
-    /// Fills a ring so that its live range wraps the physical end: fills it, pops
-    /// two from the front, then fills it again. Returns the ids still in the ring.
     private func wrap(_ ring: inout Ring, tally: Tally) -> [Int] {
         let capacity = Int(ring.capacity.underlying.rawValue)
         var next = 0

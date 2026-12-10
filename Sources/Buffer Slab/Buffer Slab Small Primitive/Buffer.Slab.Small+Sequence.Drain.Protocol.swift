@@ -145,8 +145,6 @@
             }
         }
 
-        /// Moves every element of `heap` into a larger heap slab whose capacity
-        /// covers `slot`, keeping each element at its slot.
         @usableFromInline
         static func _grow<E>(
             _ heap: consuming Buffer.Slab,
@@ -163,8 +161,6 @@
             return grown
         }
 
-        /// Moves every element of the inline `buf` into a heap slab whose capacity
-        /// covers `slot`, keeping each element at its slot.
         @usableFromInline
         static func _spill<E>(
             _ buf: consuming Buffer.Slab.Inline<inlineCapacity>,

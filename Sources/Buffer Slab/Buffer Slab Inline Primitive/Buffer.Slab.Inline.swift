@@ -7,12 +7,6 @@
 
     extension Buffer.Slab where S: ~Copyable {
 
-        /// A slab of `wordCount` slots stored inline in a class box.
-        ///
-        /// Occupancy has one owner: the bitmap in the box's header. The store's
-        /// initialization ledger is kept empty between operations and names a slot
-        /// only while an element is moved out of it, so teardown, `removeAll()`,
-        /// `drain` and every mutation consult the bitmap alone.
         @frozen
         public struct Inline<let wordCount: Int>: ~Copyable {
 
@@ -43,10 +37,6 @@
         @usableFromInline
         func vacancy(maximum: Tagged<Bit, Cardinal>) -> Index::Index<Bit::Bit>? { header.vacancy(maximum: maximum) }
 
-        /// Moves the element out of an occupied slot.
-        ///
-        /// The bitmap owns occupancy, so the store's ledger is kept empty between
-        /// operations; it names only this slot for the duration of the move.
         @usableFromInline
         func vacate(_ slot: Index::Index<Bit::Bit>) -> S.Element {
             precondition(header.bitmap[slot], "move from a vacant slot")
