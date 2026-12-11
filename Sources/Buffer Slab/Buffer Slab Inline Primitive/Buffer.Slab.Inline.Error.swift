@@ -5,7 +5,8 @@
 
     extension Buffer.Slab.Inline where S: ~Copyable {
 
-        @frozen public enum Error: Swift.Error, Sendable, Equatable {
+        // UNFROZEN: error cases may grow
+        public enum Error: Swift.Error, Sendable, Equatable {
 
             case capacityExceeded
         }

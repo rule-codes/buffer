@@ -1,4 +1,3 @@
-@frozen
 public enum Buffer<S: ~Copyable> {}
 
 extension Buffer where S: ~Copyable {

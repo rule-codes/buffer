@@ -14,7 +14,7 @@
     extension Buffer.Linear where S: ~Copyable {
 
         @resultBuilder
-        @frozen public enum Builder {
+        public enum Builder {
 
             @inlinable
             public static func buildExpression<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(

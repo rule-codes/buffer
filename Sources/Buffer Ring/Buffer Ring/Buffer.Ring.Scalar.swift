@@ -15,7 +15,8 @@
 
     extension Buffer.Ring where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
-        @frozen public struct Scalar: Iterator::Iterator.`Protocol`<S.Element, Never>, ~Copyable {
+        // UNFROZEN: traversal state is an implementation detail and may change
+        public struct Scalar: Iterator::Iterator.`Protocol`<S.Element, Never>, ~Copyable {
             @usableFromInline
             var base: Buffer<S>.Ring
 
