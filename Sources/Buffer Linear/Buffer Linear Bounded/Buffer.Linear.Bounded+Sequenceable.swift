@@ -10,7 +10,7 @@
     import Tagged
 
     extension Buffer.Linear.Bounded: Sequenceable
-    where S: Span.`Protocol`, S: Copyable, S.Element: Copyable {
+    where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @_implements(Sequenceable,Iterator)
         public typealias SequenceableIterator = Buffer<S>.Linear.Scalar
