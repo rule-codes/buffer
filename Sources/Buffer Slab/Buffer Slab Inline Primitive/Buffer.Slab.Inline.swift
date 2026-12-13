@@ -104,7 +104,7 @@
         }
 
         @usableFromInline
-        func occupiedElements(max wordCount: Int) -> [S.Element] {
+        func occupiedElements(maximum wordCount: Int) -> [S.Element] {
             var result: [S.Element] = []
             var slot = Index::Index<Bit::Bit>(_unchecked: Ordinal(0))
             let end = Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(wordCount))).map(Ordinal.init)

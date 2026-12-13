@@ -95,7 +95,7 @@
 
         @inlinable
         package func _occupiedElements() -> [S.Element] where S.Element: Copyable {
-            box.occupiedElements(max: wordCount)
+            box.occupiedElements(maximum: wordCount)
         }
     }
 
