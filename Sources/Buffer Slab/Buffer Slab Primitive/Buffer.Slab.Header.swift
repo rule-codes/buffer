@@ -49,7 +49,7 @@
 
         @inlinable
         public func vacancy(maximum: Tagged<Bit, Cardinal>) -> Index::Index<Bit::Bit>? {
-            bitmap.zeros.first(max: maximum)
+            bitmap.zeros.first(maximum: maximum)
         }
 
     }
