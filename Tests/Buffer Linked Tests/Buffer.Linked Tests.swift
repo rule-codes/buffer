@@ -257,5 +257,18 @@
             let ds = Probe.destroyedSorted
             #expect(ds == [4])
         }
+
+        @Test
+        func `push grows past capacity at both ends`() {
+            var list: DoublyLinked<Int> = .init(minimumCapacity: 1)
+            list.push(2, to: .back)
+            list.push(1, to: .front)
+            list.push(3, to: .back)
+            #expect(list.count == 3)
+            #expect(list.capacity >= 3)
+            #expect(list.remove(from: .front) == 1)
+            #expect(list.remove(from: .front) == 2)
+            #expect(list.remove(from: .front) == 3)
+        }
     }
 #endif

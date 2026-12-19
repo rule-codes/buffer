@@ -113,5 +113,16 @@
             #expect(list.remove(from: .front) == 6)
             #expect(list.isEmpty)
         }
+
+        @Test
+        func `push grows past capacity and leaves a copy untouched`() {
+            var a: DoublyLinkedShared<Int> = .init(minimumCapacity: 1)
+            a.push(1, to: .back)
+            let b = a
+            a.push(0, to: .front)
+            a.push(2, to: .back)
+            #expect(collect(a) == [0, 1, 2])
+            #expect(collect(b) == [1])
+        }
     }
 #endif

@@ -27,6 +27,12 @@
         mutating func _insertFront<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
         where S.Element == Buffer<E>.Node<N> {
             guard _count < _capacity else { throw .capacityExceeded }
+            _linkFront(element)
+        }
+
+        @inlinable
+        mutating func _linkFront<E: ~Copyable>(_ element: consuming E)
+        where S.Element == Buffer<E>.Node<N> {
             storage.unshare()
             var links = InlineArray<N, Store.Generational.Handle?>(repeating: nil)
             links[0] = head
@@ -43,6 +49,12 @@
         mutating func _insertBack<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
         where S.Element == Buffer<E>.Node<N> {
             guard _count < _capacity else { throw .capacityExceeded }
+            _linkBack(element)
+        }
+
+        @inlinable
+        mutating func _linkBack<E: ~Copyable>(_ element: consuming E)
+        where S.Element == Buffer<E>.Node<N> {
             storage.unshare()
             var links = InlineArray<N, Store.Generational.Handle?>(repeating: nil)
             if N >= 2 { links[1] = tail }

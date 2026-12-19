@@ -89,6 +89,18 @@
             _growTo(_count + Int(bitPattern: additional))
         }
 
+        @inlinable
+        public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position)
+        where
+            S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>
+        {
+            if isFull { _growTo(_count + 1) }
+            switch position {
+            case .front: _linkFront(element)
+            case .back: _linkBack(element)
+            }
+        }
+
     }
 
     extension Buffer.Linked where S: ~Copyable {
@@ -144,6 +156,18 @@
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             _growTo(_count + Int(bitPattern: additional))
+        }
+
+        @inlinable
+        public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position)
+        where
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
+        {
+            if isFull { _growTo(_count + 1) }
+            switch position {
+            case .front: _linkFront(element)
+            case .back: _linkBack(element)
+            }
         }
 
     }
