@@ -4,11 +4,12 @@
     import Ordinal
     import Ownership
     import Sequence
-    public import Span
+    import Span
+    public import Storage
     public import Store
     import Tagged
 
-    extension Buffer.Linear.Bounded where S: Span.`Protocol`, S: Copyable, S.Element: Copyable {
+    extension Buffer.Linear.Bounded where S: Store.Contiguous.`Protocol`, S: Copyable, S.Element: Copyable {
 
         @inlinable
         public mutating func removeAll() {

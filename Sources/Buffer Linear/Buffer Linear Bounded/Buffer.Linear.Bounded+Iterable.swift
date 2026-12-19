@@ -4,11 +4,12 @@
     public import Iterator
     import Ordinal
     import Ownership
-    public import Span
+    import Span
+    public import Storage
     public import Store
     import Tagged
 
-    extension Buffer.Linear.Bounded: Iterable where S: Span.`Protocol`, S: ~Copyable {
+    extension Buffer.Linear.Bounded: Iterable where S: Store.Contiguous.`Protocol`, S: ~Copyable {
 
         @_implements(Iterable,Iterator)
         public typealias IterableIterator = Iterator.Chunk<S.Element>

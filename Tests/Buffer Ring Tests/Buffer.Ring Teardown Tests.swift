@@ -95,6 +95,30 @@
             }
 
             @Test
+            func `dropping a wrapped ring destroys each live element exactly once, as the ring keeps the ledger`() {
+                let tally = Tally()
+                var total = 0
+                do {
+                    var ring = Ring(minimumCapacity: 4)
+                    total = wrap(&ring, tally: tally).count + 2
+                    #expect(tally.destroyed.sorted() == [0, 1])
+                }
+                #expect(tally.destroyed.sorted() == Array(0..<total))
+            }
+
+            @Test
+            func `dropping a wrapped bounded ring destroys each live element exactly once`() {
+                let tally = Tally()
+                var total = 0
+                do {
+                    var ring = BoundedRing(minimumCapacity: 4)
+                    total = wrap(&ring, tally: tally).count + 2
+                    #expect(tally.destroyed.sorted() == [0, 1])
+                }
+                #expect(tally.destroyed.sorted() == Array(0..<total))
+            }
+
+            @Test
             func `growing a wrapped ring destroys each element exactly once`() {
                 let tally = Tally()
                 var total = 0

@@ -58,8 +58,6 @@
             )
             #expect(a == 10)
             #expect(b == 20)
-
-            storage.initialization = .empty
         }
 
         @Test
@@ -102,7 +100,6 @@
             #expect(third == 30)
 
             #expect(header.isEmpty)
-            storage.initialization = .empty
         }
 
         @Test
@@ -135,8 +132,6 @@
                 .remove(from: .back, header: &header, storage: &storage)
             #expect(first == 10)
             #expect(header.isEmpty)
-
-            storage.initialization = .empty
         }
 
         @Test
@@ -230,8 +225,6 @@
             )
             #expect(v == 42)
             #expect(header.isEmpty)
-
-            storage.initialization = .empty
         }
     }
 #endif

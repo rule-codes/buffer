@@ -34,6 +34,12 @@
                 self.storage = storage
             }
 
+            deinit {
+                var storage = storage
+                header.initialization.forEach { range in
+                    storage.deinitialize(range: range)
+                }
+            }
         }
     }
 
@@ -48,8 +54,7 @@
         }
 
         @inlinable
-        public mutating func restore(to checkpoint: Checkpoint)
-        where S: Store.Ledgered.`Protocol` {
+        public mutating func restore(to checkpoint: Checkpoint) {
             Self.restore(to: checkpoint, header: &header, storage: &storage)
         }
 
@@ -58,7 +63,7 @@
             to checkpoint: Checkpoint,
             header: inout Header,
             storage: inout S
-        ) where S: Store.Ledgered.`Protocol` {
+        ) {
             precondition(
                 checkpoint.capacity == header.capacity,
                 "ring restore: the storage was reallocated since the checkpoint"
@@ -80,7 +85,7 @@
             _ element: consuming S.Element,
             header: inout Header,
             storage: inout S
-        ) where S: Store.Ledgered.`Protocol` {
+        ) {
             let countOffset = Index<S.Element>.Offset(header.count)
             let tail = Cyclic.Group.advanced(header.head, by: countOffset, capacity: header.capacity)
 
@@ -88,22 +93,19 @@
 
             header.count = header.count.add.saturating(.one)
 
-            storage.initialization = header.initialization
         }
 
         @inlinable
         static func _popFront(
             header: inout Header,
             storage: inout S
-        ) -> S.Element where S: Store.Ledgered.`Protocol` {
+        ) -> S.Element {
             precondition(!header.isEmpty, "ring: pop on an empty ring")
             let element = storage.move(at: header.head)
 
             header.head = Cyclic.Group.successor(of: header.head, capacity: header.capacity)
 
             header.count = header.count.subtract.saturating(.one)
-
-            storage.initialization = header.initialization
 
             return element
         }
@@ -113,21 +115,20 @@
             _ element: consuming S.Element,
             header: inout Header,
             storage: inout S
-        ) where S: Store.Ledgered.`Protocol` {
+        ) {
             header.head = Cyclic.Group.predecessor(of: header.head, capacity: header.capacity)
 
             storage.initialize(at: header.head, to: consume element)
 
             header.count = header.count.add.saturating(.one)
 
-            storage.initialization = header.initialization
         }
 
         @inlinable
         static func _popBack(
             header: inout Header,
             storage: inout S
-        ) -> S.Element where S: Store.Ledgered.`Protocol` {
+        ) -> S.Element {
             precondition(!header.isEmpty, "ring: pop on an empty ring")
             let newCount = header.count.subtract.saturating(.one)
             let lastOffset = Index<S.Element>.Offset(newCount)
@@ -141,8 +142,6 @@
 
             header.count = newCount
 
-            storage.initialization = header.initialization
-
             return element
         }
 
@@ -152,7 +151,7 @@
             to position: Buffer.Position,
             header: inout Header,
             storage: inout S
-        ) where S: Store.Ledgered.`Protocol` {
+        ) {
             switch position {
             case .front: _pushFront(consume element, header: &header, storage: &storage)
             case .back: _pushBack(consume element, header: &header, storage: &storage)
@@ -164,7 +163,7 @@
             from position: Buffer.Position,
             header: inout Header,
             storage: inout S
-        ) -> S.Element where S: Store.Ledgered.`Protocol` {
+        ) -> S.Element {
             switch position {
             case .front: _popFront(header: &header, storage: &storage)
             case .back: _popBack(header: &header, storage: &storage)
@@ -187,12 +186,11 @@
         public static func deinitialize(
             header: inout Header,
             storage: inout S
-        ) where S: Store.Ledgered.`Protocol` {
+        ) {
             while !header.isEmpty {
                 _ = _popFront(header: &header, storage: &storage)
             }
             header.head = .zero
-            storage.initialization = .empty
         }
 
     }
@@ -268,12 +266,10 @@
                     dst += Tagged<Element, Cardinal>.one
                 }
             }
-            storage.initialization = .empty
             storage = newStorage
             header = Self.Header(capacity: newCapacity)
             header.count = oldCount
 
-            storage.initialization = header.initialization
         }
 
         @inlinable
@@ -301,8 +297,7 @@
         }
 
         @usableFromInline
-        mutating func _popFront() -> S.Element
-        where S: Store.Ledgered.`Protocol` {
+        mutating func _popFront() -> S.Element {
             Self._popFront(header: &header, storage: &storage)
         }
 
@@ -316,14 +311,12 @@
         }
 
         @usableFromInline
-        mutating func _popBack() -> S.Element
-        where S: Store.Ledgered.`Protocol` {
+        mutating func _popBack() -> S.Element {
             Self._popBack(header: &header, storage: &storage)
         }
 
         @usableFromInline
-        mutating func _removeAll()
-        where S: Store.Ledgered.`Protocol` {
+        mutating func _removeAll() {
             Self.deinitialize(header: &header, storage: &storage)
         }
 
@@ -340,8 +333,7 @@
         }
 
         @inlinable
-        public mutating func pop(from position: Buffer.Position) -> S.Element
-        where S: Store.Ledgered.`Protocol` {
+        public mutating func pop(from position: Buffer.Position) -> S.Element {
             switch position {
             case .front: _popFront()
             case .back: _popBack()
@@ -349,8 +341,7 @@
         }
 
         @inlinable
-        public mutating func removeAll()
-        where S: Store.Ledgered.`Protocol` {
+        public mutating func removeAll() {
             _removeAll()
         }
     }
@@ -437,7 +428,6 @@
             }
             var copy = Self(header: Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
-            copy.storage.initialization = .init(copy.header)
             return copy
         }
     }

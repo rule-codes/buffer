@@ -9,18 +9,18 @@
     public import Store
     import Tagged
 
-    extension Buffer.Linear.Bounded where S: Span.`Protocol`, S: ~Copyable {
+    extension Buffer.Linear where S: Store.Contiguous.`Protocol`, S: ~Copyable {
 
         public var span: Swift::Span<S.Element> {
             @_lifetime(borrow self)
             @inlinable
             borrowing get {
-                storage.span
+                storage.span(count: header.count)
             }
         }
     }
 
-    extension Buffer.Linear.Bounded where S: ~Copyable {
+    extension Buffer.Linear where S: ~Copyable {
 
         @inlinable
         @_lifetime(&self)

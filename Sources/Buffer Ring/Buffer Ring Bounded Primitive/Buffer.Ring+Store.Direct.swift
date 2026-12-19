@@ -12,5 +12,5 @@
     public import Store
     import Tagged
 
-    extension Buffer.Ring: Store.Direct where S: Store.Ledgered.`Protocol`, S: ~Copyable {}
+    extension Buffer.Ring: Store.Direct where S: ~Copyable {}
 #endif

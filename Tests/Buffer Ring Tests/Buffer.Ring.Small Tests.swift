@@ -69,8 +69,6 @@
             Buffer<SmallColumn>.Ring.deinitialize(header: &header, storage: &storage)
             let headerIsEmpty = header.isEmpty
             #expect(headerIsEmpty)
-
-            storage.initialization = .empty
         }
     }
 #endif

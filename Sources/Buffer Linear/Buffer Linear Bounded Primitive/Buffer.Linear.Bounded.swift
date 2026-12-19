@@ -31,6 +31,12 @@
                 self.header = header
                 self.storage = storage
             }
+
+            deinit {
+                var storage = storage
+                var count = header.count
+                S.linearDeinitializeAll(count: &count, storage: &storage)
+            }
         }
     }
 
@@ -86,11 +92,15 @@
                 minimumCapacity: capacity
             )
 
-            try storage.append(addingCapacity: capacity) { output throws(Failure) in
-                try initializer(&output)
-            }
             var header = Buffer.Linear.Header(capacity: capacity)
-            header.count = storage.initialization.count
+            do throws(Failure) {
+                try storage.append(count: &header.count, addingCapacity: capacity) { output throws(Failure) in
+                    try initializer(&output)
+                }
+            } catch {
+                storage.deinitialize(range: .zero..<header.count.map(Ordinal.init))
+                throw error
+            }
             self.init(header: header, storage: storage)
         }
     }
@@ -120,7 +130,6 @@
             Buffer.Linear.copy(header: header, source: storage, to: &newStorage)
             var newHeader = Buffer.Linear.Header(capacity: header.capacity)
             newHeader.count = header.count
-            newStorage.initialization = newHeader.initialization
             return Self(header: newHeader, storage: newStorage)
         }
     }

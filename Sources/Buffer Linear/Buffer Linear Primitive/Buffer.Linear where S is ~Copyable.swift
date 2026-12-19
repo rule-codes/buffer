@@ -155,15 +155,6 @@
         }
     }
 
-    extension Buffer.Linear where S: Store.Ledgered.`Protocol` & ~Copyable {
-
-        @inlinable
-        public mutating func removeAll() {
-            storage.initialization = header.initialization
-            _removeAll()
-        }
-    }
-
     extension Buffer.Linear where S: ~Copyable, S.Element: Copyable {
 
         @inlinable

@@ -76,8 +76,6 @@
             #expect(c == 30)
             let headerIsEmpty = header.isEmpty
             #expect(headerIsEmpty)
-
-            storage.initialization = .empty
         }
 
         @Test
@@ -118,8 +116,6 @@
             #expect(b == 20)
             let headerIsEmpty = header.isEmpty
             #expect(headerIsEmpty)
-
-            storage.initialization = .empty
         }
 
         @Test
@@ -321,8 +317,6 @@
             #expect(b == 3)
             #expect(c == 100)
             #expect(d == 200)
-
-            storage.initialization = .empty
         }
 
         @Test
@@ -351,8 +345,6 @@
             #expect(v == 42)
             let headerIsEmpty = header.isEmpty
             #expect(headerIsEmpty)
-
-            storage.initialization = .empty
         }
     }
 #endif

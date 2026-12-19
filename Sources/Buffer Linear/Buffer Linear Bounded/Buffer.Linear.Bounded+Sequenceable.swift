@@ -5,20 +5,21 @@
     import Ordinal
     import Ownership
     public import Sequence
-    public import Span
+    import Span
+    public import Storage
     public import Store
     import Tagged
 
     extension Buffer.Linear.Bounded: Sequenceable
-    where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @_implements(Sequenceable,Iterator)
-        public typealias SequenceableIterator = Buffer<S>.Linear.Scalar
+        public typealias SequenceableIterator = Buffer<S>.Linear.Bounded.Scalar
 
         @inlinable
         @_implements(Sequenceable,makeIterator())
-        public consuming func sequenceableMakeIterator() -> Buffer<S>.Linear.Scalar {
-            Buffer<S>.Linear.Scalar(Buffer<S>.Linear(header: header, storage: storage))
+        public consuming func sequenceableMakeIterator() -> Buffer<S>.Linear.Bounded.Scalar {
+            Buffer<S>.Linear.Bounded.Scalar(self)
         }
     }
 #endif

@@ -1,0 +1,52 @@
+#if Linear
+    public import Cardinal
+    public import Index
+    public import Iterator
+    public import Ordinal
+    import Ownership
+    import Span
+    public import Storage
+    public import Store
+    public import Tagged
+
+    extension Buffer.Linear.Bounded where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
+
+        // UNFROZEN: traversal state is an implementation detail and may change
+        public struct Scalar: Iterator::Iterator.`Protocol`<S.Element, Never>, ~Copyable {
+            @usableFromInline
+            var base: Buffer<S>.Linear.Bounded
+
+            @usableFromInline
+            var position: Index<S.Element>
+
+            @inlinable
+            package init(_ base: consuming Buffer<S>.Linear.Bounded) {
+                self.base = base
+                self.position = .zero
+            }
+        }
+    }
+
+    extension Buffer.Linear.Bounded.Scalar
+    where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
+
+        @_implements(Iterator::Iterator.`Protocol`,Element)
+        public typealias ScalarElement = S.Element
+
+        @_implements(Iterator::Iterator.`Protocol`,Failure)
+        public typealias ScalarFailure = Never
+    }
+
+    extension Buffer.Linear.Bounded.Scalar
+    where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
+
+        @inlinable
+        public mutating func next() -> S.Element? {
+            let end = base.count.map(Ordinal.init)
+            guard position < end else { return nil }
+            defer { position = (position + .one) }
+
+            return base[position]
+        }
+    }
+#endif

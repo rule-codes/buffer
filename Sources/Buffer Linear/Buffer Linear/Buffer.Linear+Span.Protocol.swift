@@ -4,12 +4,13 @@
     import Ordinal
     import Ownership
     public import Span
+    public import Storage
     public import Store
     import Tagged
 
-    extension Buffer.Linear: Span.`Protocol` where S: Span.`Protocol`, S: ~Copyable {}
+    extension Buffer.Linear: Span.`Protocol` where S: Store.Contiguous.`Protocol`, S: ~Copyable {}
 
-    extension Buffer.Linear where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    extension Buffer.Linear where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @inlinable
         // swift-linter:disable:next unsafe pointer in public signature

@@ -31,7 +31,6 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            storage.elements.initialization = .empty
             storage.elements.fill(with: value)
         }
     }
@@ -48,7 +47,10 @@
         {
             Self(
                 header: header,
-                storage: Store.Split(lanes: storage.lanes.copy(), elements: storage.elements.copy())
+                storage: Store.Split(
+                    lanes: storage.lanes.copy(.linear(count: storage.lanes.capacity)),
+                    elements: storage.elements.copy(.linear(count: storage.elements.capacity))
+                )
             )
         }
     }

@@ -8,7 +8,7 @@
     import Ownership
     import Property
     import Sequence
-    public import Span
+    import Span
     public import Store
     import Tagged
 
@@ -23,22 +23,11 @@
         }
 
         @usableFromInline
-        package mutating func _drain(_ body: (consuming S.Element) -> Void)
-        where S: Store.Ledgered.`Protocol` {
+        package mutating func _drain(_ body: (consuming S.Element) -> Void) {
             while !header.isEmpty {
                 body(Buffer.Ring._popFront(header: &header, storage: &storage))
             }
             header.head = .zero
-            storage.initialization = .empty
-        }
-    }
-
-    extension Buffer.Ring.Bounded where S: Span.`Protocol`, S: ~Copyable {
-
-        @inlinable
-        @_lifetime(borrow self)
-        package borrowing func _span() -> Swift::Span<S.Element> {
-            storage.span
         }
     }
 #endif

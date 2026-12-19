@@ -38,6 +38,49 @@
         struct `Element Lifetime` {
 
             @Test
+            func `dropping the buffer destroys each counted element once, as the buffer keeps the ledger`() {
+                let census = Census()
+                do {
+                    var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(4)))
+                    for id in 0..<4 {
+                        buffer.append(Tracked(id, in: census))
+                    }
+                    _ = buffer.remove(from: .front)
+                    #expect(census.destroyed == [0])
+                }
+                #expect(census.destroyed.sorted() == [0, 1, 2, 3])
+            }
+
+            @Test
+            func `splitting and dropping both parts destroys each element once`() {
+                let census = Census()
+                do {
+                    var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(4)))
+                    for id in 0..<4 {
+                        buffer.append(Tracked(id, in: census))
+                    }
+                    let split = buffer.split(maximum: .init(_unchecked: Cardinal.one))
+                    #expect(census.destroyed == [])
+                    _ = consume split
+                }
+                #expect(census.destroyed.sorted() == [0, 1, 2, 3])
+            }
+
+            @Test
+            func `dropping a bounded buffer destroys each counted element once`() {
+                let census = Census()
+                do {
+                    var buffer = Column<Tracked>.Bounded(minimumCapacity: .init(_unchecked: Cardinal(3)))
+                    for id in 0..<3 {
+                        _ = buffer.append(Tracked(id, in: census))
+                    }
+                    _ = buffer.remove(from: .back)
+                    #expect(census.destroyed == [2])
+                }
+                #expect(census.destroyed.sorted() == [0, 1, 2])
+            }
+
+            @Test
             func `growth keeps every element in order and destroys none`() {
                 let census = Census()
                 do {
@@ -139,7 +182,7 @@
             }
 
             @Test
-            func `removing all destroys the elements the header counts, whatever the storage's own ledger says`() {
+            func `removing all destroys the elements the header counts`() {
                 let census = Census()
                 var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Tracked>.create(
                     minimumCapacity: .init(_unchecked: Cardinal(4))
@@ -147,7 +190,6 @@
                 for id in 0..<3 {
                     storage.initialize(at: slot(id), to: Tracked(id, in: census))
                 }
-                storage.initialization = .empty
                 var header = Column<Tracked>.Header(capacity: storage.capacity)
                 header.count = .init(_unchecked: Cardinal(3))
                 var buffer = Column<Tracked>(header: header, storage: storage)

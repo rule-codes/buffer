@@ -29,6 +29,12 @@
                 self.header = header
                 self.storage = storage
             }
+
+            deinit {
+                var storage = storage
+                var count = header.count
+                S.linearDeinitializeAll(count: &count, storage: &storage)
+            }
         }
     }
 
@@ -133,9 +139,15 @@
                 minimumCapacity: capacity
             )
 
-            try initializer(&storage.output)
             var header = Self.Header(capacity: storage.capacity)
-            header.count = storage.initialization.count
+            do throws(Failure) {
+                try storage.edit(count: &header.count) { (output: inout Span<E>.Output) throws(Failure) in
+                    try initializer(&output)
+                }
+            } catch {
+                storage.deinitialize(range: .zero..<header.count.map(Ordinal.init))
+                throw error
+            }
             self.init(header: header, storage: storage)
         }
 
@@ -144,9 +156,7 @@
             _ body: (inout Span<E>.Output) throws(Failure) -> R
         ) throws(Failure) -> R where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
 
-            storage.initialization = header.initialization
-            defer { header.count = storage.initialization.count }
-            return try body(&storage.output)
+            return try storage.edit(count: &header.count, body)
         }
 
         @inlinable
@@ -159,9 +169,10 @@
                 _growTo(required)
             }
 
-            storage.initialization = header.initialization
-            defer { header.count = storage.initialization.count }
-            try storage.append(addingCapacity: addingCapacity, initializingWith: initializer)
+            try storage.append(count: &header.count, addingCapacity: addingCapacity) {
+                (output: inout Span<E>.Output) throws(Failure) in
+                try initializer(&output)
+            }
         }
     }
 
@@ -197,7 +208,6 @@
             Self.copy(header: header, source: storage, to: &newStorage)
             var newHeader = Self.Header(capacity: newStorage.capacity)
             newHeader.count = header.count
-            newStorage.initialization = newHeader.initialization
             return Self(header: newHeader, storage: newStorage)
         }
 
@@ -214,7 +224,6 @@
             Self.copy(header: header, source: storage, to: &newStorage)
             var newHeader = Self.Header(capacity: newStorage.capacity)
             newHeader.count = header.count
-            newStorage.initialization = newHeader.initialization
             return Self(header: newHeader, storage: newStorage)
         }
     }
@@ -275,6 +284,8 @@
                 sourceSlot += Tagged<Element, Cardinal>.one
                 remainderSlot += Tagged<Element, Cardinal>.one
             }
+
+            source.header.count = .zero
 
             var prefixHeader = Self.Header(capacity: prefixStorage.capacity)
             prefixHeader.count = prefixCount

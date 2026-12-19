@@ -35,6 +35,13 @@
                 self.header = header
                 self.storage = storage
             }
+
+            deinit {
+                var storage = storage
+                header.initialization.forEach { range in
+                    storage.deinitialize(range: range)
+                }
+            }
         }
     }
 
@@ -68,8 +75,7 @@
         }
 
         @inlinable
-        public mutating func restore(to checkpoint: Buffer.Ring.Checkpoint)
-        where S: Store.Ledgered.`Protocol` {
+        public mutating func restore(to checkpoint: Buffer.Ring.Checkpoint) {
             Buffer.Ring.restore(to: checkpoint, header: &header, storage: &storage)
         }
     }
@@ -103,33 +109,31 @@
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
         @usableFromInline
-        mutating func _pushBack(_ element: consuming S.Element) -> S.Element?
-        where S: Store.Ledgered.`Protocol` {
+        mutating func _pushBack(_ element: consuming S.Element) -> S.Element? {
             if header.isFull { return element }
             Buffer.Ring._pushBack(consume element, header: &header, storage: &storage)
             return nil
         }
 
         @usableFromInline
-        mutating func _popFront() -> S.Element where S: Store.Ledgered.`Protocol` {
+        mutating func _popFront() -> S.Element {
             Buffer.Ring._popFront(header: &header, storage: &storage)
         }
 
         @usableFromInline
-        mutating func _pushFront(_ element: consuming S.Element) -> S.Element?
-        where S: Store.Ledgered.`Protocol` {
+        mutating func _pushFront(_ element: consuming S.Element) -> S.Element? {
             if header.isFull { return element }
             Buffer.Ring._pushFront(consume element, header: &header, storage: &storage)
             return nil
         }
 
         @usableFromInline
-        mutating func _popBack() -> S.Element where S: Store.Ledgered.`Protocol` {
+        mutating func _popBack() -> S.Element {
             Buffer.Ring._popBack(header: &header, storage: &storage)
         }
 
         @usableFromInline
-        mutating func _removeAll() where S: Store.Ledgered.`Protocol` {
+        mutating func _removeAll() {
             Buffer.Ring.deinitialize(header: &header, storage: &storage)
         }
     }
@@ -141,8 +145,7 @@
         public mutating func push(
             _ element: consuming S.Element,
             to position: Buffer.Position
-        ) -> S.Element?
-        where S: Store.Ledgered.`Protocol` {
+        ) -> S.Element? {
             switch position {
             case .front: _pushFront(consume element)
             case .back: _pushBack(consume element)
@@ -150,8 +153,7 @@
         }
 
         @inlinable
-        public mutating func pop(from position: Buffer.Position) -> S.Element
-        where S: Store.Ledgered.`Protocol` {
+        public mutating func pop(from position: Buffer.Position) -> S.Element {
             switch position {
             case .front: _popFront()
             case .back: _popBack()
@@ -159,40 +161,8 @@
         }
 
         @inlinable
-        public mutating func removeAll()
-        where S: Store.Ledgered.`Protocol` {
+        public mutating func removeAll() {
             _removeAll()
-        }
-    }
-
-    extension Buffer.Ring.Bounded where S: ~Copyable {
-
-        @inlinable
-        public subscript(index: Index<S.Element>) -> S.Element {
-            _read {
-                precondition(
-                    index < header.count.map { Ordinal($0) },
-                    "ring: index out of range"
-                )
-                let physical = Cyclic.Group.physical(
-                    forLogical: index,
-                    head: header.head,
-                    capacity: header.capacity
-                )
-                yield storage[physical]
-            }
-            _modify {
-                precondition(
-                    index < header.count.map { Ordinal($0) },
-                    "ring: index out of range"
-                )
-                let physical = Cyclic.Group.physical(
-                    forLogical: index,
-                    head: header.head,
-                    capacity: header.capacity
-                )
-                yield &storage[physical]
-            }
         }
     }
 
@@ -238,7 +208,6 @@
             }
             var copy = Self(header: Buffer.Ring.Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
-            copy.storage.initialization = .init(copy.header)
             return copy
         }
     }

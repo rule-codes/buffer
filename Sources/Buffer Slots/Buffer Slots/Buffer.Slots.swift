@@ -62,7 +62,6 @@
             >
         {
             storage.initialize(at: slot, to: value)
-            storage.elements.initialization = .empty
         }
 
         @inlinable
@@ -73,9 +72,7 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            let element = storage.move(at: slot)
-            storage.elements.initialization = .empty
-            return element
+            return storage.move(at: slot)
         }
 
         @inlinable
@@ -87,7 +84,6 @@
             >
         {
             _ = storage.move(at: slot)
-            storage.elements.initialization = .empty
         }
     }
 
@@ -121,7 +117,6 @@
                 }
                 slot += .one
             }
-            storage.elements.initialization = .empty
         }
     }
 
@@ -140,7 +135,7 @@
             >
         {
             func read(_ lanes: borrowing Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>) throws(Failure) -> R {
-                let span = lanes.span
+                let span = lanes.span(count: lanes.capacity)
                 return try span.withUnsafeBufferPointer { buffer throws(Failure) -> R in
 
                     guard let base = buffer.baseAddress else {
@@ -170,7 +165,7 @@
             >
         {
             func write(_ lanes: inout Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>) throws(Failure) -> R {
-                var span = lanes.mutableSpan
+                var span = lanes.mutableSpan(count: lanes.capacity)
                 return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
 
                     guard let base = buffer.baseAddress else {

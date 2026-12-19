@@ -115,11 +115,10 @@
                 minimumCapacity: minimumCapacity
             )
 
-            storage.append(addingCapacity: minimumCapacity) { output in
+            var header = Buffer.Linear.Header(capacity: minimumCapacity)
+            storage.append(count: &header.count, addingCapacity: minimumCapacity) { output in
                 body(&output)
             }
-            var header = Buffer.Linear.Header(capacity: minimumCapacity)
-            header.count = storage.initialization.count
             self.init(header: header, storage: storage)
         }
     }

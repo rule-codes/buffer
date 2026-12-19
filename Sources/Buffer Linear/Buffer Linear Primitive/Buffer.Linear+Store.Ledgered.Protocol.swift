@@ -8,8 +8,7 @@
     public import Store
     import Tagged
 
-    extension Buffer.Linear: Store.Ledgered.`Protocol`
-    where S: Store.Ledgered.`Protocol`, S: ~Copyable {
+    extension Buffer.Linear: Store.Ledgered.`Protocol` where S: ~Copyable {
 
         @inlinable
         public var initialization: Store.Initialization<S.Element> {
@@ -19,7 +18,6 @@
                     newValue.isPrefixShaped,
                     "Buffer.Linear only represents prefix-shaped initialization"
                 )
-                storage.initialization = newValue
                 header.count = newValue.count
             }
         }

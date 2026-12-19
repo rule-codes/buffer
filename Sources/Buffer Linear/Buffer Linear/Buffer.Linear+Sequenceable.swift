@@ -4,11 +4,12 @@
     import Ordinal
     import Ownership
     public import Sequence
-    public import Span
+    import Span
+    public import Storage
     public import Store
     import Tagged
 
-    extension Buffer.Linear: Sequenceable where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    extension Buffer.Linear: Sequenceable where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @_implements(Sequenceable,Iterator)
         public typealias SequenceableIterator = Buffer<S>.Linear.Scalar

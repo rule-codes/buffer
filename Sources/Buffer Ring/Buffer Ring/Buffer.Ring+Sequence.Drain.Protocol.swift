@@ -7,11 +7,12 @@
     import Ownership
     import Property
     public import Sequence
-    public import Span
+    import Span
+    public import Storage
     public import Store
     import Tagged
 
-    extension Buffer.Ring: Sequence.Drain.`Protocol` where S: Store.Ledgered.`Protocol`, S: ~Copyable {
+    extension Buffer.Ring: Sequence.Drain.`Protocol` where S: ~Copyable {
 
         @inlinable
         public mutating func drain(_ body: (consuming S.Element) -> Void) {
@@ -20,7 +21,7 @@
     }
 
     extension Buffer.Ring
-    where S: Span.`Protocol` & Store.Ledgered.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @inlinable
         public mutating func removeAll() {

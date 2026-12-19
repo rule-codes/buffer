@@ -14,7 +14,7 @@
     public import Store
     public import Tagged
 
-    extension Buffer.Ring: Store.`Protocol` where S: Store.Ledgered.`Protocol`, S: ~Copyable {
+    extension Buffer.Ring: Store.`Protocol` where S: ~Copyable {
 
         @inlinable
         public mutating func initialize(at slot: Index<S.Element>, to element: consuming S.Element) {
@@ -30,7 +30,6 @@
             )
             storage.initialize(at: tail, to: element)
             header.count = header.count.add.saturating(.one)
-            storage.initialization = .init(header)
         }
 
         @inlinable
@@ -40,7 +39,6 @@
                 let element = storage.move(at: header.head)
                 header.head = Cyclic.Group.successor(of: header.head, capacity: header.capacity)
                 header.count = header.count.subtract.saturating(.one)
-                storage.initialization = .init(header)
                 return element
             }
             let newCount = header.count.subtract.saturating(.one)
@@ -55,7 +53,6 @@
             )
             let element = storage.move(at: last)
             header.count = newCount
-            storage.initialization = .init(header)
             return element
         }
     }

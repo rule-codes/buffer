@@ -8,12 +8,12 @@
     import Ownership
     import Property
     import Sequence
-    public import Span
-    import Storage
+    import Span
+    public import Storage
     public import Store
     public import Tagged
 
-    extension Buffer.Ring where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    extension Buffer.Ring where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         // UNFROZEN: traversal state is an implementation detail and may change
         public struct Scalar: Iterator::Iterator.`Protocol`<S.Element, Never>, ~Copyable {
@@ -31,7 +31,7 @@
         }
     }
 
-    extension Buffer.Ring.Scalar where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    extension Buffer.Ring.Scalar where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @_implements(Iterator::Iterator.`Protocol`,Element)
         public typealias ScalarElement = S.Element
@@ -40,7 +40,7 @@
         public typealias ScalarFailure = Never
     }
 
-    extension Buffer.Ring.Scalar where S: Span.`Protocol`, S: ~Copyable, S.Element: Copyable {
+    extension Buffer.Ring.Scalar where S: Store.Contiguous.`Protocol`, S: ~Copyable, S.Element: Copyable {
 
         @inlinable
         public mutating func next() -> S.Element? {
