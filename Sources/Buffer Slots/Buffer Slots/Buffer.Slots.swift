@@ -123,8 +123,7 @@
     extension Buffer.Slots where S: ~Copyable {
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: hash-table probes the metadata lane by pointer, one group of buckets per load
+        @unsafe
         public func withUnsafePointer<M: BitwiseCopyable, E: ~Copyable, R, Failure: Swift::Error>(
             _ body: (UnsafePointer<M>) throws(Failure) -> R
         ) throws(Failure) -> R
@@ -148,8 +147,7 @@
         }
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: hash-table probes the metadata lane by pointer, one group of buckets per load
+        @unsafe
         public mutating func withUnsafeMutablePointer<
             M: BitwiseCopyable,
             E: ~Copyable,

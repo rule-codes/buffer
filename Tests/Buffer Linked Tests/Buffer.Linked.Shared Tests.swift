@@ -79,7 +79,7 @@
         func `makeIterator walks head to tail`() throws {
             let list: DoublyLinkedShared<Int> = try .init([1, 2, 3, 4], minimumCapacity: 8)
             var walked: [Int] = []
-            var it = list.makeIterator()
+            var it = list.iterator()
             while let e = it.next() { walked.append(e) }
             #expect(walked == [1, 2, 3, 4])
         }
@@ -87,7 +87,7 @@
         @Test
         func `iterator is a snapshot — mutating the source does not disturb it`() throws {
             var a: DoublyLinkedShared<Int> = try .init([1, 2, 3], minimumCapacity: 8)
-            var it = a.makeIterator()
+            var it = a.iterator()
             try a.insert(4, at: .back)
             var walked: [Int] = []
             while let e = it.next() { walked.append(e) }

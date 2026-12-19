@@ -151,9 +151,7 @@
     extension Buffer.Linked where S: ~Copyable {
 
         @inlinable
-        // swift-linter:disable:next compound identifier
-        // REASON: mirrors `Swift.Sequence.makeIterator()`; the move-only storage cannot conform to `Sequence`.
-        public func makeIterator<E: Copyable>() -> [E].Iterator
+        public func iterator<E: Copyable>() -> [E].Iterator
         where S: Store.Generational.`Protocol`, S.Element == Buffer<E>.Node<N> {
             var elements: [E] = []
             forEach { (element: borrowing E) in elements.append(copy element) }
