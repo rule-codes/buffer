@@ -454,4 +454,23 @@
         @inlinable
         public var back: S.Element { peek(at: .back) }
     }
+
+    extension Buffer.Ring where S: ~Copyable {
+
+        @usableFromInline
+        package var _header: Header { header }
+
+        @usableFromInline
+        package var _storage: S {
+            _read { yield storage }
+        }
+
+        @usableFromInline
+        package mutating func _drain(_ body: (consuming S.Element) -> Void) {
+            while !header.isEmpty {
+                body(Self._popFront(header: &header, storage: &storage))
+            }
+            header.head = .zero
+        }
+    }
 #endif
