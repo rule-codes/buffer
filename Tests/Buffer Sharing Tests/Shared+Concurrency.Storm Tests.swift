@@ -50,7 +50,7 @@
         @Suite
         struct `Shared Concurrency Storm Tests` {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `readers stay on the seed while writers detach away`() async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 8)
                 for i in 0..<4 { proto.append(i &* 10) }
@@ -92,7 +92,7 @@
                 #expect(sourceCount == Tagged<Int, Cardinal>(4))
             }
 
-            @Test(arguments: [4, 16])
+            @Test(.timeLimit(.minutes(1)), arguments: [4, 16])
             func `interleaved read-mutate storms on independent siblings match their models`(
                 width: Int
             ) async {
@@ -155,7 +155,7 @@
         @Suite(.serialized)
         struct `Shared Concurrency Storm Teardown Tests` {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `refcounted storm: readers, writers, and exact teardown`() async {
                 Ledger.reset()
                 do {

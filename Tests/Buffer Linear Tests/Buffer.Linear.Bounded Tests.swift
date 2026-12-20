@@ -229,7 +229,7 @@
     extension `Buffer.Linear.Bounded Tests`.`Edge Case` {
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `initialize at an off-discipline slot traps instead of silently desyncing header count`()
                 async
             {
@@ -244,7 +244,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `move at an off-discipline slot traps instead of silently desyncing header count`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
@@ -259,7 +259,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `remove first on an empty buffer traps instead of moving out of an uninitialized slot`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
@@ -270,7 +270,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `remove last on an empty buffer traps instead of moving out of an uninitialized slot`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
@@ -281,7 +281,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `peek front on an empty buffer traps instead of reading an uninitialized slot`() async {
                 await #expect(processExitsWith: .failure) {
                     let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
@@ -292,7 +292,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `peek back on an empty buffer traps instead of reading an uninitialized slot`() async {
                 await #expect(processExitsWith: .failure) {
                     let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear

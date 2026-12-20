@@ -31,7 +31,7 @@
             struct `Shared Assert Lane Death Tests` {
 
                 #if os(macOS) || os(Linux) || os(Windows)
-                    @Test
+                    @Test(.timeLimit(.minutes(1)))
                     func `appendAssumingUnique on a shared box dies in debug`() async {
                         await #expect(processExitsWith: .failure) {
                             var a: SharedColumn<Int> = makeShared(capacity: 4)
@@ -44,7 +44,7 @@
                 #endif
 
                 #if os(macOS) || os(Linux) || os(Windows)
-                    @Test
+                    @Test(.timeLimit(.minutes(1)))
                     func `removeLastAssumingUnique on a shared box dies in debug`() async {
                         await #expect(processExitsWith: .failure) {
                             var a: SharedColumn<Int> = makeShared(capacity: 4)
@@ -57,7 +57,7 @@
                 #endif
 
                 #if os(macOS) || os(Linux) || os(Windows)
-                    @Test
+                    @Test(.timeLimit(.minutes(1)))
                     func `withMutableSpanAssumingUnique on a shared box dies in debug`() async {
                         await #expect(processExitsWith: .failure) {
                             var a: SharedColumn<Int> = makeShared(capacity: 4)

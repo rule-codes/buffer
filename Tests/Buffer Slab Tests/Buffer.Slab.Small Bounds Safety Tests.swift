@@ -12,7 +12,7 @@
         @Suite
         struct `Buffer.Slab.Small - Bounds Safety` {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func
                 `insert at slot equal to inlineCapacity with vacancies forces a spill instead of an out-of-bounds write`()
                 async
@@ -36,7 +36,7 @@
 
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `insert at slot equal to 2 times inlineCapacity sizes the heap spill to cover it`() async {
                 await #expect(processExitsWith: .success) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<
@@ -50,7 +50,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `isOccupied at an out-of-inline-range slot reads vacant instead of trapping`() async {
                 await #expect(processExitsWith: .success) {
                     let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<
@@ -65,7 +65,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `remove and update at an out-of-inline-range slot trap instead of reading out of bounds`()
                 async
             {
@@ -82,7 +82,7 @@
                     _ = buffer.update(at: 4, with: 1)
                 }
             }
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `heap-mode insert past the heap capacity grows instead of writing out of bounds`() async {
                 await #expect(processExitsWith: .success) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<
@@ -100,7 +100,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `heap-mode insert at an occupied slot traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<
@@ -111,7 +111,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `heap-mode remove at a vacant slot traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<

@@ -176,7 +176,7 @@
         @Suite
         struct Preconditions {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `restore after the front was popped traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntRing(minimumCapacity: 8)
@@ -188,7 +188,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `restore after growth traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntRing(minimumCapacity: 1)
@@ -198,7 +198,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `pop front on an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntRing(minimumCapacity: 4)
@@ -206,7 +206,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `pop back on an empty bounded ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntBoundedRing(minimumCapacity: 4)
@@ -214,7 +214,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `peek front on an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     let ring = IntRing(minimumCapacity: 4)
@@ -222,7 +222,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `peek back on an empty bounded ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     let ring = IntBoundedRing(minimumCapacity: 4)
@@ -230,7 +230,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `withFront on an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     let ring = IntRing(minimumCapacity: 4)
@@ -238,7 +238,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `withBack on an empty bounded ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     let ring = IntBoundedRing(minimumCapacity: 4)
@@ -246,7 +246,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntRing(minimumCapacity: 4)
@@ -255,7 +255,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `bounded subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntBoundedRing(minimumCapacity: 4)

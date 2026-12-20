@@ -54,7 +54,7 @@
         @Suite
         struct `Shared Concurrency Span Window Tests` {
 
-            @Test(arguments: [4, 12])
+            @Test(.timeLimit(.minutes(1)), arguments: [4, 12])
             func `span borrows end before detach; the window holds under concurrency`(width: Int) async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 8)
                 proto.append(1)
@@ -91,7 +91,7 @@
                 #expect(outcomes.allSatisfy { $0 })
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `borrow-only traffic never trips the gate`() async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 4)
                 proto.append(7)
@@ -125,7 +125,7 @@
                 #expect(sourceUntouched)
             }
 
-            @Test(arguments: [4, 12])
+            @Test(.timeLimit(.minutes(1)), arguments: [4, 12])
             func `the payload-threading withUnique form moves values in lawfully`(width: Int) async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 8)
                 proto.append(5)
@@ -156,7 +156,7 @@
         @Suite(.serialized)
         struct `Shared Concurrency Move Only Tests` {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `concurrent task-local move-only columns: no-op gates and exact teardown`() async {
                 Ledger.reset()
                 let outcomes = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
