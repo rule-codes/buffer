@@ -2,6 +2,7 @@
     import Benchmark
     import Buffer
     import Buffer_Linear
+    import Buffer_Ring
     import Buffer_Sharing
     import Buffer_Storage
     import Index
@@ -14,6 +15,7 @@
     private typealias Column = Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>
     private typealias Linear = Buffer<Column>.Linear
     private typealias Shared = Buffer<Linear>.Shared
+    private typealias Ring = Buffer<Column>.Ring
     private typealias Pool = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Int>
     private typealias SharedPool = Buffer<Pool>.Shared
 
@@ -219,6 +221,70 @@
         @Test
         func `Shared pool grow by hand`() {
             Self.record("__BufferShared.grow(to:)", expected: 0) { Self.pool.grow(to: 4) }
+        }
+
+        @Test
+        func `Shared init linear by hand`() {
+            Self.record(
+                "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear)",
+                expected: 2
+            ) {
+                Benchmark.consume(Shared(Linear(minimumCapacity: 4)).count)
+            }
+        }
+
+        @Test
+        func `Shared init linear bounded by hand`() {
+            Self.record(
+                "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded)",
+                expected: 2
+            ) {
+                Benchmark.consume(Buffer<Linear.Bounded>.Shared(Linear.Bounded(minimumCapacity: 4)).count)
+            }
+        }
+
+        @Test
+        func `Shared init ring by hand`() {
+            Self.record(
+                "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring)",
+                expected: 2
+            ) {
+                Benchmark.consume(Buffer<Ring>.Shared(Ring(minimumCapacity: 4)).count)
+            }
+        }
+
+        @Test
+        func `Shared init ring bounded by hand`() {
+            Self.record(
+                "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded)",
+                expected: 2
+            ) {
+                Benchmark.consume(Buffer<Ring.Bounded>.Shared(Ring.Bounded(minimumCapacity: 4)).count)
+            }
+        }
+
+        @Test
+        func `Shared init pool by hand`() {
+            Self.record(
+                "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>)",
+                expected: 4
+            ) {
+                Benchmark.consume(SharedPool(Pool.create(slotCapacity: 4)).count)
+            }
+        }
+
+        @Test
+        func `Shared slot subscript by hand`() {
+            Self.record("__BufferShared.subscript(_: Index<Element>)", expected: 0) {
+                Benchmark.consume(Self.shared[1])
+            }
+        }
+
+        @Test
+        func `Shared handle subscript by hand`() {
+            Self.record("__BufferShared.subscript(_: Store.Generational.Handle)", expected: 0) {
+                Benchmark.consume(Self.pool[Self.held])
+            }
         }
     }
 #endif

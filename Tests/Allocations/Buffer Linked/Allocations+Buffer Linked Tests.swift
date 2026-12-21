@@ -130,5 +130,42 @@
                 Benchmark.consume(node.element)
             }
         }
+
+        // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
+        nonisolated(unsafe) private static var sharedScratch = SharedLinked(minimumCapacity: 4)
+
+        @Test
+        func `Linked init count by hand`() {
+            Self.record("Buffer.Linked.init(minimumCapacity: Index<E>.Count)", expected: 7) {
+                Benchmark.consume(Linked(minimumCapacity: 4).capacity)
+                Benchmark.consume(SharedLinked(minimumCapacity: 4).capacity)
+            }
+        }
+
+        @Test
+        func `Linked reserve minimum count by hand`() {
+            Self.record("Buffer.Linked.reserve(minimum: Index<E>.Count)", expected: 0) {
+                Self.scratch.reserve(minimum: 4)
+                Self.sharedScratch.reserve(minimum: 4)
+            }
+        }
+
+        @Test
+        func `Linked reserve additional count by hand`() {
+            Self.record("Buffer.Linked.reserve(additional: Index<E>.Count)", expected: 0) {
+                Self.scratch.reserve(additional: 1)
+                Self.sharedScratch.reserve(additional: 1)
+            }
+        }
+
+        @Test
+        func `Linked push by hand`() {
+            Self.record("Buffer.Linked.push(_: E, to: Buffer.Position)", expected: 0) {
+                Self.scratch.push(3, to: .back)
+                do { Benchmark.consume(try Self.scratch.remove(from: .back)) } catch {}
+                Self.sharedScratch.push(3, to: .back)
+                do { Benchmark.consume(try Self.sharedScratch.remove(from: .back)) } catch {}
+            }
+        }
     }
 #endif

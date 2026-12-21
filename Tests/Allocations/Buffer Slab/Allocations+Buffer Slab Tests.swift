@@ -686,5 +686,13 @@
                 Slab.deinitialize(header: &Self.header, storage: &Self.storage)
             }
         }
+
+        @Test
+        func `Slab and bounded occupied by hand`() {
+            Self.record("Property.Borrow.occupied(_: (Index::Index<Bit::Bit>) -> Void)", expected: 0) {
+                Self.slab.forEach.occupied { Benchmark.consume($0) }
+                Self.bounded.forEach.occupied { Benchmark.consume($0) }
+            }
+        }
     }
 #endif

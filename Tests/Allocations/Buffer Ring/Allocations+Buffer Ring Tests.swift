@@ -552,5 +552,70 @@
                 Benchmark.consume(Self.boundedScratch.move(at: 0))
             }
         }
+
+        @Test
+        func `Ring build expression element by hand`() {
+            Self.record("Buffer.Ring.Builder.buildExpression(_: E)", expected: 1) {
+                Benchmark.consume(Ring.Builder.buildExpression(1).count)
+            }
+        }
+
+        @Test
+        func `Ring build expression buffer by hand`() {
+            Self.record(
+                "Buffer.Ring.Builder.buildExpression(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring)",
+                expected: 0
+            ) {
+                Benchmark.consume(Ring.Builder.buildExpression(Ring()).count)
+            }
+        }
+
+        @Test
+        func `Ring build expression optional by hand`() {
+            Self.record("Buffer.Ring.Builder.buildExpression(_: E?)", expected: 1) {
+                let value: Int? = 1
+                Benchmark.consume(Ring.Builder.buildExpression(value).count)
+            }
+        }
+
+        @Test
+        func `Ring build expression sequence by hand`() {
+            Self.record("Buffer.Ring.Builder.buildExpression(_: Seq)", expected: 2) {
+                let made: Ring = Ring.Builder.buildExpression([1, 2])
+                Benchmark.consume(made.count)
+            }
+        }
+
+        @Test
+        func `Ring build partial block first buffer by hand`() {
+            Self.record(
+                "Buffer.Ring.Builder.buildPartialBlock(first: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring)",
+                expected: 0
+            ) {
+                Benchmark.consume(Ring.Builder.buildPartialBlock(first: Ring()).count)
+            }
+        }
+
+        @Test
+        func `Ring build partial block first void by hand`() {
+            Self.record("Buffer.Ring.Builder.buildPartialBlock(first: Void)", expected: 0) {
+                let made: Ring = Ring.Builder.buildPartialBlock(first: ())
+                Benchmark.consume(made.count)
+            }
+        }
+
+        @Test
+        func `Initialization from dynamic header by hand`() {
+            Self.record("Store.Initialization.init(_: Buffer<S>.Ring.Header)", expected: 0) {
+                Benchmark.consume(Store.Initialization<Int>(Self.header).count)
+            }
+        }
+
+        @Test
+        func `Initialization from static header by hand`() {
+            Self.record("Store.Initialization.init(_: Buffer<S>.Ring.Header.Static<slots>)", expected: 0) {
+                Benchmark.consume(Store.Initialization<Int>(Self.fixed).count)
+            }
+        }
     }
 #endif

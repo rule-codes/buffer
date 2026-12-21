@@ -6,6 +6,7 @@
     import Memory
     import Memory_Small
     import Storage
+    import Store
     import Tagged
     import Testing
 
@@ -687,6 +688,86 @@
             Self.record("Buffer.Linear.Bounded.move(at:)", expected: 0) {
                 Self.boundedScratch.initialize(at: 0, to: 10)
                 Benchmark.consume(Self.boundedScratch.move(at: 0))
+            }
+        }
+
+        @Test
+        func `Linear build expression element by hand`() {
+            Self.record("Buffer.Linear.Builder.buildExpression(_: E)", expected: 1) {
+                Benchmark.consume(Linear.Builder.buildExpression(1).count)
+            }
+        }
+
+        @Test
+        func `Linear build expression buffer by hand`() {
+            Self.record(
+                "Buffer.Linear.Builder.buildExpression(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear)",
+                expected: 0
+            ) {
+                Benchmark.consume(Linear.Builder.buildExpression(Linear()).count)
+            }
+        }
+
+        @Test
+        func `Linear build expression optional by hand`() {
+            Self.record("Buffer.Linear.Builder.buildExpression(_: E?)", expected: 1) {
+                let value: Int? = 1
+                Benchmark.consume(Linear.Builder.buildExpression(value).count)
+            }
+        }
+
+        @Test
+        func `Linear build expression sequence by hand`() {
+            Self.record("Buffer.Linear.Builder.buildExpression(_: Seq)", expected: 2) {
+                let made: Linear = Linear.Builder.buildExpression([1, 2])
+                Benchmark.consume(made.count)
+            }
+        }
+
+        @Test
+        func `Linear build partial block first buffer by hand`() {
+            Self.record(
+                "Buffer.Linear.Builder.buildPartialBlock(first: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear)",
+                expected: 0
+            ) {
+                Benchmark.consume(Linear.Builder.buildPartialBlock(first: Linear()).count)
+            }
+        }
+
+        @Test
+        func `Linear build partial block first void by hand`() {
+            Self.record("Buffer.Linear.Builder.buildPartialBlock(first: Void)", expected: 0) {
+                let made: Linear = Linear.Builder.buildPartialBlock(first: ())
+                Benchmark.consume(made.count)
+            }
+        }
+
+        private static func slot<Base: Store.`Protocol` & ~Copyable>(
+            _ base: borrowing Base,
+            _ index: Index<Base.Element>
+        ) -> Base.Element where Base.Element: Copyable {
+            base[index]
+        }
+
+        @Test
+        func `Bounded store subscript by hand`() {
+            Self.record("Buffer.Linear.Bounded.subscript(_: Index<S.Element>)", expected: 0) {
+                Benchmark.consume(Self.slot(Self.bounded, 1))
+            }
+        }
+
+        @Test
+        func `Bounded element subscript by hand`() {
+            Self.record("Buffer.Linear.Bounded.subscript(_: Index<E>)", expected: 0) {
+                Benchmark.consume(Self.bounded[1])
+            }
+        }
+
+        @Test
+        func `Bounded scalar next by hand`() {
+            Self.record("Buffer.Linear.Bounded.Scalar.next()", expected: 1) {
+                var iterator = Self.bounded.clone().sequenceableMakeIterator()
+                Benchmark.consume(iterator.next())
             }
         }
     }
