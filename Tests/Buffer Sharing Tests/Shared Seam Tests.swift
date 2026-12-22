@@ -34,9 +34,9 @@
             #expect(alone)
             do {
                 let second = first
-                let shared = first.isUnique
-                #expect(shared == false)
-                _ = second
+                let whileCopied = first.isUnique
+                #expect(whileCopied == false)
+                withExtendedLifetime(second) {}
             }
         }
 
