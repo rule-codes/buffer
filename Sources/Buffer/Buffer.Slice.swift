@@ -33,3 +33,5 @@ extension Buffer.Slice where S: ~Copyable, Element: ~Copyable {
         Buffer.Slice(_span.extracting(bounds))
     }
 }
+
+extension Buffer.Slice: Swift.Sendable where S: Swift.Sendable, Element: Swift.Sendable {}

@@ -30,3 +30,5 @@ extension Buffer.Capacity: Swift::Comparable where S: ~Copyable, Element: ~Copya
         lhs.count < rhs.count
     }
 }
+
+extension Buffer.Capacity: Swift.Hashable where S: Swift.Hashable, Element: Swift.Hashable {}
