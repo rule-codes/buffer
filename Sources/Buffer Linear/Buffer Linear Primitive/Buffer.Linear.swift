@@ -44,11 +44,6 @@
     extension Buffer.Linear where S: ~Copyable {
 
         @usableFromInline
-        package var _storage: S {
-            _read { yield storage }
-        }
-
-        @usableFromInline
         package mutating func _drain(_ body: (consuming S.Element) -> Void) {
             var position: Index<S.Element> = .zero
             let end = header.count.map(Ordinal.init)

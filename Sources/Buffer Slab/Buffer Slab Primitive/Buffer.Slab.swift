@@ -30,13 +30,11 @@
         @usableFromInline
         internal var header: Header {
             @inlinable _read { yield box.header }
-            @inlinable _modify { yield &box.header }
         }
 
         @usableFromInline
         internal var storage: S {
             @inlinable _read { yield box.storage }
-            @inlinable _modify { yield &box.storage }
         }
     }
 

@@ -30,13 +30,12 @@
             @_lifetime(borrow self)
             borrowing get {
                 let raw = unsafe Self._window(of: box.unguarded)
-                let typed =
-                    unsafe (raw.base?.assumingMemoryBound(to: Element.self))
-                    ?? UnsafePointer<Element>(bitPattern: MemoryLayout<Element>.alignment)
-                    .unsafelyUnwrapped
+                guard let base = unsafe raw.base else {
+                    return unsafe _overrideLifetime(Swift.Span<Element>(), borrowing: self)
+                }
                 let laundered = unsafe Swift::Span(
-                    _unsafeStart: typed,
-                    count: raw.base == nil ? 0 : raw.count
+                    _unsafeStart: base.assumingMemoryBound(to: Element.self),
+                    count: raw.count
                 )
                 return unsafe _overrideLifetime(laundered, borrowing: self)
             }

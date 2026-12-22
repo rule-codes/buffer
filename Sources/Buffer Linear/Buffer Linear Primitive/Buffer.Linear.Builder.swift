@@ -71,12 +71,6 @@
 
             @inlinable
             public static func buildPartialBlock<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-                first: Never
-            ) -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear
-            where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {}
-
-            @inlinable
-            public static func buildPartialBlock<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
                 accumulated:
                     consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear,
                 next: consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear

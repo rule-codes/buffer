@@ -107,19 +107,5 @@
         }
     }
 
-    extension Buffer.Slab.Inline where S: ~Copyable {
-
-        @inlinable
-        public var drain: Property<Sequence.Drain, Self>.Inout {
-            mutating _read {
-                yield Property<Sequence.Drain, Self>.Inout(&self)
-            }
-            mutating _modify {
-                var accessor = Property<Sequence.Drain, Self>.Inout(&self)
-                yield &accessor
-            }
-        }
-    }
-
     extension Buffer.Slab.Inline: Buffer.`Protocol` where S: ~Copyable {}
 #endif

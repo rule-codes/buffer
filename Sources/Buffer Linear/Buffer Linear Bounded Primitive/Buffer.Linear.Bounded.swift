@@ -65,11 +65,6 @@
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
         @usableFromInline
-        package var _storage: S {
-            _read { yield storage }
-        }
-
-        @usableFromInline
         package mutating func _drain(_ body: (consuming S.Element) -> Void) {
             var position: Index<S.Element> = .zero
             let end = header.count.map(Ordinal.init)
@@ -102,20 +97,6 @@
                 throw error
             }
             self.init(header: header, storage: storage)
-        }
-    }
-
-    extension Buffer.Linear.Bounded where S: ~Copyable {
-
-        @inlinable
-        public subscript<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(index: Index<E>) -> E
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            _read {
-                yield storage[index]
-            }
-            _modify {
-                yield &storage[index]
-            }
         }
     }
 

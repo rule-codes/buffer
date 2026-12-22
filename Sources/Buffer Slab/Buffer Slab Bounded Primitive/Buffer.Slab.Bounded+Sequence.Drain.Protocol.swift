@@ -77,20 +77,6 @@
     extension Buffer.Slab.Bounded where S: ~Copyable {
 
         @inlinable
-        public var drain: Property<Sequence.Drain, Self>.Inout {
-            mutating _read {
-                yield Property<Sequence.Drain, Self>.Inout(&self)
-            }
-            mutating _modify {
-                var accessor = Property<Sequence.Drain, Self>.Inout(&self)
-                yield &accessor
-            }
-        }
-    }
-
-    extension Buffer.Slab.Bounded where S: ~Copyable {
-
-        @inlinable
         public var forEach: Property<Sequence.ForEach, Self>.Borrow {
             _read {
                 yield Property<Sequence.ForEach, Self>.Borrow(self)
