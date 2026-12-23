@@ -39,4 +39,7 @@
         @inlinable
         public var initialization: Store.Initialization<S.Element> { .linear(count: count) }
     }
+
+    extension Buffer.Linear.Header: Swift.Equatable where S: ~Copyable {}
+    extension Buffer.Linear.Header: Swift.Hashable where S: ~Copyable {}
 #endif

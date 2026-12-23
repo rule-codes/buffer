@@ -46,4 +46,7 @@
         @inlinable
         public var initialization: Store.Initialization<S.Element> { .init(self) }
     }
+
+    extension Buffer.Ring.Header: Swift.Equatable where S: ~Copyable {}
+    extension Buffer.Ring.Header: Swift.Hashable where S: ~Copyable {}
 #endif

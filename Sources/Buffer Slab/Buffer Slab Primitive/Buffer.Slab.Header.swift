@@ -53,4 +53,7 @@
         }
 
     }
+
+    extension Buffer.Slab.Header: Swift.Equatable where S: ~Copyable {}
+    extension Buffer.Slab.Header: Swift.Hashable where S: ~Copyable {}
 #endif

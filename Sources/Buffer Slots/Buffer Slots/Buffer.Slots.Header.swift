@@ -21,4 +21,7 @@
             }
         }
     }
+
+    extension Buffer.Slots.Header: Swift.Equatable where S: ~Copyable {}
+    extension Buffer.Slots.Header: Swift.Hashable where S: ~Copyable {}
 #endif
