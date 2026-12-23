@@ -198,6 +198,118 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
+        public static func insert(
+            _ element: consuming S.Element,
+            at index: Index<S.Element>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            let end = header.count.map(Ordinal.init)
+            precondition(index <= end, "ring: insertion index out of range")
+            precondition(!header.isFull, "ring: insert into a full ring")
+            var before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
+            var after = header.count.subtract.saturating(before)
+            var target: Index<S.Element>
+            if before < after {
+                header.head = Cyclic.Group.predecessor(of: header.head, capacity: header.capacity)
+                target = header.head
+                while before > .zero {
+                    let source = Cyclic.Group.successor(of: target, capacity: header.capacity)
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    target = source
+                    before = before.subtract.saturating(.one)
+                }
+            } else {
+                target = slot(forLogical: end, header: header)
+                while after > .zero {
+                    let source = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    target = source
+                    after = after.subtract.saturating(.one)
+                }
+            }
+            storage.initialize(at: target, to: consume element)
+            header.count = header.count.add.saturating(.one)
+        }
+
+        @inlinable
+        public static func remove(
+            at index: Index<S.Element>,
+            header: inout Header,
+            storage: inout S
+        ) -> S.Element {
+            precondition(index < header.count.map(Ordinal.init), "ring: index out of range")
+            let element = storage.move(at: slot(forLogical: index, header: header))
+            _close(index..<(index + Tagged<S.Element, Cardinal>.one), header: &header, storage: &storage)
+            return element
+        }
+
+        @inlinable
+        public static func remove(
+            range: Swift.Range<Index<S.Element>>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
+            guard !range.isEmpty else { return }
+            var removed = header
+            removed.head = slot(forLogical: range.lowerBound, header: header)
+            removed.count = _width(of: range)
+            removed.initialization.forEach { storage.deinitialize(range: $0) }
+            _close(range, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        static func _width(of range: Swift.Range<Index<S.Element>>) -> Tagged<S.Element, Cardinal> {
+            Tagged<S.Element, Cardinal>(_unchecked: Cardinal(range.upperBound.ordinal))
+                .subtract.saturating(
+                    Tagged<S.Element, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
+                )
+        }
+
+        @inlinable
+        static func _close(
+            _ gap: Swift.Range<Index<S.Element>>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            var before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(gap.lowerBound.ordinal))
+            var after = header.count.subtract.saturating(
+                Tagged<S.Element, Cardinal>(_unchecked: Cardinal(gap.upperBound.ordinal))
+            )
+            let lower = slot(forLogical: gap.lowerBound, header: header)
+            let upper = slot(forLogical: gap.upperBound, header: header)
+            if before < after {
+                var source = lower
+                var target = upper
+                while before > .zero {
+                    source = Cyclic.Group.predecessor(of: source, capacity: header.capacity)
+                    target = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    before = before.subtract.saturating(.one)
+                }
+                header.head = target
+            } else {
+                var source = upper
+                var target = lower
+                while after > .zero {
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    source = Cyclic.Group.successor(of: source, capacity: header.capacity)
+                    target = Cyclic.Group.successor(of: target, capacity: header.capacity)
+                    after = after.subtract.saturating(.one)
+                }
+            }
+            header.count = header.count.subtract.saturating(_width(of: gap))
+        }
+    }
+
+    extension Buffer.Ring where S: ~Copyable {
+
+        @inlinable
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Tagged<Element, Cardinal>
         )
@@ -343,6 +455,30 @@
         @inlinable
         public mutating func removeAll() {
             _removeAll()
+        }
+    }
+
+    extension Buffer.Ring where S: ~Copyable {
+
+        @inlinable
+        public mutating func insert<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ element: consuming Element,
+            at index: Index<Element>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(index <= header.count.map(Ordinal.init), "ring: insertion index out of range")
+            if header.isFull { _grow() }
+            Self.insert(consume element, at: index, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func remove(at index: Index<S.Element>) -> S.Element {
+            Self.remove(at: index, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
+            Self.remove(range: range, header: &header, storage: &storage)
         }
     }
 

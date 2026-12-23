@@ -160,6 +160,30 @@
         }
 
         @Test
+        func `Ring insert by hand`() {
+            Self.record("Buffer.Ring.insert(_:at:)", expected: 0) {
+                Self.scratch.insert(3, at: 0)
+                Benchmark.consume(Self.scratch.pop(from: .front))
+            }
+        }
+
+        @Test
+        func `Ring remove at by hand`() {
+            Self.record("Buffer.Ring.remove(at:)", expected: 0) {
+                Self.scratch.push(4, to: .front)
+                Benchmark.consume(Self.scratch.remove(at: 0))
+            }
+        }
+
+        @Test
+        func `Ring remove range by hand`() {
+            Self.record("Buffer.Ring.remove(range:)", expected: 0) {
+                Self.scratch.push(5, to: .back)
+                Self.scratch.remove(range: 0..<1)
+            }
+        }
+
+        @Test
         func `Ring restore by hand`() {
             Self.record("Buffer.Ring.restore(to:)", expected: 0) {
                 let checkpoint = Self.scratch.checkpoint
@@ -211,6 +235,30 @@
             Self.record("Buffer.Ring.move(at:)", expected: 0) {
                 Self.scratch.initialize(at: 0, to: 10)
                 Benchmark.consume(Self.scratch.move(at: 0))
+            }
+        }
+
+        @Test
+        func `Ring static insert by hand`() {
+            Self.record("Buffer.Ring.insert(_:at:header:storage:)", expected: 0) {
+                Ring.insert(11, at: 0, header: &Self.header, storage: &Self.storage)
+                Benchmark.consume(Ring.pop(from: .front, header: &Self.header, storage: &Self.storage))
+            }
+        }
+
+        @Test
+        func `Ring static remove at by hand`() {
+            Self.record("Buffer.Ring.remove(at:header:storage:)", expected: 0) {
+                Ring.push(12, to: .front, header: &Self.header, storage: &Self.storage)
+                Benchmark.consume(Ring.remove(at: 0, header: &Self.header, storage: &Self.storage))
+            }
+        }
+
+        @Test
+        func `Ring static remove range by hand`() {
+            Self.record("Buffer.Ring.remove(range:header:storage:)", expected: 0) {
+                Ring.push(13, to: .back, header: &Self.header, storage: &Self.storage)
+                Ring.remove(range: 0..<1, header: &Self.header, storage: &Self.storage)
             }
         }
 
@@ -509,6 +557,30 @@
             Self.record("Buffer.Ring.Bounded.pop(from:)", expected: 0) {
                 Benchmark.consume(Self.boundedScratch.push(4, to: .front))
                 Benchmark.consume(Self.boundedScratch.pop(from: .back))
+            }
+        }
+
+        @Test
+        func `Ring bounded insert by hand`() {
+            Self.record("Buffer.Ring.Bounded.insert(_:at:)", expected: 0) {
+                Benchmark.consume(Self.boundedScratch.insert(3, at: 0))
+                Benchmark.consume(Self.boundedScratch.pop(from: .front))
+            }
+        }
+
+        @Test
+        func `Ring bounded remove at by hand`() {
+            Self.record("Buffer.Ring.Bounded.remove(at:)", expected: 0) {
+                Benchmark.consume(Self.boundedScratch.push(4, to: .front))
+                Benchmark.consume(Self.boundedScratch.remove(at: 0))
+            }
+        }
+
+        @Test
+        func `Ring bounded remove range by hand`() {
+            Self.record("Buffer.Ring.Bounded.remove(range:)", expected: 0) {
+                Benchmark.consume(Self.boundedScratch.push(5, to: .back))
+                Self.boundedScratch.remove(range: 0..<1)
             }
         }
 

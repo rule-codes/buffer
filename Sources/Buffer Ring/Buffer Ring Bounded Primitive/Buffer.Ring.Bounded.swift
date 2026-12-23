@@ -169,6 +169,31 @@
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
         @inlinable
+        @discardableResult
+        public mutating func insert(
+            _ element: consuming S.Element,
+            at index: Index<S.Element>
+        ) -> S.Element? {
+            precondition(index <= header.count.map(Ordinal.init), "ring: insertion index out of range")
+            if header.isFull { return element }
+            Buffer.Ring.insert(consume element, at: index, header: &header, storage: &storage)
+            return nil
+        }
+
+        @inlinable
+        public mutating func remove(at index: Index<S.Element>) -> S.Element {
+            Buffer.Ring.remove(at: index, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
+            Buffer.Ring.remove(range: range, header: &header, storage: &storage)
+        }
+    }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @inlinable
         public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
             precondition(
                 !header.isEmpty,
