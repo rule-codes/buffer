@@ -17,6 +17,8 @@
     private typealias Shared = Buffer<Linear>.Shared
     private typealias Ring = Buffer<Column>.Ring
     private typealias Pool = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Int>
+    private struct Move: ~Copyable {}
+    private typealias MovePool = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Move>
     private typealias SharedPool = Buffer<Pool>.Shared
 
     extension Allocations {
@@ -38,6 +40,16 @@
         func `Shared init by hand`() {
             Self.record("__BufferShared.init(_:)", expected: 2) {
                 Benchmark.consume(Shared(Linear(minimumCapacity: 4)).count)
+            }
+        }
+
+        @Test
+        func `Shared init of a pool of move only elements by hand`() {
+            Self.record(
+                "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>) where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>",
+                expected: 3
+            ) {
+                Benchmark.consume(Buffer<MovePool>.Shared(MovePool.create(slotCapacity: 4)).count)
             }
         }
 

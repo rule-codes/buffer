@@ -341,6 +341,13 @@
         }
 
         @Test
+        func `Ring header vacancy by hand`() {
+            Self.record("Buffer.Ring.Header.vacancy", expected: 0) {
+                Benchmark.consume(Self.header.vacancy.count)
+            }
+        }
+
+        @Test
         func `Ring static header init by hand`() {
             Self.record("Buffer.Ring.Header.Static.init()", expected: 0) {
                 Benchmark.consume(Ring.Header.Static<4>().count)
