@@ -44,19 +44,35 @@
             _ element: consuming Element
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if isFull {
-                let newCapacity: Tagged<Element, Cardinal> =
-                    capacity == .zero
-                    ? .one
-                    : capacity.add.saturating(capacity)
-                _growTo(newCapacity)
-            }
+            _makeRoom(for: header.count.add.saturating(.one))
             Self.append(consume element, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func insert<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ element: consuming Element,
+            at index: Index<Element>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(index <= header.count.map(Ordinal.init), "Index out of bounds")
+            _makeRoom(for: header.count.add.saturating(.one))
+            Self.insert(consume element, at: index, header: &header, storage: &storage)
         }
 
         @inlinable
         public mutating func remove(at index: Index<S.Element>) -> S.Element {
             Self.remove(at: index, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
+            Self.remove(range: range, header: &header, storage: &storage)
+        }
+
+        @unsafe
+        @inlinable
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
+            unsafe Self.close(emptied: range, header: &header, storage: &storage)
         }
 
         @inlinable
@@ -106,6 +122,16 @@
             if minimumCapacity > capacity {
                 _growTo(minimumCapacity)
             }
+        }
+
+        @inlinable
+        package mutating func _makeRoom<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            for needed: Tagged<Element, Cardinal>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            guard needed > capacity else { return }
+            let doubled = capacity.add.saturating(capacity)
+            _growTo(needed > doubled ? needed : doubled)
         }
 
         @inlinable

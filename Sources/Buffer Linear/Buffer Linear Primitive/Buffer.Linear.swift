@@ -1,15 +1,15 @@
 #if Linear
-    import Cardinal
+    public import Cardinal
     import Finite
-    import Index
+    public import Index
     public import Memory
     import Memory_Small
-    import Ordinal
+    public import Ordinal
     import Ownership
     public import Span
-    import Storage
+    public import Storage
     public import Store
-    import Tagged
+    public import Tagged
 
     extension Buffer where S: Store.`Protocol`, S: ~Copyable {
 
@@ -85,6 +85,58 @@
             storage: inout S
         ) -> S.Element {
             S.linearRemove(at: index, count: &header.count, storage: &storage)
+        }
+
+        @inlinable
+        public static func insert(
+            _ element: consuming S.Element,
+            at index: Index<S.Element>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            S.linearInsert(consume element, at: index, count: &header.count, storage: &storage)
+        }
+
+        @inlinable
+        public static func remove(
+            range: Swift.Range<Index<S.Element>>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            S.linearRemove(range: range, count: &header.count, storage: &storage)
+        }
+
+        @unsafe
+        @inlinable
+        public static func close(
+            emptied range: Swift.Range<Index<S.Element>>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            S.linearClose(emptied: range, count: &header.count, storage: &storage)
+        }
+
+        @inlinable
+        public static func replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
+            range: Swift.Range<Index<E>>,
+            upTo newCount: Tagged<E, Cardinal>,
+            header: inout Header,
+            storage: inout S,
+            initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            precondition(range.upperBound <= header.count.map(Ordinal.init), "Range out of bounds")
+            let following = S.linearFollowing(range.upperBound, count: header.count)
+            var filled = Tagged<E, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
+            let kept = filled.add.saturating(following)
+            precondition(newCount <= storage.capacity.subtract.saturating(kept), "Replacement past the capacity")
+            storage.deinitialize(range: range)
+            let opened = range.lowerBound + newCount
+            storage.moveInitialize(from: range.upperBound, to: opened, count: following)
+            defer {
+                storage.moveInitialize(from: opened, to: filled.map(Ordinal.init), count: following)
+                header.count = filled.add.saturating(following)
+            }
+            try storage.append(count: &filled, addingCapacity: newCount, initializingWith: body)
         }
 
         @inlinable
@@ -168,6 +220,21 @@
                 (output: inout Span<E>.Output) throws(Failure) in
                 try initializer(&output)
             }
+        }
+
+        @inlinable
+        public mutating func replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
+            range: Swift.Range<Index<E>>,
+            upTo newCount: Tagged<E, Cardinal>,
+            initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            let following = S.linearFollowing(range.upperBound, count: header.count)
+            _makeRoom(
+                for: Tagged<E, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
+                    .add.saturating(newCount)
+                    .add.saturating(following)
+            )
+            try Self.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
         }
     }
 

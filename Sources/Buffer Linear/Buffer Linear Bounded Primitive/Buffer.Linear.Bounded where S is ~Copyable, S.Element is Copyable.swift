@@ -44,8 +44,32 @@
         }
 
         @inlinable
+        public mutating func insert(
+            _ element: consuming S.Element,
+            at index: Index<S.Element>
+        ) -> S.Element? {
+            precondition(index <= header.count.map(Ordinal.init), "Index out of bounds")
+            if isFull {
+                return element
+            }
+            Buffer.Linear.insert(consume element, at: index, header: &header, storage: &storage)
+            return nil
+        }
+
+        @inlinable
         public mutating func remove(at index: Index<S.Element>) -> S.Element {
             Buffer.Linear.remove(at: index, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
+            Buffer.Linear.remove(range: range, header: &header, storage: &storage)
+        }
+
+        @unsafe
+        @inlinable
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
+            unsafe Buffer.Linear.close(emptied: range, header: &header, storage: &storage)
         }
 
         @inlinable

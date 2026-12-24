@@ -1,8 +1,8 @@
 #if Linear
     public import Buffer
-    import Cardinal
+    public import Cardinal
     import Finite
-    import Index
+    public import Index
     public import Memory
     import Memory_Small
     import Ordinal
@@ -11,7 +11,7 @@
     public import Span
     public import Storage
     public import Store
-    import Tagged
+    public import Tagged
 
     extension Buffer.Linear where S: ~Copyable {
 
@@ -103,15 +103,61 @@
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
         @inlinable
+        public mutating func edit<E: ~Copyable, Failure: Swift::Error, R: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ body: (inout Span<E>.Output) throws(Failure) -> R
+        ) throws(Failure) -> R where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            try storage.edit(count: &header.count, body)
+        }
+
+        @inlinable
+        public mutating func append<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
+            addingCapacity: Tagged<E, Cardinal>,
+            initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            try storage.append(count: &header.count, addingCapacity: addingCapacity, initializingWith: initializer)
+        }
+
+        @inlinable
+        public mutating func replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
+            range: Swift.Range<Index<E>>,
+            upTo newCount: Tagged<E, Cardinal>,
+            initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            try Buffer.Linear.replace(
+                range: range,
+                upTo: newCount,
+                header: &header,
+                storage: &storage,
+                initializingWith: body
+            )
+        }
+
+        @inlinable
+        public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Tagged<E, Cardinal>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            precondition(newCapacity >= header.count, "The capacity cannot be below the count")
+            var newStorage = S.create(minimumCapacity: newCapacity)
+            storage.move(to: &newStorage, count: header.count)
+            storage = newStorage
+        }
+    }
+
+    extension Buffer.Linear.Bounded where S: ~Copyable {
+
+        @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
-                minimumCapacity: storage.capacity
-            )
-            Buffer.Linear.copy(header: header, source: storage, to: &newStorage)
-            var newHeader = Buffer.Linear.Header()
-            newHeader.count = header.count
-            return Self(header: newHeader, storage: newStorage)
+            clone(capacity: storage.capacity)
+        }
+
+        @inlinable
+        public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
+            precondition(capacity >= header.count, "The capacity cannot be below the count")
+            var newStorage = S.create(minimumCapacity: capacity)
+            storage.copy(to: &newStorage, count: header.count)
+            return Self(header: header, storage: newStorage)
         }
     }
 

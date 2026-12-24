@@ -297,6 +297,37 @@
         }
 
         @Test
+        func `Linear insert by hand`() {
+            Self.record("Buffer.Linear.insert(_:at:)", expected: 0) {
+                Self.scratch.insert(3, at: 0)
+                Benchmark.consume(Self.scratch.remove(at: 0))
+            }
+        }
+
+        @Test
+        func `Linear remove range by hand`() {
+            Self.record("Buffer.Linear.remove(range:)", expected: 0) {
+                Self.scratch.append(3)
+                Self.scratch.remove(range: 0..<1)
+            }
+        }
+
+        @Test
+        func `Linear close by hand`() {
+            Self.record("Buffer.Linear.close(emptied:)", expected: 0) {
+                unsafe Self.scratch.close(emptied: 0..<0)
+            }
+        }
+
+        @Test
+        func `Linear replace range by hand`() {
+            Self.record("Buffer.Linear.replace(range:upTo:initializingWith:)", expected: 0) {
+                Self.scratch.replace(range: 0..<0, upTo: 1) { $0.append(3) }
+                Benchmark.consume(Self.scratch.remove(from: .back))
+            }
+        }
+
+        @Test
         func `Linear reserve by hand`() {
             Self.record("Buffer.Linear.reserve(minimum:)", expected: 0) { Self.scratch.reserve(minimum: 2) }
         }
@@ -323,6 +354,37 @@
             Self.record("Buffer.Linear.split(maximum:)", expected: 3) {
                 let split = Self.linear.clone().split(maximum: 1)
                 Benchmark.consume(split.prefix.count)
+            }
+        }
+
+        @Test
+        func `Linear static insert by hand`() {
+            Self.record("Buffer.Linear.insert(_:at:header:storage:)", expected: 0) {
+                Linear.insert(3, at: 0, header: &Self.header, storage: &Self.storage)
+                Linear.deinitialize(header: &Self.header, storage: &Self.storage)
+            }
+        }
+
+        @Test
+        func `Linear static remove range by hand`() {
+            Self.record("Buffer.Linear.remove(range:header:storage:)", expected: 0) {
+                Linear.append(3, header: &Self.header, storage: &Self.storage)
+                Linear.remove(range: 0..<1, header: &Self.header, storage: &Self.storage)
+            }
+        }
+
+        @Test
+        func `Linear static close by hand`() {
+            Self.record("Buffer.Linear.close(emptied:header:storage:)", expected: 0) {
+                unsafe Linear.close(emptied: 0..<0, header: &Self.header, storage: &Self.storage)
+            }
+        }
+
+        @Test
+        func `Linear static replace range by hand`() {
+            Self.record("Buffer.Linear.replace(range:upTo:header:storage:initializingWith:)", expected: 0) {
+                Linear.replace(range: 0..<0, upTo: 1, header: &Self.header, storage: &Self.storage) { $0.append(3) }
+                Linear.deinitialize(header: &Self.header, storage: &Self.storage)
             }
         }
 
@@ -597,6 +659,67 @@
         @Test
         func `Bounded clone by hand`() {
             Self.record("Buffer.Linear.Bounded.clone()", expected: 1) { Benchmark.consume(Self.bounded.clone().count) }
+        }
+
+        @Test
+        func `Bounded insert by hand`() {
+            Self.record("Buffer.Linear.Bounded.insert(_:at:)", expected: 0) {
+                Benchmark.consume(Self.boundedScratch.insert(3, at: 0))
+                Self.boundedScratch.removeAll()
+            }
+        }
+
+        @Test
+        func `Bounded remove range by hand`() {
+            Self.record("Buffer.Linear.Bounded.remove(range:)", expected: 0) {
+                Benchmark.consume(Self.boundedScratch.append(3))
+                Self.boundedScratch.remove(range: 0..<1)
+            }
+        }
+
+        @Test
+        func `Bounded close by hand`() {
+            Self.record("Buffer.Linear.Bounded.close(emptied:)", expected: 0) {
+                unsafe Self.boundedScratch.close(emptied: 0..<0)
+            }
+        }
+
+        @Test
+        func `Bounded replace range by hand`() {
+            Self.record("Buffer.Linear.Bounded.replace(range:upTo:initializingWith:)", expected: 0) {
+                Self.boundedScratch.replace(range: 0..<0, upTo: 1) { $0.append(3) }
+                Self.boundedScratch.removeAll()
+            }
+        }
+
+        @Test
+        func `Bounded edit by hand`() {
+            Self.record("Buffer.Linear.Bounded.edit(_:)", expected: 0) {
+                Self.boundedScratch.edit { $0.append(3) }
+                Self.boundedScratch.removeAll()
+            }
+        }
+
+        @Test
+        func `Bounded append adding capacity by hand`() {
+            Self.record("Buffer.Linear.Bounded.append(addingCapacity:initializingWith:)", expected: 0) {
+                Self.boundedScratch.append(addingCapacity: 1) { $0.append(3) }
+                Self.boundedScratch.removeAll()
+            }
+        }
+
+        @Test
+        func `Bounded reallocate by hand`() {
+            Self.record("Buffer.Linear.Bounded.reallocate(capacity:)", expected: 1) {
+                Self.boundedScratch.reallocate(capacity: 4)
+            }
+        }
+
+        @Test
+        func `Bounded clone capacity by hand`() {
+            Self.record("Buffer.Linear.Bounded.clone(capacity:)", expected: 1) {
+                Benchmark.consume(Self.bounded.clone(capacity: 4).count)
+            }
         }
 
         @Test

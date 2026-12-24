@@ -57,6 +57,51 @@
         }
 
         @inlinable
+        static func linearInsert(
+            _ element: consuming Element,
+            at index: Index<Element>,
+            count: inout Tagged<Element, Cardinal>,
+            storage: inout Self
+        ) {
+            precondition(index <= count.map(Ordinal.init), "Index out of bounds")
+            storage.moveInitialize(from: index, to: index + .one, count: linearFollowing(index, count: count))
+            storage.initialize(at: index, to: consume element)
+            count = count.add.saturating(.one)
+        }
+
+        @inlinable
+        static func linearRemove(
+            range: Swift.Range<Index<Element>>,
+            count: inout Tagged<Element, Cardinal>,
+            storage: inout Self
+        ) {
+            precondition(range.upperBound <= count.map(Ordinal.init), "Range out of bounds")
+            guard !range.isEmpty else { return }
+            storage.deinitialize(range: range)
+            linearClose(emptied: range, count: &count, storage: &storage)
+        }
+
+        @inlinable
+        static func linearClose(
+            emptied range: Swift.Range<Index<Element>>,
+            count: inout Tagged<Element, Cardinal>,
+            storage: inout Self
+        ) {
+            precondition(range.upperBound <= count.map(Ordinal.init), "Range out of bounds")
+            let following = linearFollowing(range.upperBound, count: count)
+            storage.moveInitialize(from: range.upperBound, to: range.lowerBound, count: following)
+            count = Tagged<Element, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal)).add.saturating(following)
+        }
+
+        @inlinable
+        static func linearFollowing(
+            _ index: Index<Element>,
+            count: Tagged<Element, Cardinal>
+        ) -> Tagged<Element, Cardinal> {
+            count.subtract.saturating(Tagged<Element, Cardinal>(_unchecked: Cardinal(index.ordinal)))
+        }
+
+        @inlinable
         static func linearReplace(
             at index: Index<Element>,
             with newElement: consuming Element,
