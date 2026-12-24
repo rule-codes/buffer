@@ -376,6 +376,16 @@
             _ minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            Self._move(to: minimumCapacity, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        static func _move<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            to minimumCapacity: Tagged<Element, Cardinal>,
+            header: inout Header,
+            storage: inout S
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             var newStorage = S.create(minimumCapacity: minimumCapacity)
 
             let newCapacity = newStorage.capacity
@@ -393,7 +403,15 @@
             storage = newStorage
             header = Self.Header(capacity: newCapacity)
             header.count = oldCount
+        }
 
+        @inlinable
+        public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Tagged<Element, Cardinal>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(newCapacity >= header.count, "ring: capacity below the count")
+            _growTo(newCapacity)
         }
 
         @inlinable

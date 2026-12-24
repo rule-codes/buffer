@@ -689,6 +689,18 @@
         }
 
         @Test
+        func `reallocating moves the same elements into the new capacity`() {
+            eachShape { capacity, head, count in
+                for newCapacity in count...(capacity + 2) {
+                    var subject = ring(capacity: capacity, head: head, count: count)
+                    subject.reallocate(capacity: total(newCapacity))
+                    #expect(number(subject.capacity) >= newCapacity)
+                    #expect(contents(subject) == Array(0..<count))
+                }
+            }
+        }
+
+        @Test
         func `every element of a short replace is released once`() {
             let living = Living()
             do {

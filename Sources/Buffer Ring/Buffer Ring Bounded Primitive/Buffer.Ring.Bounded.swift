@@ -94,6 +94,14 @@
         }
 
         @inlinable
+        public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Tagged<Element, Cardinal>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(newCapacity >= header.count, "ring: capacity below the count")
+            Buffer.Ring._move(to: newCapacity, header: &header, storage: &storage)
+        }
+
+        @inlinable
         public var count: Tagged<S.Element, Cardinal> { header.count }
 
         @inlinable
