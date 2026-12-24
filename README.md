@@ -11,13 +11,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/buffer", branch: "main")`
 - `.product(name: "Buffer", package: "buffer")`
 - `.product(name: "Buffer Test Support", package: "buffer")`
-- `.product(name: "Buffer Linear", package: "buffer")`
-- `.product(name: "Buffer Ring", package: "buffer")`
-- `.product(name: "Buffer Slab", package: "buffer")`
-- `.product(name: "Buffer Slots", package: "buffer")`
-- `.product(name: "Buffer Linked", package: "buffer")`
-- `.product(name: "Buffer Sharing", package: "buffer")`
-- `.product(name: "Buffer Storage", package: "buffer")`
+- `.product(name: "Buffer Linear", package: "buffer")`, which needs `traits: ["Linear"]` on the `.package` line
+- `.product(name: "Buffer Ring", package: "buffer")`, which needs `traits: ["Ring"]` on the `.package` line
+- `.product(name: "Buffer Slab", package: "buffer")`, which needs `traits: ["Slab"]` on the `.package` line
+- `.product(name: "Buffer Slots", package: "buffer")`, which needs `traits: ["Slots"]` on the `.package` line
+- `.product(name: "Buffer Linked", package: "buffer")`, which needs `traits: ["Linked"]` on the `.package` line
+- `.product(name: "Buffer Sharing", package: "buffer")`, which needs `traits: ["Sharing"]` on the `.package` line
+- `.product(name: "Buffer Storage", package: "buffer")`, which needs `traits: ["Storage"]` on the `.package` line
 
 ## Products
 
