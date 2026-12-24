@@ -19,10 +19,7 @@
             let storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
                 minimumCapacity: minimumCapacity
             )
-            self.init(
-                header: Buffer.Linear.Header(capacity: minimumCapacity),
-                storage: storage
-            )
+            self.init(header: Buffer.Linear.Header(), storage: storage)
         }
 
         @inlinable
@@ -32,14 +29,14 @@
         public var isEmpty: Bool { header.isEmpty }
 
         @inlinable
-        public var capacity: Tagged<S.Element, Cardinal> { header.capacity }
+        public var capacity: Tagged<S.Element, Cardinal> { storage.capacity }
 
         @inlinable
-        public var isFull: Bool { header.isFull }
+        public var isFull: Bool { header.count == storage.capacity }
 
         @inlinable
         public mutating func append(_ element: consuming S.Element) -> S.Element? {
-            if header.isFull {
+            if isFull {
                 return element
             }
             Buffer.Linear.append(consume element, header: &header, storage: &storage)
@@ -115,7 +112,7 @@
                 minimumCapacity: minimumCapacity
             )
 
-            var header = Buffer.Linear.Header(capacity: minimumCapacity)
+            var header = Buffer.Linear.Header()
             storage.append(count: &header.count, addingCapacity: minimumCapacity) { output in
                 body(&output)
             }

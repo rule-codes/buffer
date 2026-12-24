@@ -15,12 +15,9 @@
 
             public var count: Tagged<S.Element, Cardinal>
 
-            public let capacity: Tagged<S.Element, Cardinal>
-
             @inlinable
-            public init(capacity: Tagged<S.Element, Cardinal>) {
+            public init() {
                 self.count = .zero
-                self.capacity = capacity
             }
         }
     }
@@ -29,9 +26,6 @@
 
         @inlinable
         public var isEmpty: Bool { count == .zero }
-
-        @inlinable
-        public var isFull: Bool { count == capacity }
     }
 
     extension Buffer.Linear.Header where S: ~Copyable {

@@ -134,7 +134,7 @@
                 minimumCapacity: capacity
             )
 
-            var header = Self.Header(capacity: storage.capacity)
+            var header = Self.Header()
             do throws(Failure) {
                 try storage.edit(count: &header.count) { (output: inout Span<E>.Output) throws(Failure) in
                     try initializer(&output)
@@ -160,7 +160,7 @@
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
             let required = header.count.add.saturating(addingCapacity)
-            if required > header.capacity {
+            if required > storage.capacity {
                 _growTo(required)
             }
 
@@ -201,7 +201,7 @@
                 minimumCapacity: header.count
             )
             Self.copy(header: header, source: storage, to: &newStorage)
-            var newHeader = Self.Header(capacity: newStorage.capacity)
+            var newHeader = Self.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
         }
@@ -217,7 +217,7 @@
                 minimumCapacity: capacity
             )
             Self.copy(header: header, source: storage, to: &newStorage)
-            var newHeader = Self.Header(capacity: newStorage.capacity)
+            var newHeader = Self.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
         }
@@ -282,9 +282,9 @@
 
             source.header.count = .zero
 
-            var prefixHeader = Self.Header(capacity: prefixStorage.capacity)
+            var prefixHeader = Self.Header()
             prefixHeader.count = prefixCount
-            var remainderHeader = Self.Header(capacity: remainderStorage.capacity)
+            var remainderHeader = Self.Header()
             remainderHeader.count = remainderCount
             return Split(
                 prefix: Self(header: prefixHeader, storage: prefixStorage),

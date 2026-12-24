@@ -190,7 +190,7 @@
                 for id in 0..<3 {
                     storage.initialize(at: slot(id), to: Tracked(id, in: census))
                 }
-                var header = Column<Tracked>.Header(capacity: storage.capacity)
+                var header = Column<Tracked>.Header()
                 header.count = .init(_unchecked: Cardinal(3))
                 var buffer = Column<Tracked>(header: header, storage: storage)
 

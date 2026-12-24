@@ -26,9 +26,7 @@
         @Test
         func `append increments count and stores element`() {
             let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(8))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
                 minimumCapacity: cap
             )
@@ -63,9 +61,7 @@
         @Test
         func `removeFirst removes first and shifts`() {
             let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(8))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
                 minimumCapacity: cap
             )
@@ -105,9 +101,7 @@
         @Test
         func `consumeBack removes last element`() {
             let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(8))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
                 minimumCapacity: cap
             )
@@ -137,9 +131,7 @@
         @Test
         func `deinitializeAll clears everything`() {
             let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(8))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
                 minimumCapacity: cap
             )
@@ -171,9 +163,7 @@
         @Test
         func `initialization stays .one for linear`() {
             let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(8))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
                 minimumCapacity: cap
             )
@@ -206,9 +196,7 @@
         @Test
         func `append then consumeBack round-trips single element`() {
             let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(4))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
                 minimumCapacity: cap
             )

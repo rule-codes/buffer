@@ -34,7 +34,7 @@
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
         nonisolated(unsafe) private static var boundedScratch = Bounded(minimumCapacity: 4)
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
-        nonisolated(unsafe) private static var header = Linear.Header(capacity: 4)
+        nonisolated(unsafe) private static var header = Linear.Header()
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
         nonisolated(unsafe) private static var storage = Column.create(minimumCapacity: 4)
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
@@ -388,25 +388,20 @@
         @Test
         func `Linear static copy by hand`() {
             Self.record("Buffer.Linear.copy(header:source:to:)", expected: 0) {
-                Linear.copy(header: Linear.Header(capacity: 4), source: Self.storage, to: &Self.other)
+                Linear.copy(header: Linear.Header(), source: Self.storage, to: &Self.other)
             }
         }
 
         @Test
         func `Linear header init by hand`() {
-            Self.record("Buffer.Linear.Header.init(capacity:)", expected: 0) {
-                Benchmark.consume(Linear.Header(capacity: 4).count)
+            Self.record("Buffer.Linear.Header.init()", expected: 0) {
+                Benchmark.consume(Linear.Header().count)
             }
         }
 
         @Test
         func `Linear header isEmpty by hand`() {
             Self.record("Buffer.Linear.Header.isEmpty", expected: 0) { Benchmark.consume(Self.header.isEmpty) }
-        }
-
-        @Test
-        func `Linear header isFull by hand`() {
-            Self.record("Buffer.Linear.Header.isFull", expected: 0) { Benchmark.consume(Self.header.isFull) }
         }
 
         @Test

@@ -25,33 +25,14 @@
 
         @Test
         func `init sets count to zero`() {
-            let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(8))
-            let header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: .init(_unchecked: Cardinal(8))
-            )
+            let header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             #expect(header.count == .zero)
-            #expect(header.capacity == cap)
-        }
-
-        @Test
-        func `isEmpty and isFull`() {
-            let cap: Tagged<Int, Cardinal> = .init(_unchecked: Cardinal(4))
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: cap
-            )
             #expect(header.isEmpty)
-            #expect(!header.isFull)
-
-            header.count = cap
-            #expect(!header.isEmpty)
-            #expect(header.isFull)
         }
 
         @Test
         func `initialization is always .empty or .one`() {
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: .init(_unchecked: Cardinal(8))
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
 
             switch header.initialization {
             case .empty:
@@ -77,9 +58,7 @@
 
         @Test
         func `initialization linearize — always starts from zero`() {
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: .init(_unchecked: Cardinal(8))
-            )
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             header.count = .init(_unchecked: Cardinal(3))
 
             switch header.initialization {
@@ -93,10 +72,8 @@
         }
 
         @Test
-        func `full header initialization covers entire capacity`() {
-            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header(
-                capacity: .init(_unchecked: Cardinal(4))
-            )
+        func `header initialization covers the counted prefix`() {
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Header()
             header.count = .init(_unchecked: Cardinal(4))
             switch header.initialization {
             case .one(let range):

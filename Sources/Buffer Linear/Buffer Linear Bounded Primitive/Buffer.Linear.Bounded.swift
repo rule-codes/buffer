@@ -87,7 +87,7 @@
                 minimumCapacity: capacity
             )
 
-            var header = Buffer.Linear.Header(capacity: capacity)
+            var header = Buffer.Linear.Header()
             do throws(Failure) {
                 try storage.append(count: &header.count, addingCapacity: capacity) { output throws(Failure) in
                     try initializer(&output)
@@ -106,10 +106,10 @@
         public func clone<E, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
             var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
-                minimumCapacity: header.capacity
+                minimumCapacity: storage.capacity
             )
             Buffer.Linear.copy(header: header, source: storage, to: &newStorage)
-            var newHeader = Buffer.Linear.Header(capacity: header.capacity)
+            var newHeader = Buffer.Linear.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
         }

@@ -18,10 +18,7 @@
             minimumCapacity: Tagged<Element, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             let storage = S.create(minimumCapacity: minimumCapacity)
-            self.init(
-                header: Self.Header(capacity: storage.capacity),
-                storage: storage
-            )
+            self.init(header: Self.Header(), storage: storage)
         }
 
         @inlinable
@@ -37,21 +34,21 @@
         public var isEmpty: Bool { header.isEmpty }
 
         @inlinable
-        public var capacity: Tagged<S.Element, Cardinal> { header.capacity }
+        public var capacity: Tagged<S.Element, Cardinal> { storage.capacity }
 
         @inlinable
-        public var isFull: Bool { header.isFull }
+        public var isFull: Bool { header.count == storage.capacity }
 
         @inlinable
         public mutating func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ element: consuming Element
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if header.isFull {
+            if isFull {
                 let newCapacity: Tagged<Element, Cardinal> =
-                    header.capacity == .zero
+                    capacity == .zero
                     ? .one
-                    : header.capacity.add.saturating(header.capacity)
+                    : capacity.add.saturating(capacity)
                 _growTo(newCapacity)
             }
             Self.append(consume element, header: &header, storage: &storage)
@@ -106,7 +103,7 @@
             minimum minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if minimumCapacity > header.capacity {
+            if minimumCapacity > capacity {
                 _growTo(minimumCapacity)
             }
         }
@@ -117,13 +114,10 @@
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             var newStorage = S.create(minimumCapacity: minimumCapacity)
-            let newCapacity = newStorage.capacity
             let oldCount = header.count
 
             storage.move(to: &newStorage, count: oldCount)
             storage = newStorage
-            header = Self.Header(capacity: newCapacity)
-            header.count = oldCount
         }
     }
 
