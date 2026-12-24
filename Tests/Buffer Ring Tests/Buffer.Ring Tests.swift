@@ -8,6 +8,7 @@
     import Memory_Small
     import Ordinal
     import Property
+    import Span
     import Storage
     import Store
     import Tagged
@@ -382,6 +383,188 @@
             var collected: [Int] = []
             buffer.drain { collected.append($0) }
             #expect(collected == [2, 3])
+        }
+    }
+
+    private typealias Ring = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring
+    private typealias Bounded = Ring.Bounded
+
+    private final class Living { var count = 0 }
+
+    private final class Tracked {
+        let value: Int
+        let living: Living
+
+        init(_ value: Int, _ living: Living) {
+            self.value = value
+            self.living = living
+            living.count += 1
+        }
+
+        deinit { living.count -= 1 }
+    }
+
+    private typealias TrackedRing = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Tracked>>.Ring
+
+    private struct Stop: Swift.Error {}
+
+    private func total(_ number: Int) -> Tagged<Int, Cardinal> {
+        Tagged<Int, Cardinal>(_unchecked: Cardinal(UInt(number)))
+    }
+
+    private func position(_ number: Int) -> Index<Int> {
+        Index<Int>(_unchecked: Ordinal(UInt(number)))
+    }
+
+    private func number(_ count: Tagged<Int, Cardinal>) -> Int {
+        Int(bitPattern: count)
+    }
+
+    private func ring(capacity: Int, head: Int, count: Int) -> Bounded {
+        var ring = Bounded(minimumCapacity: total(capacity))
+        for _ in 0..<head {
+            _ = ring.push(0, to: .back)
+            _ = ring.pop(from: .front)
+        }
+        for value in 0..<count {
+            _ = ring.push(value, to: .back)
+        }
+        return ring
+    }
+
+    private func contents(_ ring: borrowing Bounded) -> [Int] {
+        (0..<number(ring.count)).map { ring[position($0)] }
+    }
+
+    private func segmented(_ ring: borrowing Bounded) -> [Int] {
+        var result: [Int] = []
+        while true {
+            let span = ring.span(from: position(result.count))
+            if span.isEmpty { return result }
+            for offset in span.indices {
+                result.append(span[offset])
+            }
+        }
+    }
+
+    private func eachShape(_ body: (_ capacity: Int, _ head: Int, _ count: Int) -> Void) {
+        for capacity in 1...6 {
+            for head in 0..<capacity {
+                for count in 0...capacity {
+                    body(capacity, head, count)
+                }
+            }
+        }
+    }
+
+    extension `Buffer.Ring Tests`.Unit {
+
+        @Test
+        func `the segments read in order are the elements`() {
+            eachShape { capacity, head, count in
+                let ring = ring(capacity: capacity, head: head, count: count)
+                #expect(segmented(ring) == Array(0..<count))
+            }
+        }
+
+        @Test
+        func `append equals pushing each initialized element to the back`() {
+            eachShape { capacity, head, count in
+                for requested in 0...(capacity - count) {
+                    for supplied in 0...requested {
+                        var subject = ring(capacity: capacity, head: head, count: count)
+                        var next = 100
+                        subject.append(upTo: total(requested)) { (span: inout Span<Int>.Output) in
+                            while next < 100 + supplied, !span.isFull {
+                                span.append(next)
+                                next += 1
+                            }
+                        }
+                        #expect(contents(subject) == Array(0..<count) + Array(100..<(100 + supplied)))
+                    }
+                }
+            }
+        }
+
+        @Test
+        func `prepend puts the initialized elements before the front in the order written`() {
+            eachShape { capacity, head, count in
+                for requested in 0...(capacity - count) {
+                    for supplied in 0...requested {
+                        var subject = ring(capacity: capacity, head: head, count: count)
+                        var next = 100
+                        subject.prepend(upTo: total(requested)) { (span: inout Span<Int>.Output) in
+                            while next < 100 + supplied, !span.isFull {
+                                span.append(next)
+                                next += 1
+                            }
+                        }
+                        #expect(contents(subject) == Array(100..<(100 + supplied)) + Array(0..<count))
+                    }
+                }
+            }
+        }
+
+        @Test
+        func `a throwing append or prepend keeps what was initialized`() {
+            eachShape { capacity, head, count in
+                let free = capacity - count
+                for supplied in 0..<free {
+                    var appended = ring(capacity: capacity, head: head, count: count)
+                    var prepended = ring(capacity: capacity, head: head, count: count)
+                    var next = 100
+                    let fill: (inout Span<Int>.Output) throws(Stop) -> Void = { span throws(Stop) in
+                        while !span.isFull {
+                            if next == 100 + supplied { throw Stop() }
+                            span.append(next)
+                            next += 1
+                        }
+                    }
+                    #expect(throws: Stop.self) { try appended.append(upTo: total(free), initializingWith: fill) }
+                    #expect(contents(appended) == Array(0..<count) + Array(100..<(100 + supplied)))
+                    next = 100
+                    #expect(throws: Stop.self) { try prepended.prepend(upTo: total(free), initializingWith: fill) }
+                    #expect(contents(prepended) == Array(100..<(100 + supplied)) + Array(0..<count))
+                }
+            }
+        }
+
+        @Test
+        func `every element of a short prepend is released once`() {
+            let living = Living()
+            do {
+                var subject = TrackedRing.Bounded(minimumCapacity: Tagged(Cardinal(5)))
+                _ = subject.push(Tracked(0, living), to: .back)
+                subject.prepend(upTo: Tagged(Cardinal(4))) { (span: inout Span<Tracked>.Output) in
+                    if span.freeCapacity >= 2 {
+                        span.append(Tracked(1, living))
+                        span.append(Tracked(2, living))
+                    }
+                }
+                #expect(living.count == Int(bitPattern: subject.count))
+            }
+            #expect(living.count == 0)
+        }
+
+        @Test
+        func `a growing ring makes room before it appends or prepends`() {
+            var subject = Ring(minimumCapacity: total(1))
+            var next = 0
+            for round in 0..<20 {
+                let fill = { (span: inout Span<Int>.Output) in
+                    while !span.isFull {
+                        span.append(next)
+                        next += 1
+                    }
+                }
+                if round.isMultiple(of: 2) {
+                    subject.append(upTo: total(3), initializingWith: fill)
+                } else {
+                    subject.prepend(upTo: total(3), initializingWith: fill)
+                }
+            }
+            #expect(number(subject.count) == 60)
+            #expect((0..<60).map { subject[position($0)] }.sorted() == Array(0..<60))
         }
     }
 #endif

@@ -4,7 +4,7 @@
     import Carrier
     public import Cyclic
     import Difference
-    import Index
+    public import Index
     import Iterator
     public import Memory
     import Memory_Small
@@ -12,7 +12,7 @@
     import Ownership
     import Property
     import Sequence
-    import Span
+    public import Span
     public import Storage
     public import Store
     public import Tagged
@@ -286,6 +286,37 @@
                 body(Buffer.Ring._popFront(header: &header, storage: &storage))
             }
             header.head = .zero
+        }
+    }
+
+    extension Buffer.Ring.Bounded where S: ~Copyable {
+
+        @inlinable
+        @_lifetime(borrow self)
+        public func span<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            from index: Index<Element>
+        ) -> Swift::Span<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let run = Buffer.Ring._segment(from: index, header: header)
+            let lower = Int(bitPattern: run.lowerBound)
+            let upper = Int(bitPattern: run.upperBound)
+            let span = storage.span(count: Tagged<Element, Cardinal>(UInt(upper)))
+            return span.extracting(lower..<upper)
+        }
+
+        @inlinable
+        public mutating func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Tagged<Element, Cardinal>,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            try Buffer.Ring.append(upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+        }
+
+        @inlinable
+        public mutating func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Tagged<Element, Cardinal>,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            try Buffer.Ring.prepend(upTo: newCount, header: &header, storage: &storage, initializingWith: body)
         }
     }
 #endif

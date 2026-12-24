@@ -1,6 +1,7 @@
 #if Ring
     public import Cardinal
     import Carrier
+    import Cyclic
     import Difference
     public import Index
     import Iterator
@@ -49,4 +50,24 @@
 
     extension Buffer.Ring.Header: Swift.Equatable where S: ~Copyable {}
     extension Buffer.Ring.Header: Swift.Hashable where S: ~Copyable {}
+
+    extension Buffer.Ring.Header where S: ~Copyable {
+
+        @inlinable
+        public var vacancy: Store.Initialization<S.Element> {
+            _run(at: count, count: capacity.subtract.saturating(count))
+        }
+
+        @inlinable
+        func _run(
+            at offset: Tagged<S.Element, Cardinal>,
+            count length: Tagged<S.Element, Cardinal>
+        ) -> Store.Initialization<S.Element> {
+            guard length != .zero else { return .empty }
+            var run = self
+            run.head = Cyclic.Group.advanced(head, by: Index<S.Element>.Offset(offset), capacity: capacity)
+            run.count = length
+            return run.initialization
+        }
+    }
 #endif

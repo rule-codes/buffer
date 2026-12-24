@@ -1,19 +1,19 @@
 #if Ring
-    import Cardinal
+    public import Cardinal
     import Carrier
     public import Cyclic
     import Difference
-    import Index
+    public import Index
     import Iterator
     public import Memory
     import Ordinal
     import Ownership
     import Property
     import Sequence
-    import Span
-    import Storage
+    public import Span
+    public import Storage
     public import Store
-    import Tagged
+    public import Tagged
 
     extension Buffer where S: Store.`Protocol`, S: ~Copyable {
 
@@ -607,6 +607,170 @@
                 body(Self._popFront(header: &header, storage: &storage))
             }
             header.head = .zero
+        }
+    }
+
+    extension Buffer.Ring where S: ~Copyable {
+
+        @inlinable
+        public static func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Tagged<Element, Cardinal>,
+            header: inout Header,
+            storage: inout S,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(
+                newCount <= header.capacity.subtract.saturating(header.count),
+                "ring: append past the capacity"
+            )
+            switch header._run(at: header.count, count: newCount) {
+            case .empty:
+                return
+
+            case .one(let run):
+                _ = try _fill(run, count: &header.count, storage: &storage, initializingWith: body)
+
+            case .two(let first, let second):
+                guard try _fill(first, count: &header.count, storage: &storage, initializingWith: body) else { return }
+                _ = try _fill(second, count: &header.count, storage: &storage, initializingWith: body)
+            }
+        }
+
+        @inlinable
+        static func _fill<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            _ run: Swift.Range<Index<Element>>,
+            count: inout Tagged<Element, Cardinal>,
+            storage: inout S,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let start = Tagged<Element, Cardinal>(_unchecked: Cardinal(run.lowerBound.ordinal))
+            let width = _width(of: run)
+            var frontier = start
+            defer { count = count.add.saturating(frontier.subtract.saturating(start)) }
+            try storage.append(count: &frontier, addingCapacity: width, initializingWith: body)
+            return frontier.subtract.saturating(start) == width
+        }
+
+        @inlinable
+        public static func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Tagged<Element, Cardinal>,
+            header: inout Header,
+            storage: inout S,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(
+                newCount <= header.capacity.subtract.saturating(header.count),
+                "ring: prepend past the capacity"
+            )
+            guard newCount != .zero else { return }
+            let before = header.capacity.subtract.saturating(newCount)
+            let start = Cyclic.Group.advanced(
+                header.head,
+                by: Index<Element>.Offset(before),
+                capacity: header.capacity
+            )
+            var written = Tagged<Element, Cardinal>.zero
+            defer { _join(written, of: newCount, from: start, header: &header, storage: &storage) }
+
+            switch header._run(at: before, count: newCount) {
+            case .empty:
+                return
+
+            case .one(let run):
+                _ = try _fill(run, count: &written, storage: &storage, initializingWith: body)
+
+            case .two(let first, let second):
+                guard try _fill(first, count: &written, storage: &storage, initializingWith: body) else { return }
+                _ = try _fill(second, count: &written, storage: &storage, initializingWith: body)
+            }
+        }
+
+        @inlinable
+        static func _join(
+            _ written: Tagged<S.Element, Cardinal>,
+            of newCount: Tagged<S.Element, Cardinal>,
+            from start: Index<S.Element>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            if written == newCount {
+                header.head = start
+            } else {
+                var source = Cyclic.Group.advanced(
+                    start,
+                    by: Index<S.Element>.Offset(written),
+                    capacity: header.capacity
+                )
+                var target = header.head
+                var left = written
+                while left > .zero {
+                    source = Cyclic.Group.predecessor(of: source, capacity: header.capacity)
+                    target = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    left = left.subtract.saturating(.one)
+                }
+                header.head = target
+            }
+            header.count = header.count.add.saturating(written)
+        }
+
+        @inlinable
+        static func _segment(
+            from index: Index<S.Element>,
+            header: Header
+        ) -> Swift.Range<Index<S.Element>> {
+            precondition(index <= header.count.map(Ordinal.init), "ring: index out of range")
+            let offset = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
+            let empty = Index<S.Element>(_unchecked: .zero)
+            switch header._run(at: offset, count: header.count.subtract.saturating(offset)) {
+            case .empty: return empty..<empty
+            case .one(let run): return run
+            case .two(let first, _): return first
+            }
+        }
+    }
+
+    extension Buffer.Ring where S: ~Copyable {
+
+        @inlinable
+        @_lifetime(borrow self)
+        public func span<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            from index: Index<Element>
+        ) -> Swift::Span<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let run = Self._segment(from: index, header: header)
+            let lower = Int(bitPattern: run.lowerBound)
+            let upper = Int(bitPattern: run.upperBound)
+            let span = storage.span(count: Tagged<Element, Cardinal>(UInt(upper)))
+            return span.extracting(lower..<upper)
+        }
+
+        @inlinable
+        public mutating func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Tagged<Element, Cardinal>,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            _makeRoom(for: newCount)
+            try Self.append(upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+        }
+
+        @inlinable
+        public mutating func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Tagged<Element, Cardinal>,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            _makeRoom(for: newCount)
+            try Self.prepend(upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+        }
+
+        @inlinable
+        package mutating func _makeRoom<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            for newCount: Tagged<Element, Cardinal>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let needed = header.count.add.saturating(newCount)
+            guard needed > header.capacity else { return }
+            let doubled = header.capacity.add.saturating(header.capacity)
+            _growTo(needed > doubled ? needed : doubled)
         }
     }
 #endif
