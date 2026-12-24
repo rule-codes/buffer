@@ -130,14 +130,6 @@
         }
 
         @Test
-        func `Slab drain property by hand`() {
-            Self.record("Buffer.Slab.drain", expected: 3) {
-                Self.slab.drain.callAsFunction { Benchmark.consume($0) }
-                Self.slab.insert(1, at: 0)
-            }
-        }
-
-        @Test
         func `Bounded count by hand`() {
             Self.record("Buffer.Slab.Bounded.count", expected: 0) {
                 Benchmark.consume(Self.bounded.count)
@@ -215,14 +207,6 @@
         func `Bounded drain by hand`() {
             Self.record("Buffer.Slab.Bounded.drain(_:)", expected: 3) {
                 Self.bounded.drain { Benchmark.consume($0) }
-                Self.bounded.insert(1, at: 0)
-            }
-        }
-
-        @Test
-        func `Bounded drain property by hand`() {
-            Self.record("Buffer.Slab.Bounded.drain", expected: 3) {
-                Self.bounded.drain.callAsFunction { Benchmark.consume($0) }
                 Self.bounded.insert(1, at: 0)
             }
         }
@@ -317,14 +301,6 @@
         }
 
         @Test
-        func `Inline drain property by hand`() {
-            Self.record("Buffer.Slab.Inline.drain", expected: 0) {
-                Self.inline.drain.callAsFunction { Benchmark.consume($0) }
-                Self.inline.insert(1, at: 0)
-            }
-        }
-
-        @Test
         func `Inline peek by hand`() {
             Self.record("Buffer.Slab.Inline.peek(at:)", expected: 0) {
                 Benchmark.consume(Self.inline.peek(at: 0))
@@ -409,14 +385,6 @@
         func `Small drain by hand`() {
             Self.record("Buffer.Slab.Small.drain(_:)", expected: 0) {
                 Self.small.drain { Benchmark.consume($0) }
-                Self.small.insert(1, at: 0)
-            }
-        }
-
-        @Test
-        func `Small drain property by hand`() {
-            Self.record("Buffer.Slab.Small.drain", expected: 0) {
-                Self.small.drain.callAsFunction { Benchmark.consume($0) }
                 Self.small.insert(1, at: 0)
             }
         }

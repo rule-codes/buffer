@@ -2,7 +2,7 @@
     public import Cardinal
     import Carrier
     public import Cyclic
-    public import Difference
+    import Difference
     public import Index
     import Iterator
     public import Ordinal
@@ -53,11 +53,7 @@
                 "ring seam: initialize is lawful only at the back (slot == count)"
             )
             precondition(!header.isFull, "ring seam: initialize on a full ring")
-            let tail = Cyclic.Group.advanced(
-                header.head,
-                by: Index<S.Element>.Offset(header.count),
-                capacity: header.capacity
-            )
+            let tail = header._slot(at: header.count)
             storage.initialize(at: tail, to: element)
             header.count = header.count.add.saturating(.one)
         }
@@ -76,11 +72,7 @@
                 slot == newCount.map(Ordinal.init),
                 "ring seam: move is lawful only at the front or the back"
             )
-            let last = Cyclic.Group.advanced(
-                header.head,
-                by: Index<S.Element>.Offset(newCount),
-                capacity: header.capacity
-            )
+            let last = header._slot(at: newCount)
             let element = storage.move(at: last)
             header.count = newCount
             return element

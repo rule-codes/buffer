@@ -1,7 +1,7 @@
 #if Ring
     public import Cardinal
     import Carrier
-    import Cyclic
+    public import Cyclic
     import Difference
     public import Index
     import Iterator
@@ -59,13 +59,33 @@
         }
 
         @inlinable
+        func _slot(at offset: Tagged<S.Element, Cardinal>) -> Index<S.Element> {
+            Cyclic.Group.physical(forLogical: offset.map(Ordinal.init), head: head, capacity: capacity)
+        }
+
+        @inlinable
+        var _room: Tagged<S.Element, Cardinal> {
+            capacity.subtract.saturating(_passed)
+        }
+
+        @inlinable
+        var _behind: Tagged<S.Element, Cardinal> {
+            head == .zero ? capacity : _passed
+        }
+
+        @inlinable
+        var _passed: Tagged<S.Element, Cardinal> {
+            Tagged<S.Element, Cardinal>(_unchecked: Cardinal(head.ordinal))
+        }
+
+        @inlinable
         func _run(
             at offset: Tagged<S.Element, Cardinal>,
             count length: Tagged<S.Element, Cardinal>
         ) -> Store.Initialization<S.Element> {
             guard length != .zero else { return .empty }
             var run = self
-            run.head = Cyclic.Group.advanced(head, by: Index<S.Element>.Offset(offset), capacity: capacity)
+            run.head = _slot(at: offset)
             run.count = length
             return run.initialization
         }

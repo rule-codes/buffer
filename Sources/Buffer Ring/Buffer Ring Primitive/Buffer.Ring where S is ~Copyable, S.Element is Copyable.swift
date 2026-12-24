@@ -22,14 +22,13 @@
             source: borrowing Storage<Memory.Allocator<Resource>>.Contiguous<S.Element>,
             to destination: inout Storage<Memory.Allocator<Resource>>.Contiguous<S.Element>
         ) {
-            header.initialization.linearize { range, offset in
-                guard !range.isEmpty else { return }
-                var src = range.lowerBound
-                var dst = offset
-                while src < range.upperBound {
-                    destination.initialize(at: dst, to: source[src])
-                    src = (src + Tagged<S.Element, Cardinal>.one)
-                    dst = (dst + Tagged<S.Element, Cardinal>.one)
+            var copied = Tagged<S.Element, Cardinal>.zero
+            header.initialization.forEach { range in
+                let lower = Int(bitPattern: range.lowerBound)
+                let upper = Int(bitPattern: range.upperBound)
+                let run = source.span(count: Tagged<S.Element, Cardinal>(UInt(upper))).extracting(lower..<upper)
+                destination.append(count: &copied, addingCapacity: _width(of: range)) { output in
+                    for position in run.indices { output.append(run[position]) }
                 }
             }
         }

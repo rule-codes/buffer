@@ -2,7 +2,7 @@
     public import Buffer
     public import Cardinal
     import Carrier
-    public import Cyclic
+    import Cyclic
     import Difference
     public import Index
     import Iterator
@@ -236,15 +236,7 @@
             )
             guard position == .back else { return body(storage[header.head]) }
             return body(
-                storage[
-                    Cyclic.Group.advanced(
-                        header.head,
-                        by: Index<S.Element>.Offset(
-                            header.count.subtract.saturating(.one)
-                        ),
-                        capacity: header.capacity
-                    )
-                ]
+                storage[header._slot(at: header.count.subtract.saturating(.one))]
             )
         }
 
@@ -269,12 +261,7 @@
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
             precondition(header.count <= capacity, "ring: clone below the count")
             var fresh = S.create(minimumCapacity: capacity)
-            var slot: Index<Element> = .zero
-            let end = header.count.map(Ordinal.init)
-            while slot < end {
-                fresh.initialize(at: slot, to: self[slot])
-                slot = (slot + Tagged<Element, Cardinal>.one)
-            }
+            Buffer.Ring.linearize(header: header, source: storage, to: &fresh)
             var copy = Self(header: Buffer.Ring.Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
             return copy

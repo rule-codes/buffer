@@ -86,8 +86,7 @@
             header: inout Header,
             storage: inout S
         ) {
-            let countOffset = Index<S.Element>.Offset(header.count)
-            let tail = Cyclic.Group.advanced(header.head, by: countOffset, capacity: header.capacity)
+            let tail = header._slot(at: header.count)
 
             storage.initialize(at: tail, to: consume element)
 
@@ -131,12 +130,7 @@
         ) -> S.Element {
             precondition(!header.isEmpty, "ring: pop on an empty ring")
             let newCount = header.count.subtract.saturating(.one)
-            let lastOffset = Index<S.Element>.Offset(newCount)
-            let lastSlot = Cyclic.Group.advanced(
-                header.head,
-                by: lastOffset,
-                capacity: header.capacity
-            )
+            let lastSlot = header._slot(at: newCount)
 
             let element = storage.move(at: lastSlot)
 
@@ -187,12 +181,58 @@
             header: inout Header,
             storage: inout S
         ) {
-            while !header.isEmpty {
-                _ = _popFront(header: &header, storage: &storage)
-            }
+            header.initialization.forEach { storage.deinitialize(range: $0) }
             header.head = .zero
+            header.count = .zero
+        }
+    }
+
+    extension Buffer.Ring where S: ~Copyable {
+
+        @inlinable
+        static func _moveForward(
+            from start: Index<S.Element>,
+            to end: Index<S.Element>,
+            count: Tagged<S.Element, Cardinal>,
+            header: Header,
+            storage: inout S
+        ) {
+            var source = header
+            var target = header
+            source.head = start
+            target.head = end
+            var left = count
+            while left > .zero {
+                let width = Swift.min(left, source._room, target._room)
+                storage.moveInitialize(from: source.head, to: target.head, count: width)
+                source.head = source._slot(at: width)
+                target.head = target._slot(at: width)
+                left = left.subtract.saturating(width)
+            }
         }
 
+        @inlinable
+        static func _moveBackward(
+            from start: Index<S.Element>,
+            to end: Index<S.Element>,
+            count: Tagged<S.Element, Cardinal>,
+            header: Header,
+            storage: inout S
+        ) {
+            var source = header
+            var target = header
+            source.head = start
+            target.head = end
+            var left = count
+            while left > .zero {
+                let width = Swift.min(left, source._behind, target._behind)
+                let back = header.capacity.subtract.saturating(width)
+                source.head = source._slot(at: back)
+                target.head = target._slot(at: back)
+                storage.moveInitialize(from: source.head, to: target.head, count: width)
+                left = left.subtract.saturating(width)
+            }
+        }
     }
 
     extension Buffer.Ring where S: ~Copyable {
@@ -204,34 +244,11 @@
             header: inout Header,
             storage: inout S
         ) {
-            let end = header.count.map(Ordinal.init)
-            precondition(index <= end, "ring: insertion index out of range")
+            precondition(index <= header.count.map(Ordinal.init), "ring: insertion index out of range")
             precondition(!header.isFull, "ring: insert into a full ring")
-            var before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
-            var after = header.count.subtract.saturating(before)
-            var target: Index<S.Element>
-            if before < after {
-                header.head = Cyclic.Group.predecessor(of: header.head, capacity: header.capacity)
-                target = header.head
-                while before > .zero {
-                    let source = Cyclic.Group.successor(of: target, capacity: header.capacity)
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    target = source
-                    before = before.subtract.saturating(.one)
-                }
-            } else {
-                target = slot(forLogical: end, header: header)
-                while after > .zero {
-                    let source = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    target = source
-                    after = after.subtract.saturating(.one)
-                }
-            }
-            storage.initialize(at: target, to: consume element)
-            header.count = header.count.add.saturating(.one)
+            let offset = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
+            _open(.one, at: offset, header: &header, storage: &storage)
+            storage.initialize(at: header._slot(at: offset), to: consume element)
         }
 
         @inlinable
@@ -268,23 +285,19 @@
             storage: inout S
         ) {
             precondition(newStart <= header.count.map(Ordinal.init), "ring: index out of range")
-            var before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(newStart.ordinal))
-            var after = header.count.subtract.saturating(before)
+            let before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(newStart.ordinal))
+            let after = header.count.subtract.saturating(before)
             guard before > .zero, after > .zero else { return }
             if header.isFull {
                 header.head = slot(forLogical: newStart, header: header)
             } else if before < after {
-                while before > .zero {
-                    let moved = _popFront(header: &header, storage: &storage)
-                    _pushBack(moved, header: &header, storage: &storage)
-                    before = before.subtract.saturating(.one)
-                }
+                let end = header._slot(at: header.count)
+                _moveForward(from: header.head, to: end, count: before, header: header, storage: &storage)
+                header.head = header._slot(at: before)
             } else {
-                while after > .zero {
-                    let moved = _popBack(header: &header, storage: &storage)
-                    _pushFront(moved, header: &header, storage: &storage)
-                    after = after.subtract.saturating(.one)
-                }
+                let end = header._slot(at: header.count)
+                _moveBackward(from: end, to: header.head, count: after, header: header, storage: &storage)
+                header.head = header._slot(at: header.capacity.subtract.saturating(after))
             }
         }
 
@@ -314,33 +327,17 @@
             header: inout Header,
             storage: inout S
         ) {
-            var before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(gap.lowerBound.ordinal))
-            var after = header.count.subtract.saturating(
+            let before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(gap.lowerBound.ordinal))
+            let after = header.count.subtract.saturating(
                 Tagged<S.Element, Cardinal>(_unchecked: Cardinal(gap.upperBound.ordinal))
             )
             let lower = slot(forLogical: gap.lowerBound, header: header)
             let upper = slot(forLogical: gap.upperBound, header: header)
             if before < after {
-                var source = lower
-                var target = upper
-                while before > .zero {
-                    source = Cyclic.Group.predecessor(of: source, capacity: header.capacity)
-                    target = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    before = before.subtract.saturating(.one)
-                }
-                header.head = target
+                _moveBackward(from: lower, to: upper, count: before, header: header, storage: &storage)
+                header.head = header._slot(at: _width(of: gap))
             } else {
-                var source = upper
-                var target = lower
-                while after > .zero {
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    source = Cyclic.Group.successor(of: source, capacity: header.capacity)
-                    target = Cyclic.Group.successor(of: target, capacity: header.capacity)
-                    after = after.subtract.saturating(.one)
-                }
+                _moveForward(from: upper, to: lower, count: after, header: header, storage: &storage)
             }
             header.count = header.count.subtract.saturating(_width(of: gap))
         }
@@ -421,18 +418,36 @@
             let newCapacity = newStorage.capacity
             let oldCount = header.count
 
-            header.initialization.linearize { range, offset in
-                var src = range.lowerBound
-                var dst = offset
-                while src < range.upperBound {
-                    newStorage.initialize(at: dst, to: storage.move(at: src))
-                    src += Tagged<Element, Cardinal>.one
-                    dst += Tagged<Element, Cardinal>.one
-                }
+            var moved = Tagged<Element, Cardinal>.zero
+            header.initialization.forEach { range in
+                _relocate(range, from: &storage, to: &newStorage, count: &moved)
             }
             storage = newStorage
             header = Self.Header(capacity: newCapacity)
             header.count = oldCount
+        }
+
+        @inlinable
+        static func _relocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ range: Swift.Range<Index<Element>>,
+            from source: inout S,
+            to destination: inout S,
+            count: inout Tagged<Element, Cardinal>
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let lower = Int(bitPattern: range.lowerBound)
+            let upper = Int(bitPattern: range.upperBound)
+            let prefix = source.mutableSpan(count: Tagged<Element, Cardinal>(UInt(upper)))
+            var run = prefix._consumingExtracting(lower..<upper)
+            destination.append(count: &count, addingCapacity: _width(of: range)) { output in
+                // SAFETY: the header holds every slot of the range as initialized, and the source is dropped without
+                // deinitializing its slots; both spans are bounded, and the output has room for exactly the run.
+                run.withUnsafeMutableBufferPointer { elements in
+                    unsafe output.withUnsafeMutableBufferPointer { target, initialized in
+                        initialized = unsafe target.moveInitialize(fromContentsOf: elements)
+                    }
+                }
+            }
         }
 
         @inlinable
@@ -602,15 +617,7 @@
             )
             guard position == .back else { return body(storage[header.head]) }
             return body(
-                storage[
-                    Cyclic.Group.advanced(
-                        header.head,
-                        by: Index<S.Element>.Offset(
-                            header.count.subtract.saturating(.one)
-                        ),
-                        capacity: header.capacity
-                    )
-                ]
+                storage[header._slot(at: header.count.subtract.saturating(.one))]
             )
         }
 
@@ -636,12 +643,7 @@
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
             precondition(header.count <= capacity, "ring: clone below the count")
             var fresh = S.create(minimumCapacity: capacity)
-            var slot: Index<Element> = .zero
-            let end = header.count.map(Ordinal.init)
-            while slot < end {
-                fresh.initialize(at: slot, to: self[slot])
-                slot = (slot + Tagged<Element, Cardinal>.one)
-            }
+            Self.linearize(header: header, source: storage, to: &fresh)
             var copy = Self(header: Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
             return copy
@@ -744,11 +746,7 @@
             )
             guard newCount != .zero else { return }
             let before = header.capacity.subtract.saturating(newCount)
-            let start = Cyclic.Group.advanced(
-                header.head,
-                by: Index<Element>.Offset(before),
-                capacity: header.capacity
-            )
+            let start = header._slot(at: before)
             var written = Tagged<Element, Cardinal>.zero
             defer { _join(written, of: newCount, from: start, header: &header, storage: &storage) }
 
@@ -776,21 +774,11 @@
             if written == newCount {
                 header.head = start
             } else {
-                var source = Cyclic.Group.advanced(
-                    start,
-                    by: Index<S.Element>.Offset(written),
-                    capacity: header.capacity
-                )
-                var target = header.head
-                var left = written
-                while left > .zero {
-                    source = Cyclic.Group.predecessor(of: source, capacity: header.capacity)
-                    target = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    left = left.subtract.saturating(.one)
-                }
-                header.head = target
+                var run = header
+                run.head = start
+                let end = run._slot(at: written)
+                _moveBackward(from: end, to: header.head, count: written, header: header, storage: &storage)
+                header.head = header._slot(at: header.capacity.subtract.saturating(written))
             }
             header.count = header.count.add.saturating(written)
         }
@@ -841,43 +829,17 @@
             header: inout Header,
             storage: inout S
         ) {
-            var before = offset
-            var after = header.count.subtract.saturating(offset)
-            let end = header.count.map(Ordinal.init)
-            if before < after {
-                var source = header.head
-                let shift = header.capacity.subtract.saturating(width)
-                header.head = Cyclic.Group.advanced(
-                    header.head,
-                    by: Index<S.Element>.Offset(shift),
-                    capacity: header.capacity
-                )
-                var target = header.head
-                while before > .zero {
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    source = Cyclic.Group.successor(of: source, capacity: header.capacity)
-                    target = Cyclic.Group.successor(of: target, capacity: header.capacity)
-                    before = before.subtract.saturating(.one)
-                }
-                header.count = header.count.add.saturating(width)
+            let after = header.count.subtract.saturating(offset)
+            if offset < after {
+                let source = header.head
+                header.head = header._slot(at: header.capacity.subtract.saturating(width))
+                _moveForward(from: source, to: header.head, count: offset, header: header, storage: &storage)
             } else {
-                header.count = header.count.add.saturating(width)
-                guard after > .zero else { return }
-                var source = slot(forLogical: end, header: header)
-                var target = Cyclic.Group.advanced(
-                    source,
-                    by: Index<S.Element>.Offset(width),
-                    capacity: header.capacity
-                )
-                while after > .zero {
-                    source = Cyclic.Group.predecessor(of: source, capacity: header.capacity)
-                    target = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
-                    let moved = storage.move(at: source)
-                    storage.initialize(at: target, to: moved)
-                    after = after.subtract.saturating(.one)
-                }
+                let source = header._slot(at: header.count)
+                let target = header._slot(at: header.count.add.saturating(width))
+                _moveBackward(from: source, to: target, count: after, header: header, storage: &storage)
             }
+            header.count = header.count.add.saturating(width)
         }
 
         @inlinable
@@ -887,12 +849,11 @@
         ) -> Swift.Range<Index<S.Element>> {
             precondition(index <= header.count.map(Ordinal.init), "ring: index out of range")
             let offset = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
-            let empty = Index<S.Element>(_unchecked: .zero)
-            switch header._run(at: offset, count: header.count.subtract.saturating(offset)) {
-            case .empty: return empty..<empty
-            case .one(let run): return run
-            case .two(let first, _): return first
-            }
+            let left = header.count.subtract.saturating(offset)
+            guard left > .zero else { return .zero ..< .zero }
+            var run = header
+            run.head = slot(forLogical: index, header: header)
+            return run.head..<(run.head + Swift.min(left, run._room))
         }
     }
 
