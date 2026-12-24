@@ -577,6 +577,17 @@
         }
 
         @Test
+        func `Ring bounded rotate by hand`() {
+            Self.record("Buffer.Ring.Bounded.rotate(to:)", expected: 0) {
+                Benchmark.consume(Self.boundedScratch.push(5, to: .back))
+                Benchmark.consume(Self.boundedScratch.push(6, to: .back))
+                Self.boundedScratch.rotate(to: 1)
+                Benchmark.consume(Self.boundedScratch.pop(from: .back))
+                Benchmark.consume(Self.boundedScratch.pop(from: .front))
+            }
+        }
+
+        @Test
         func `Ring bounded remove range by hand`() {
             Self.record("Buffer.Ring.Bounded.remove(range:)", expected: 0) {
                 Benchmark.consume(Self.boundedScratch.push(5, to: .back))

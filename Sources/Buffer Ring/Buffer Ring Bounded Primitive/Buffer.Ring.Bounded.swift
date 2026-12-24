@@ -132,31 +132,31 @@
 
     extension Buffer.Ring.Bounded where S: ~Copyable {
 
-        @usableFromInline
+        @inlinable
         mutating func _pushBack(_ element: consuming S.Element) -> S.Element? {
             if header.isFull { return element }
             Buffer.Ring._pushBack(consume element, header: &header, storage: &storage)
             return nil
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _popFront() -> S.Element {
             Buffer.Ring._popFront(header: &header, storage: &storage)
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _pushFront(_ element: consuming S.Element) -> S.Element? {
             if header.isFull { return element }
             Buffer.Ring._pushFront(consume element, header: &header, storage: &storage)
             return nil
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _popBack() -> S.Element {
             Buffer.Ring._popBack(header: &header, storage: &storage)
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _removeAll() {
             Buffer.Ring.deinitialize(header: &header, storage: &storage)
         }
@@ -212,6 +212,11 @@
         @inlinable
         public mutating func remove(range: Swift.Range<Index<S.Element>>) {
             Buffer.Ring.remove(range: range, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func rotate(to newStart: Index<S.Element>) {
+            Buffer.Ring.rotate(to: newStart, header: &header, storage: &storage)
         }
 
         @unsafe

@@ -48,6 +48,26 @@
             #expect(wrapped == .zero)
         }
 
+        @Test(arguments: [4, 5, 7], 0...4)
+        func `rotating brings the element at an index to the front and keeps the cyclic order`(
+            capacity: UInt,
+            offset: Int
+        ) {
+            for start in 0..<capacity {
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
+                    minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(capacity)),
+                    head: Index<Int>(_unchecked: Ordinal(start))
+                )
+                for element in 0..<4 {
+                    _ = buffer.push(element, to: .back)
+                }
+                buffer.rotate(to: Index<Int>(_unchecked: Ordinal(UInt(offset))))
+                var elements: [Int] = []
+                buffer.forEach { elements.append($0) }
+                #expect(elements == (0..<4).map { ($0 + offset) % 4 })
+            }
+        }
+
         @Test
         func `full rejection — push to the back returns element when full`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(

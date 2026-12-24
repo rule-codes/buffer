@@ -261,6 +261,33 @@
             _close(range, header: &header, storage: &storage)
         }
 
+        @inlinable
+        public static func rotate(
+            to newStart: Index<S.Element>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            precondition(newStart <= header.count.map(Ordinal.init), "ring: index out of range")
+            var before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(newStart.ordinal))
+            var after = header.count.subtract.saturating(before)
+            guard before > .zero, after > .zero else { return }
+            if header.isFull {
+                header.head = slot(forLogical: newStart, header: header)
+            } else if before < after {
+                while before > .zero {
+                    let moved = _popFront(header: &header, storage: &storage)
+                    _pushBack(moved, header: &header, storage: &storage)
+                    before = before.subtract.saturating(.one)
+                }
+            } else {
+                while after > .zero {
+                    let moved = _popBack(header: &header, storage: &storage)
+                    _pushFront(moved, header: &header, storage: &storage)
+                    after = after.subtract.saturating(.one)
+                }
+            }
+        }
+
         @unsafe
         @inlinable
         public static func close(
@@ -432,7 +459,7 @@
 
     extension Buffer.Ring where S: ~Copyable {
 
-        @usableFromInline
+        @inlinable
         mutating func _pushBack<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ element: consuming Element
         )
@@ -441,12 +468,12 @@
             Self._pushBack(consume element, header: &header, storage: &storage)
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _popFront() -> S.Element {
             Self._popFront(header: &header, storage: &storage)
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _pushFront<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ element: consuming Element
         )
@@ -455,12 +482,12 @@
             Self._pushFront(consume element, header: &header, storage: &storage)
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _popBack() -> S.Element {
             Self._popBack(header: &header, storage: &storage)
         }
 
-        @usableFromInline
+        @inlinable
         mutating func _removeAll() {
             Self.deinitialize(header: &header, storage: &storage)
         }
@@ -512,6 +539,11 @@
         @inlinable
         public mutating func remove(range: Swift.Range<Index<S.Element>>) {
             Self.remove(range: range, header: &header, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func rotate(to newStart: Index<S.Element>) {
+            Self.rotate(to: newStart, header: &header, storage: &storage)
         }
 
         @unsafe
