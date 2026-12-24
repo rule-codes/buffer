@@ -224,7 +224,16 @@
         @inlinable
         public func clone<Element, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            var fresh = S.create(minimumCapacity: header.capacity)
+            clone(capacity: header.capacity)
+        }
+
+        @inlinable
+        public func clone<Element, Resource: Memory.Growable & ~Copyable>(
+            capacity: Tagged<Element, Cardinal>
+        ) -> Self
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
+            precondition(header.count <= capacity, "ring: clone below the count")
+            var fresh = S.create(minimumCapacity: capacity)
             var slot: Index<Element> = .zero
             let end = header.count.map(Ordinal.init)
             while slot < end {
@@ -301,6 +310,27 @@
             let upper = Int(bitPattern: run.upperBound)
             let span = storage.span(count: Tagged<Element, Cardinal>(UInt(upper)))
             return span.extracting(lower..<upper)
+        }
+
+        @inlinable
+        @_lifetime(&self)
+        public mutating func mutableSpan<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            from index: Index<Element>
+        ) -> Swift::MutableSpan<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let run = Buffer.Ring._segment(from: index, header: header)
+            let lower = Int(bitPattern: run.lowerBound)
+            let upper = Int(bitPattern: run.upperBound)
+            let span = storage.mutableSpan(count: Tagged<Element, Cardinal>(UInt(upper)))
+            return span._consumingExtracting(lower..<upper)
+        }
+
+        @inlinable
+        public mutating func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            range: Swift.Range<Index<Element>>,
+            upTo newCount: Tagged<Element, Cardinal>,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            try Buffer.Ring.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
         }
 
         @inlinable

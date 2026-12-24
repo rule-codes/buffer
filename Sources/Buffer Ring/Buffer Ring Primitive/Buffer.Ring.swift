@@ -555,7 +555,16 @@
         @inlinable
         public func clone<Element, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            var fresh = S.create(minimumCapacity: header.capacity)
+            clone(capacity: header.capacity)
+        }
+
+        @inlinable
+        public func clone<Element, Resource: Memory.Growable & ~Copyable>(
+            capacity: Tagged<Element, Cardinal>
+        ) -> Self
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
+            precondition(header.count <= capacity, "ring: clone below the count")
+            var fresh = S.create(minimumCapacity: capacity)
             var slot: Index<Element> = .zero
             let end = header.count.map(Ordinal.init)
             while slot < end {
@@ -716,6 +725,91 @@
         }
 
         @inlinable
+        public static func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            range: Swift.Range<Index<Element>>,
+            upTo newCount: Tagged<Element, Cardinal>,
+            header: inout Header,
+            storage: inout S,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
+            let kept = header.count.subtract.saturating(_width(of: range))
+            precondition(
+                newCount <= header.capacity.subtract.saturating(kept),
+                "ring: replacement past the capacity"
+            )
+            remove(range: range, header: &header, storage: &storage)
+            guard newCount != .zero else { return }
+            let offset = Tagged<Element, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
+            _open(newCount, at: offset, header: &header, storage: &storage)
+
+            var written = Tagged<Element, Cardinal>.zero
+            defer {
+                if written < newCount {
+                    _close((range.lowerBound + written)..<(range.lowerBound + newCount), header: &header, storage: &storage)
+                }
+            }
+
+            switch header._run(at: offset, count: newCount) {
+            case .empty:
+                return
+
+            case .one(let run):
+                _ = try _fill(run, count: &written, storage: &storage, initializingWith: body)
+
+            case .two(let first, let second):
+                guard try _fill(first, count: &written, storage: &storage, initializingWith: body) else { return }
+                _ = try _fill(second, count: &written, storage: &storage, initializingWith: body)
+            }
+        }
+
+        @inlinable
+        static func _open(
+            _ width: Tagged<S.Element, Cardinal>,
+            at offset: Tagged<S.Element, Cardinal>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            var before = offset
+            var after = header.count.subtract.saturating(offset)
+            let end = header.count.map(Ordinal.init)
+            if before < after {
+                var source = header.head
+                let shift = header.capacity.subtract.saturating(width)
+                header.head = Cyclic.Group.advanced(
+                    header.head,
+                    by: Index<S.Element>.Offset(shift),
+                    capacity: header.capacity
+                )
+                var target = header.head
+                while before > .zero {
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    source = Cyclic.Group.successor(of: source, capacity: header.capacity)
+                    target = Cyclic.Group.successor(of: target, capacity: header.capacity)
+                    before = before.subtract.saturating(.one)
+                }
+                header.count = header.count.add.saturating(width)
+            } else {
+                header.count = header.count.add.saturating(width)
+                guard after > .zero else { return }
+                var source = slot(forLogical: end, header: header)
+                var target = Cyclic.Group.advanced(
+                    source,
+                    by: Index<S.Element>.Offset(width),
+                    capacity: header.capacity
+                )
+                while after > .zero {
+                    source = Cyclic.Group.predecessor(of: source, capacity: header.capacity)
+                    target = Cyclic.Group.predecessor(of: target, capacity: header.capacity)
+                    let moved = storage.move(at: source)
+                    storage.initialize(at: target, to: moved)
+                    after = after.subtract.saturating(.one)
+                }
+            }
+        }
+
+        @inlinable
         static func _segment(
             from index: Index<S.Element>,
             header: Header
@@ -743,6 +837,32 @@
             let upper = Int(bitPattern: run.upperBound)
             let span = storage.span(count: Tagged<Element, Cardinal>(UInt(upper)))
             return span.extracting(lower..<upper)
+        }
+
+        @inlinable
+        @_lifetime(&self)
+        public mutating func mutableSpan<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            from index: Index<Element>
+        ) -> Swift::MutableSpan<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let run = Buffer.Ring._segment(from: index, header: header)
+            let lower = Int(bitPattern: run.lowerBound)
+            let upper = Int(bitPattern: run.upperBound)
+            let span = storage.mutableSpan(count: Tagged<Element, Cardinal>(UInt(upper)))
+            return span._consumingExtracting(lower..<upper)
+        }
+
+        @inlinable
+        public mutating func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            range: Swift.Range<Index<Element>>,
+            upTo newCount: Tagged<Element, Cardinal>,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
+            let removed = Buffer.Ring._width(of: range)
+            if newCount > removed {
+                _makeRoom(for: newCount.subtract.saturating(removed))
+            }
+            try Buffer.Ring.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
         }
 
         @inlinable

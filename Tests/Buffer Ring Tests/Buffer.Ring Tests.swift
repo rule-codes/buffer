@@ -566,5 +566,114 @@
             #expect(number(subject.count) == 60)
             #expect((0..<60).map { subject[position($0)] }.sorted() == Array(0..<60))
         }
+
+        @Test
+        func `replace is the array's range replacement, filled or short`() {
+            eachShape { capacity, head, count in
+                for lower in 0...count {
+                    for upper in lower...count {
+                        for requested in 0...(capacity - count + (upper - lower)) {
+                            for supplied in 0...requested {
+                                var subject = ring(capacity: capacity, head: head, count: count)
+                                var next = 100
+                                subject.replace(range: position(lower)..<position(upper), upTo: total(requested)) {
+                                    (span: inout Span<Int>.Output) in
+                                    while next < 100 + supplied, !span.isFull {
+                                        span.append(next)
+                                        next += 1
+                                    }
+                                }
+                                var expected = Array(0..<count)
+                                expected.replaceSubrange(lower..<upper, with: 100..<(100 + supplied))
+                                #expect(contents(subject) == expected)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @Test
+        func `a throwing replace keeps what was initialized and closes the rest`() {
+            eachShape { capacity, head, count in
+                let free = capacity - count
+                for offset in 0...count {
+                    for supplied in 0..<free {
+                        var subject = ring(capacity: capacity, head: head, count: count)
+                        var next = 100
+                        let fill: (inout Span<Int>.Output) throws(Stop) -> Void = { span throws(Stop) in
+                            while !span.isFull {
+                                if next == 100 + supplied { throw Stop() }
+                                span.append(next)
+                                next += 1
+                            }
+                        }
+                        #expect(throws: Stop.self) {
+                            try subject.replace(range: position(offset)..<position(offset), upTo: total(free), initializingWith: fill)
+                        }
+                        var expected = Array(0..<count)
+                        expected.insert(contentsOf: 100..<(100 + supplied), at: offset)
+                        #expect(contents(subject) == expected)
+                    }
+                }
+            }
+        }
+
+        @Test
+        func `a growing ring makes room before it replaces`() {
+            var subject = Ring(minimumCapacity: total(2))
+            var next = 0
+            for _ in 0..<5 {
+                subject.replace(range: position(0)..<position(0), upTo: total(3)) { (span: inout Span<Int>.Output) in
+                    while !span.isFull {
+                        span.append(next)
+                        next += 1
+                    }
+                }
+            }
+            #expect(number(subject.count) == 15)
+            #expect((0..<15).map { subject[position($0)] }.sorted() == Array(0..<15))
+        }
+
+        @Test
+        func `a mutable run writes through to the elements it lends`() {
+            eachShape { capacity, head, count in
+                var subject = ring(capacity: capacity, head: head, count: count)
+                var offset = 0
+                while offset < count {
+                    var run = subject.mutableSpan(from: position(offset))
+                    for index in run.indices { run[index] += 100 }
+                    offset += run.count
+                }
+                #expect(contents(subject) == (0..<count).map { $0 + 100 })
+            }
+        }
+
+        @Test
+        func `a clone to a new capacity holds the same elements`() {
+            eachShape { capacity, head, count in
+                for newCapacity in count...(capacity + 2) {
+                    let copy = ring(capacity: capacity, head: head, count: count).clone(capacity: total(newCapacity))
+                    #expect(number(copy.capacity) >= newCapacity)
+                    #expect(contents(copy) == Array(0..<count))
+                }
+            }
+        }
+
+        @Test
+        func `every element of a short replace is released once`() {
+            let living = Living()
+            do {
+                var subject = TrackedRing.Bounded(minimumCapacity: Tagged(Cardinal(5)))
+                for value in 0..<4 { _ = subject.push(Tracked(value, living), to: .back) }
+                subject.replace(range: Tagged<Tracked, Ordinal>(_unchecked: Ordinal(1))..<Tagged<Tracked, Ordinal>(_unchecked: Ordinal(3)), upTo: Tagged(Cardinal(3))) {
+                    (span: inout Span<Tracked>.Output) in
+                    span.append(Tracked(9, living))
+                }
+                #expect(living.count == 3)
+                #expect(Int(bitPattern: subject.count) == 3)
+            }
+            #expect(living.count == 0)
+        }
     }
 #endif
