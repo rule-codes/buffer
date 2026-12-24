@@ -661,6 +661,34 @@
         }
 
         @Test
+        func `closing a range emptied through its mutable runs keeps the rest in order`() {
+            eachShape { capacity, head, count in
+                for lower in 0...count {
+                    for upper in lower...count {
+                        var subject = ring(capacity: capacity, head: head, count: count)
+                        var taken: [Int] = []
+                        var offset = lower
+                        while offset < upper {
+                            var run = subject.mutableSpan(from: position(offset))
+                            let width = min(run.count, upper - offset)
+                            run.withUnsafeMutableBufferPointer { buffer in
+                                for index in 0..<width {
+                                    unsafe taken.append((buffer.baseAddress! + index).move())
+                                }
+                            }
+                            offset += width
+                        }
+                        unsafe subject.close(emptied: position(lower)..<position(upper))
+                        var expected = Array(0..<count)
+                        expected.removeSubrange(lower..<upper)
+                        #expect(taken == Array(lower..<upper))
+                        #expect(contents(subject) == expected)
+                    }
+                }
+            }
+        }
+
+        @Test
         func `every element of a short replace is released once`() {
             let living = Living()
             do {

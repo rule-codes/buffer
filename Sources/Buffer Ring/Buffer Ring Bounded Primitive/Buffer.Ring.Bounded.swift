@@ -189,6 +189,12 @@
         public mutating func remove(range: Swift.Range<Index<S.Element>>) {
             Buffer.Ring.remove(range: range, header: &header, storage: &storage)
         }
+
+        @unsafe
+        @inlinable
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
+            unsafe Buffer.Ring.close(emptied: range, header: &header, storage: &storage)
+        }
     }
 
     extension Buffer.Ring.Bounded where S: ~Copyable {

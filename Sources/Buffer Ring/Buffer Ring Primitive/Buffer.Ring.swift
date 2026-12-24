@@ -261,6 +261,18 @@
             _close(range, header: &header, storage: &storage)
         }
 
+        @unsafe
+        @inlinable
+        public static func close(
+            emptied range: Swift.Range<Index<S.Element>>,
+            header: inout Header,
+            storage: inout S
+        ) {
+            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
+            guard !range.isEmpty else { return }
+            _close(range, header: &header, storage: &storage)
+        }
+
         @inlinable
         static func _width(of range: Swift.Range<Index<S.Element>>) -> Tagged<S.Element, Cardinal> {
             Tagged<S.Element, Cardinal>(_unchecked: Cardinal(range.upperBound.ordinal))
@@ -479,6 +491,12 @@
         @inlinable
         public mutating func remove(range: Swift.Range<Index<S.Element>>) {
             Self.remove(range: range, header: &header, storage: &storage)
+        }
+
+        @unsafe
+        @inlinable
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
+            unsafe Self.close(emptied: range, header: &header, storage: &storage)
         }
     }
 
