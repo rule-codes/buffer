@@ -340,6 +340,9 @@
         }
 
         @inlinable
+        public var head: Index<S.Element> { header.head }
+
+        @inlinable
         public var count: Tagged<S.Element, Cardinal> { header.count }
 
         @inlinable

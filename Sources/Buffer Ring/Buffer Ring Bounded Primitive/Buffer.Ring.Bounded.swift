@@ -94,12 +94,28 @@
         }
 
         @inlinable
+        public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Tagged<Element, Cardinal>,
+            head: Index<Element>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            self.init(minimumCapacity: minimumCapacity)
+            precondition(
+                head == .zero || head < header.capacity.map(Ordinal.init),
+                "ring: head outside the capacity"
+            )
+            header.head = head
+        }
+
+        @inlinable
         public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<Element, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             precondition(newCapacity >= header.count, "ring: capacity below the count")
             Buffer.Ring._move(to: newCapacity, header: &header, storage: &storage)
         }
+
+        @inlinable
+        public var head: Index<S.Element> { header.head }
 
         @inlinable
         public var count: Tagged<S.Element, Cardinal> { header.count }

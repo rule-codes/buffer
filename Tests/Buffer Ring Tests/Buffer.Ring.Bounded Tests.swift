@@ -26,6 +26,29 @@
     extension `Buffer.Ring.Bounded Tests`.Unit {
 
         @Test
+        func `an empty ring at a given head wraps its elements from that slot`() {
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
+                minimumCapacity: 5,
+                head: Index<Int>(_unchecked: Ordinal(3))
+            )
+            let capacity = buffer.capacity.underlying.rawValue
+            #expect(capacity == 5)
+
+            for element in 0..<4 {
+                _ = buffer.push(element, to: .back)
+            }
+            let head = buffer.head
+            #expect(head == Index<Int>(_unchecked: Ordinal(3)))
+            let first = buffer.span(from: .zero).count
+            #expect(first == 2)
+
+            _ = buffer.pop(from: .front)
+            _ = buffer.pop(from: .front)
+            let wrapped = buffer.head
+            #expect(wrapped == .zero)
+        }
+
+        @Test
         func `full rejection — push to the back returns element when full`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
                 minimumCapacity: 2
