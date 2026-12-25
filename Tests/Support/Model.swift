@@ -1,5 +1,4 @@
-public import Cardinal
-public import Ordinal
+public import Buffer
 
 #if canImport(Darwin)
     import Darwin

@@ -447,6 +447,22 @@
         }
     }
 
+    private func grown(capacity: Int, head: Int, count: Int) -> Ring {
+        var ring = Ring(minimumCapacity: total(capacity))
+        for _ in 0..<head {
+            ring.push(0, to: .back)
+            _ = ring.pop(from: .front)
+        }
+        for value in 0..<count {
+            ring.push(value, to: .back)
+        }
+        return ring
+    }
+
+    private func elements(_ ring: borrowing Ring) -> [Int] {
+        (0..<number(ring.count)).map { ring[position($0)] }
+    }
+
     private func eachShape(_ body: (_ capacity: Int, _ head: Int, _ count: Int) -> Void) {
         for capacity in 1...6 {
             for head in 0..<capacity {
@@ -458,6 +474,97 @@
     }
 
     extension `Buffer.Ring Tests`.Unit {
+
+        @Test
+        func `the head of a growing ring advances with the front and wraps`() {
+            var subject = Ring(minimumCapacity: total(3))
+            for step in 0..<7 {
+                #expect(subject.head == position(step % 3))
+                subject.push(step, to: .back)
+                _ = subject.pop(from: .front)
+            }
+        }
+
+        @Test
+        func `the segments of a growing ring read in order are its elements`() {
+            eachShape { capacity, head, count in
+                let subject = grown(capacity: capacity, head: head, count: count)
+                var result: [Int] = []
+                while true {
+                    let span = subject.span(from: position(result.count))
+                    if span.isEmpty { break }
+                    for offset in span.indices {
+                        result.append(span[offset])
+                    }
+                }
+                #expect(result == Array(0..<count))
+            }
+        }
+
+        @Test
+        func `a mutable run of a growing ring writes through to its elements`() {
+            eachShape { capacity, head, count in
+                var subject = grown(capacity: capacity, head: head, count: count)
+                var offset = 0
+                while offset < count {
+                    var run = subject.mutableSpan(from: position(offset))
+                    for index in run.indices { run[index] += 100 }
+                    offset += run.count
+                }
+                #expect(elements(subject) == (0..<count).map { $0 + 100 })
+            }
+        }
+
+        @Test
+        func `rotating a growing ring brings the element at an index to the front`() {
+            eachShape { capacity, head, count in
+                for start in 0...count {
+                    var subject = grown(capacity: capacity, head: head, count: count)
+                    subject.rotate(to: position(start))
+                    #expect(elements(subject) == Array(start..<count) + Array(0..<start))
+                }
+            }
+        }
+
+        @Test
+        func `closing an emptied range of a growing ring keeps the rest in order`() {
+            eachShape { capacity, head, count in
+                for lower in 0...count {
+                    for upper in lower...count {
+                        var subject = grown(capacity: capacity, head: head, count: count)
+                        var taken: [Int] = []
+                        var offset = lower
+                        while offset < upper {
+                            var run = subject.mutableSpan(from: position(offset))
+                            let width = min(run.count, upper - offset)
+                            run.withUnsafeMutableBufferPointer { buffer in
+                                for index in 0..<width {
+                                    unsafe taken.append((buffer.baseAddress! + index).move())
+                                }
+                            }
+                            offset += width
+                        }
+                        unsafe subject.close(emptied: position(lower)..<position(upper))
+                        var expected = Array(0..<count)
+                        expected.removeSubrange(lower..<upper)
+                        #expect(taken == Array(lower..<upper))
+                        #expect(elements(subject) == expected)
+                    }
+                }
+            }
+        }
+
+        @Test
+        func `reallocating a growing ring holds its elements in the new capacity`() {
+            eachShape { capacity, head, count in
+                for newCapacity in count...(capacity + 2) {
+                    var subject = grown(capacity: capacity, head: head, count: count)
+                    subject.reallocate(capacity: total(newCapacity))
+                    #expect(number(subject.capacity) >= newCapacity)
+                    #expect(elements(subject) == Array(0..<count))
+                }
+            }
+        }
 
         @Test
         func `the segments read in order are the elements`() {

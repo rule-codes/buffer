@@ -1,15 +1,5 @@
 #if Ring
     public import Buffer_Ring
-    public import Cardinal
-    import Carrier
-    import Index
-    import Memory
-    public import Memory_Small
-    import Ordinal
-    import Property
-    public import Storage
-    public import Store
-    public import Tagged
 
     extension Buffer.Ring where S: Store.`Protocol`, S: ~Copyable {
 

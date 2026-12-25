@@ -1,4 +1,4 @@
-public import Ordinal
+public import Buffer
 
 extension Model {
 

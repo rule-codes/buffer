@@ -1,8 +1,4 @@
 public import Buffer
-internal import Cardinal
-import Index
-public import Store
-internal import Tagged
 
 extension Seam {
 

@@ -172,6 +172,7 @@ let package = Package(
                 .product(name: "Property", package: "property"),
                 .product(name: "Memory Small", package: "memory"),
                 .target(name: "Buffer"),
+                .product(name: "Span", package: "span"),
             ],
             path: "Tests/Buffer Ring Tests"
         ),
@@ -205,6 +206,7 @@ let package = Package(
                 .target(name: "Buffer Slab"),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Storage", package: "storage"),
+                .target(name: "Buffer"),
             ],
             path: "Tests/Buffer Slab Tests"
         ),
@@ -261,6 +263,10 @@ let package = Package(
             dependencies: [
                 .target(name: "Buffer Linked"),
                 .target(name: "Buffer Test Support"),
+                .target(name: "Buffer"),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Linked"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Linked"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Linked"])),
             ],
             path: "Tests/Buffer Linked Tests"
         ),
@@ -306,6 +312,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Property", package: "property"),
                 .product(name: "Memory Small", package: "memory"),
+                .product(name: "Store", package: "store"),
             ],
             path: "Tests/Buffer Sharing Tests"
         ),

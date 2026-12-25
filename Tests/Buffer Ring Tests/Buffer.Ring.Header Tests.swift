@@ -105,6 +105,29 @@
         }
 
         @Test
+        func `the vacancy is every slot the elements leave free`() {
+            var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
+                capacity: 4
+            )
+            header.head = 1
+            header.count = 2
+
+            switch header.vacancy {
+            case .two(let first, let second):
+                #expect(first.lowerBound == 3)
+                #expect(first.upperBound == 4)
+                #expect(second.lowerBound == 0)
+                #expect(second.upperBound == 1)
+
+            default:
+                Issue.record("Expected .two vacancy")
+            }
+
+            header.count = 4
+            #expect(header.vacancy.isEmpty)
+        }
+
+        @Test
         func `Copyable`() {
             let a = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: 4
