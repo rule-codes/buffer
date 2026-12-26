@@ -297,6 +297,15 @@
         }
 
         @Test
+        func `Linear append contents of by hand`() {
+            let elements = [13]
+            Self.record("Buffer.Linear.append(contentsOf:)", expected: 0) {
+                Self.scratch.append(contentsOf: elements)
+                Benchmark.consume(Self.scratch.remove(from: .back))
+            }
+        }
+
+        @Test
         func `Linear insert by hand`() {
             Self.record("Buffer.Linear.insert(_:at:)", expected: 0) {
                 Self.scratch.insert(3, at: 0)
