@@ -27,7 +27,7 @@
                     Cyclic.Group.physical(
                         forLogical: slot,
                         head: header.head,
-                        capacity: header.capacity
+                        modulus: header._modulus
                     )
                 ]
             }
@@ -40,7 +40,7 @@
                     Cyclic.Group.physical(
                         forLogical: slot,
                         head: header.head,
-                        capacity: header.capacity
+                        modulus: header._modulus
                     )
                 ]
             }
@@ -63,7 +63,7 @@
             precondition(!header.isEmpty, "ring seam: move on an empty ring")
             if slot == .zero {
                 let element = storage.move(at: header.head)
-                header.head = Cyclic.Group.successor(of: header.head, capacity: header.capacity)
+                header.head = Cyclic.Group.successor(of: header.head, modulus: header._modulus)
                 header.count = header.count.subtract.saturating(.one)
                 return element
             }

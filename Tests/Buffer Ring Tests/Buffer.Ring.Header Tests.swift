@@ -22,6 +22,18 @@
         @Suite struct `Edge Case` {}
     }
 
+    extension `Buffer.Ring.Header Tests`.`Edge Case` {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a ring without slots has no position`() async {
+            typealias Ring = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring
+            await #expect(processExitsWith: .failure) {
+                _ = Ring.slot(forLogical: 0, header: Ring.Header(capacity: 0))
+            }
+            #expect(Ring.slot(forLogical: 0, header: Ring.Header(capacity: 1)) == 0)
+        }
+    }
+
     extension `Buffer.Ring.Header Tests`.Unit {
 
         @Test

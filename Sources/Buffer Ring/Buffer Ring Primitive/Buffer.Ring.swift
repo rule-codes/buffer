@@ -102,7 +102,7 @@
             precondition(!header.isEmpty, "ring: pop on an empty ring")
             let element = storage.move(at: header.head)
 
-            header.head = Cyclic.Group.successor(of: header.head, capacity: header.capacity)
+            header.head = Cyclic.Group.successor(of: header.head, modulus: header._modulus)
 
             header.count = header.count.subtract.saturating(.one)
 
@@ -115,7 +115,7 @@
             header: inout Header,
             storage: inout S
         ) {
-            header.head = Cyclic.Group.predecessor(of: header.head, capacity: header.capacity)
+            header.head = Cyclic.Group.predecessor(of: header.head, modulus: header._modulus)
 
             storage.initialize(at: header.head, to: consume element)
 
@@ -172,7 +172,7 @@
             Cyclic.Group.physical(
                 forLogical: logicalIndex,
                 head: header.head,
-                capacity: header.capacity
+                modulus: header._modulus
             )
         }
 
@@ -580,7 +580,7 @@
                 let physical = Cyclic.Group.physical(
                     forLogical: index,
                     head: header.head,
-                    capacity: header.capacity
+                    modulus: header._modulus
                 )
                 yield storage[physical]
             }
@@ -592,7 +592,7 @@
                 let physical = Cyclic.Group.physical(
                     forLogical: index,
                     head: header.head,
-                    capacity: header.capacity
+                    modulus: header._modulus
                 )
                 yield &storage[physical]
             }

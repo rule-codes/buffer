@@ -60,7 +60,16 @@
 
         @inlinable
         func _slot(at offset: Tagged<S.Element, Cardinal>) -> Index<S.Element> {
-            Cyclic.Group.physical(forLogical: offset.map(Ordinal.init), head: head, capacity: capacity)
+            Cyclic.Group.physical(forLogical: offset.map(Ordinal.init), head: head, modulus: _modulus)
+        }
+
+        @inlinable
+        var _modulus: Index<S.Element>.Modulus {
+            do throws(Cyclic.Group.Modulus.Error) {
+                return try capacity.map(Cyclic.Group.Modulus.init)
+            } catch {
+                preconditionFailure("ring: a ring without slots has no position")
+            }
         }
 
         @inlinable
