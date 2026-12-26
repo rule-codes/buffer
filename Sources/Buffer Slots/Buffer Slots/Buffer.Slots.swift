@@ -175,6 +175,35 @@
             return try write(&storage.lanes)
         }
 
+        @inlinable
+        @unsafe
+        public mutating func payloads<
+            M: BitwiseCopyable,
+            E: BitwiseCopyable,
+            R,
+            Failure: Swift::Error
+        >(
+            _ body: (UnsafeMutablePointer<E>) throws(Failure) -> R
+        ) throws(Failure) -> R
+        where
+            S == Store.Split<
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
+            >
+        {
+            func write(_ elements: inout Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>) throws(Failure) -> R {
+                var span = elements.mutableSpan(count: elements.capacity)
+                return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
+
+                    guard let base = buffer.baseAddress else {
+                        preconditionFailure("Payload lane span is non-empty and has a base address")
+                    }
+                    return try unsafe body(base)
+                }
+            }
+            return try write(&storage.elements)
+        }
+
     }
 
     extension Buffer.Slots where S: ~Copyable {

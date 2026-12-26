@@ -45,6 +45,17 @@
         }
 
         @Test
+        func `the payload pointer reads and writes the payload slots`() {
+            var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
+            buffer.fill(payload: 7)
+            unsafe buffer.payloads { (payloads: UnsafeMutablePointer<Int>) in
+                unsafe payloads[2] += 1
+            }
+            #expect(buffer[payload: slot(2)] == 8)
+            #expect(buffer[payload: slot(3)] == 7)
+        }
+
+        @Test
         func `metadata subscript reads initial value`() {
             let buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             #expect(buffer[metadata: slot(0)] == 0x80)
