@@ -20,7 +20,7 @@
             _ buffer: consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring {
-            self.init(box: Ownership.Box(buffer, drain: { $0.removeAll() }))
+            self.init(box: Ownership.Box(buffer, strategy: _SharedRing<Resource, Element>.self))
         }
 
         @inlinable
@@ -30,7 +30,7 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded {
-            self.init(box: Ownership.Box(buffer, drain: { $0.removeAll() }))
+            self.init(box: Ownership.Box(buffer, strategy: _SharedRingBounded<Resource, Element>.self))
         }
     }
 
@@ -41,13 +41,7 @@
             _ buffer: consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring {
-            self.init(
-                box: Ownership.Box(
-                    buffer,
-                    drain: { $0.removeAll() },
-                    clone: { $0.clone() }
-                )
-            )
+            self.init(box: Ownership.Box(buffer, strategy: _SharedRing<Resource, Element>.self))
         }
 
         @inlinable
@@ -57,13 +51,29 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded {
-            self.init(
-                box: Ownership.Box(
-                    buffer,
-                    drain: { $0.removeAll() },
-                    clone: { $0.clone() }
-                )
-            )
+            self.init(box: Ownership.Box(buffer, strategy: _SharedRingBounded<Resource, Element>.self))
+        }
+    }
+
+    @usableFromInline
+    internal enum _SharedRing<Resource: Memory.Growable & SendableMetatype & ~Copyable, Element: ~Copyable> {}
+
+    extension _SharedRing: Ownership.Drain where Resource: ~Copyable, Element: ~Copyable {
+
+        @usableFromInline
+        internal typealias Value = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring
+
+        @usableFromInline
+        internal static func drain(_ value: inout Value) {
+            value.removeAll()
+        }
+    }
+
+    extension _SharedRing: Ownership.Clone where Resource: ~Copyable {
+
+        @usableFromInline
+        internal static func clone(_ value: borrowing Value) -> Value {
+            value.clone()
         }
     }
 #endif

@@ -21,7 +21,7 @@
                 consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            self.init(box: Ownership.Box(buffer, drain: { _ in }))
+            self.init(box: Ownership.Box(buffer, strategy: _SharedLinear<Resource, Element>.self))
         }
     }
 
@@ -33,13 +33,7 @@
                 consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            self.init(
-                box: Ownership.Box(
-                    buffer,
-                    drain: { _ in },
-                    clone: { $0.clone() }
-                )
-            )
+            self.init(box: Ownership.Box(buffer, strategy: _SharedLinear<Resource, Element>.self))
         }
     }
 
@@ -117,6 +111,26 @@
         {
             unshare()
             unsafe box.unguarded.reallocate(capacity: newCapacity)
+        }
+    }
+
+    @usableFromInline
+    internal enum _SharedLinear<Resource: Memory.Growable & SendableMetatype & ~Copyable, Element: ~Copyable> {}
+
+    extension _SharedLinear: Ownership.Drain where Resource: ~Copyable, Element: ~Copyable {
+
+        @usableFromInline
+        internal typealias Value = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
+
+        @usableFromInline
+        internal static func drain(_ value: inout Value) {}
+    }
+
+    extension _SharedLinear: Ownership.Clone where Resource: ~Copyable {
+
+        @usableFromInline
+        internal static func clone(_ value: borrowing Value) -> Value {
+            value.clone()
         }
     }
 #endif

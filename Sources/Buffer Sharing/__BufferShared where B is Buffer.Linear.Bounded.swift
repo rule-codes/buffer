@@ -22,7 +22,7 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded {
-            self.init(box: Ownership.Box(buffer, drain: { $0.removeAll() }))
+            self.init(box: Ownership.Box(buffer, strategy: _SharedLinearBounded<Resource, Element>.self))
         }
     }
 
@@ -35,13 +35,29 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded {
-            self.init(
-                box: Ownership.Box(
-                    buffer,
-                    drain: { $0.removeAll() },
-                    clone: { $0.clone() }
-                )
-            )
+            self.init(box: Ownership.Box(buffer, strategy: _SharedLinearBounded<Resource, Element>.self))
+        }
+    }
+
+    @usableFromInline
+    internal enum _SharedLinearBounded<Resource: Memory.Growable & SendableMetatype & ~Copyable, Element: ~Copyable> {}
+
+    extension _SharedLinearBounded: Ownership.Drain where Resource: ~Copyable, Element: ~Copyable {
+
+        @usableFromInline
+        internal typealias Value = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded
+
+        @usableFromInline
+        internal static func drain(_ value: inout Value) {
+            value.removeAll()
+        }
+    }
+
+    extension _SharedLinearBounded: Ownership.Clone where Resource: ~Copyable {
+
+        @usableFromInline
+        internal static func clone(_ value: borrowing Value) -> Value {
+            value.clone()
         }
     }
 #endif

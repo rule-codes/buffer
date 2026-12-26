@@ -19,7 +19,7 @@
             _ store: consuming Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>
         )
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
-            self.init(box: Ownership.Box(store, drain: { $0.removeAll() }))
+            self.init(box: Ownership.Box(store, strategy: _SharedGenerational<Element>.self))
         }
     }
 
@@ -30,13 +30,7 @@
             _ store: consuming Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>
         )
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
-            self.init(
-                box: Ownership.Box(
-                    store,
-                    drain: { $0.removeAll() },
-                    clone: { $0.clone() }
-                )
-            )
+            self.init(box: Ownership.Box(store, strategy: _SharedGenerational<Element>.self))
         }
     }
 
@@ -77,6 +71,28 @@
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
             unshare()
             unsafe box.unguarded.reserve(minimum: slotCapacity)
+        }
+    }
+
+    @usableFromInline
+    internal enum _SharedGenerational<Element: ~Copyable> {}
+
+    extension _SharedGenerational: Ownership.Drain where Element: ~Copyable {
+
+        @usableFromInline
+        internal typealias Value = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>
+
+        @usableFromInline
+        internal static func drain(_ value: inout Value) {
+            value.removeAll()
+        }
+    }
+
+    extension _SharedGenerational: Ownership.Clone {
+
+        @usableFromInline
+        internal static func clone(_ value: borrowing Value) -> Value {
+            value.clone()
         }
     }
 #endif

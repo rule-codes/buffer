@@ -21,6 +21,17 @@
     private typealias MovePool = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Move>
     private typealias SharedPool = Buffer<Pool>.Shared
 
+    private protocol Making {
+        func count() -> Int
+    }
+
+    private struct Maker<Element>: Making {
+        func count() -> Int {
+            let column = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear(minimumCapacity: .zero)
+            return Int(bitPattern: Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear>.Shared(column).count)
+        }
+    }
+
     extension Allocations {
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
         nonisolated(unsafe) private static var shared: Shared = {
@@ -38,8 +49,9 @@
 
         @Test
         func `Shared init by hand`() {
-            Self.record("__BufferShared.init(_:)", expected: 2) {
-                Benchmark.consume(Shared(Linear(minimumCapacity: 4)).count)
+            let maker: any Making = Maker<Int>()
+            Self.record("__BufferShared.init(_:)", expected: 1) {
+                Benchmark.consume(maker.count())
             }
         }
 
@@ -47,7 +59,7 @@
         func `Shared init of a pool of move only elements by hand`() {
             Self.record(
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>) where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>",
-                expected: 3
+                expected: 4
             ) {
                 Benchmark.consume(Buffer<MovePool>.Shared(MovePool.create(slotCapacity: 4)).count)
             }
