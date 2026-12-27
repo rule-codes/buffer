@@ -8,10 +8,8 @@
         @inlinable
         public mutating func insert<E: ~Copyable>(_ element: consuming E, at position: Buffer.Position) throws(Self.Error)
         where S.Element == Buffer<E>.Node<N> {
-            switch position {
-            case .front: try _insertFront(element)
-            case .back: try _insertBack(element)
-            }
+            guard _count < _capacity else { throw .capacityExceeded }
+            _link(element, at: position)
         }
 
         @inlinable
@@ -24,60 +22,33 @@
         }
 
         @inlinable
-        mutating func _insertFront<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
+        mutating func _link<E: ~Copyable>(_ element: consuming E, at position: Buffer.Position)
         where S.Element == Buffer<E>.Node<N> {
-            guard _count < _capacity else { throw .capacityExceeded }
-            _linkFront(element)
-        }
+            var node = Buffer<E>.Node<N>(element: element, links: InlineArray(repeating: nil))
+            switch position {
+            case .front:
+                node.next = head
+                let handle = storage.insert(node)
+                if N >= 2, let old = head { storage[old].previous = handle }
+                head = handle
+                if tail == nil { tail = handle }
 
-        @inlinable
-        mutating func _linkFront<E: ~Copyable>(_ element: consuming E)
-        where S.Element == Buffer<E>.Node<N> {
-            storage.unshare()
-            var links = InlineArray<N, Store.Generational.Handle?>(repeating: nil)
-            links[0] = head
-            let handle = storage.insert(Buffer<E>.Node<N>(element: element, links: links))
-            if N >= 2, let old = head {
-                storage[old].links[1] = handle
+            case .back:
+                node.previous = tail
+                let handle = storage.insert(node)
+                if let old = tail { storage[old].next = handle }
+                tail = handle
+                if head == nil { head = handle }
             }
-            head = handle
-            if tail == nil { tail = handle }
-            _count &+= 1
-        }
-
-        @inlinable
-        mutating func _insertBack<E: ~Copyable>(_ element: consuming E) throws(Self.Error)
-        where S.Element == Buffer<E>.Node<N> {
-            guard _count < _capacity else { throw .capacityExceeded }
-            _linkBack(element)
-        }
-
-        @inlinable
-        mutating func _linkBack<E: ~Copyable>(_ element: consuming E)
-        where S.Element == Buffer<E>.Node<N> {
-            storage.unshare()
-            var links = InlineArray<N, Store.Generational.Handle?>(repeating: nil)
-            if N >= 2 { links[1] = tail }
-            let handle = storage.insert(Buffer<E>.Node<N>(element: element, links: links))
-            if let old = tail {
-                storage[old].links[0] = handle
-            }
-            tail = handle
-            if head == nil { head = handle }
             _count &+= 1
         }
 
         @inlinable
         mutating func _removeFront<E: ~Copyable>() -> E?
         where S.Element == Buffer<E>.Node<N> {
-            guard let handle = head else { return nil }
-            storage.unshare()
-            let next = storage[handle].links[0]
-            guard let node = storage.remove(handle) else { return nil }
-            head = next
-            if N >= 2, let n = next {
-                storage[n].links[1] = nil
-            }
+            guard let handle = head, let node = storage.remove(handle) else { return nil }
+            head = node.next
+            if N >= 2, let first = head { storage[first].previous = nil }
             if head == nil { tail = nil }
             _count &-= 1
             return node.element
@@ -86,29 +57,24 @@
         @inlinable
         mutating func _removeBack<E: ~Copyable>() -> E?
         where S.Element == Buffer<E>.Node<N> {
-            guard let handle = tail else { return nil }
-            storage.unshare()
-            let previous: Store.Generational.Handle?
-            if N >= 2 {
-                previous = storage[handle].links[1]
-            } else {
-
-                var walk = head
-                var found: Store.Generational.Handle? = nil
-                while let cursor = walk, cursor != handle {
-                    if storage[cursor].links[0] == handle { found = cursor }
-                    walk = storage[cursor].links[0]
-                }
-                previous = found
-            }
-            guard let node = storage.remove(handle) else { return nil }
-            tail = previous
-            if let p = previous {
-                storage[p].links[0] = nil
-            }
+            guard let handle = tail, let node = storage.remove(handle) else { return nil }
+            tail = node.previous ?? _walk(before: handle)
+            if let last = tail { storage[last].next = nil }
             if tail == nil { head = nil }
             _count &-= 1
             return node.element
+        }
+
+        @inlinable
+        func _walk<E: ~Copyable>(before handle: Store.Generational.Handle) -> Store.Generational.Handle?
+        where S.Element == Buffer<E>.Node<N> {
+            var found: Store.Generational.Handle? = nil
+            var cursor = head
+            while let current = cursor, current != handle {
+                found = current
+                cursor = storage[current].next
+            }
+            return found
         }
     }
 

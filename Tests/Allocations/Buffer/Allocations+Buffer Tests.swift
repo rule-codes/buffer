@@ -71,5 +71,10 @@
         func `Protocol isEmpty by hand`() {
             Self.record("Buffer.`Protocol`.isEmpty", expected: 0) { Benchmark.consume(Self.counted.isEmpty) }
         }
+
+        @Test
+        func `Protocol occupied by hand`() {
+            Self.record("Buffer.`Protocol`.occupied(from:)", expected: 0) { Benchmark.consume(Self.counted.occupied(from: 1)) }
+        }
     }
 #endif

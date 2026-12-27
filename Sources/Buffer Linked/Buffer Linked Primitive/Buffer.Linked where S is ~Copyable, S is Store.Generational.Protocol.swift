@@ -25,7 +25,7 @@
             var cursor = head
             while let handle = cursor {
                 try body(storage[handle].element)
-                cursor = storage[handle].links[0]
+                cursor = storage[handle].next
             }
         }
 
@@ -36,14 +36,29 @@
         ) throws(Failure)
         where S.Element == Buffer<E>.Node<N> {
             guard position == .back else { return try forEach(body) }
-            precondition(N >= 2, "forEach(from: .back) requires N >= 2 (doubly-linked)")
+            guard N >= 2 else { return try _forEachWalkingBack(body) }
             var cursor = tail
             while let handle = cursor {
                 try body(storage[handle].element)
-                cursor = storage[handle].links[1]
+                cursor = storage[handle].previous
             }
         }
 
+        @inlinable
+        func _forEachWalkingBack<E: ~Copyable, Failure: Swift::Error>(
+            _ body: (borrowing E) throws(Failure) -> Void
+        ) throws(Failure)
+        where S.Element == Buffer<E>.Node<N> {
+            var handles: [Store.Generational.Handle] = []
+            var cursor = head
+            while let handle = cursor {
+                handles.append(handle)
+                cursor = storage[handle].next
+            }
+            while let handle = handles.popLast() {
+                try body(storage[handle].element)
+            }
+        }
     }
 
     extension Buffer.Linked where S: ~Copyable, S: Store.Generational.`Protocol` {

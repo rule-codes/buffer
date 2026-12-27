@@ -15,10 +15,15 @@ public protocol __BufferProtocol: ~Copyable, ~Escapable {
     var count: Index<Element>.Count { get }
 
     var isEmpty: Bool { get }
+
+    func occupied(from slot: Index<Element>) -> Index<Element>
 }
 
 extension Buffer.`Protocol` where Self: ~Copyable & ~Escapable {
 
     @inlinable
     public var isEmpty: Bool { count == .zero }
+
+    @inlinable
+    public func occupied(from slot: Index<Element>) -> Index<Element> { slot }
 }

@@ -148,9 +148,9 @@
                 do {
                     var column = SharedColumn<Token>(Column<Token>(minimumCapacity: .zero))
                     for id in 0..<40 {
-                        column.append(assumingUnique: Token(id: id, census: census))
+                        column.append(Token(id: id, census: census))
                     }
-                    guard let taken = column.remove(assumingUnique: .back) else {
+                    guard let taken = column.remove(from: .back) else {
                         Issue.record("The buffer gave no element")
                         return
                     }

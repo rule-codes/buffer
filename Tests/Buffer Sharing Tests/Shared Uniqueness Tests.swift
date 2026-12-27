@@ -1,0 +1,211 @@
+#if Sharing
+    import Buffer
+    import Buffer_Linear
+    import Buffer_Ring
+    import Buffer_Sharing
+    import Cardinal
+    import Index
+    import Memory
+    import Memory_Small
+    import Ordinal
+    import Storage
+    import Store
+    import Tagged
+    import Testing
+
+    private typealias Column<E: ~Copyable> = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
+    private typealias SharedLinear<E: ~Copyable> = Buffer<Buffer<Column<E>>.Linear>.Shared
+    private typealias SharedRing = Buffer<Buffer<Column<Int>>.Ring>.Shared
+    private typealias Pool = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Int>
+    private typealias SharedPool = Buffer<Pool>.Shared
+
+    private func linear(_ elements: Int...) -> SharedLinear<Int> {
+        var shared = SharedLinear<Int>(Buffer<Column<Int>>.Linear(minimumCapacity: 4))
+        for element in elements { shared.append(element) }
+        return shared
+    }
+
+    private func pool() -> SharedPool { SharedPool(try! Pool(slotCapacity: 2)) }
+
+    private func promisedUnique<E: ~Copyable>(of type: E.Type) -> SharedLinear<E> {
+        SharedLinear<E>(Buffer<Column<E>>.Linear(minimumCapacity: 1))
+    }
+
+    @Suite
+    struct `Shared Uniqueness Tests` {
+
+        @Test
+        func `a write to one copy of a linear buffer leaves the other as it was`() {
+            let kept = linear(1, 2)
+            var written = kept
+            written.initialize(at: 2, to: 3)
+            #expect(written.capacity == kept.capacity)
+            #expect(kept.count == 2)
+            #expect(written.count == 3)
+
+            var removed = kept
+            #expect(removed.remove(from: .front) == 1)
+            #expect(kept[0] == 1)
+
+            var spanned = kept
+            spanned.withMutableSpan { $0[0] = 9 }
+            #expect(kept[0] == 1)
+            #expect(spanned[0] == 9)
+        }
+
+        @Test
+        func `room made in one copy of a linear buffer is not in the other`() {
+            let kept = linear(1, 2)
+            let capacity = kept.capacity
+            var reserved = kept
+            reserved.reserve(minimum: 64)
+            var moved = kept
+            moved.reallocate(capacity: 32)
+            #expect(kept.capacity == capacity)
+            #expect(reserved.capacity >= 64)
+            #expect(moved.capacity >= 32)
+            #expect(kept == reserved)
+            #expect(kept == moved)
+        }
+
+        @Test
+        func `a write to one copy of a generational store leaves the other as it was`() {
+            var kept = pool()
+            let handle = kept.insert(1)
+
+            var inserted = kept
+            let second = inserted.insert(2)
+            #expect(inserted.contains(second))
+            #expect(!kept.contains(second))
+
+            var removed = kept
+            #expect(removed.remove(handle) == 1)
+            #expect(kept.contains(handle))
+
+            var written = kept
+            written[handle] = 5
+            #expect(kept[handle] == 1)
+            #expect(written[handle] == 5)
+
+            var grown = kept
+            grown.grow(to: 8)
+            #expect(kept.capacity == 2)
+            #expect(grown.capacity == 8)
+        }
+
+        @Test
+        func `stores with a gap are equal where the same slots hold the same elements`() {
+            func gapped(_ elements: Int...) -> SharedPool {
+                var shared = pool()
+                let first = shared.insert(0)
+                for element in elements { _ = shared.insert(element) }
+                _ = shared.remove(first)
+                return shared
+            }
+            var first = pool()
+            _ = first.insert(5)
+            #expect(gapped(5) == gapped(5))
+            #expect(gapped(5).hashValue == gapped(5).hashValue)
+            #expect(gapped(5) != gapped(6))
+            #expect(gapped(5) != first)
+            #expect(first != gapped(5))
+            #expect(gapped() == pool())
+        }
+
+        @Test
+        func `equal counts with other elements are not equal and hash apart`() {
+            #expect(linear(1, 2) != linear(1, 3))
+            #expect(linear(1, 2).hashValue != linear(1, 3).hashValue)
+            #expect(linear(1, 2).hashValue == linear(1, 2).hashValue)
+        }
+    }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        @Suite
+        struct `Shared Precondition Tests` {
+
+            @Test(.timeLimit(.minutes(1)))
+            func `reading at the count of a ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: 2))
+                    shared.initialize(at: 0, to: 1)
+                    _ = shared[1]
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `writing at the count of a ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: 2))
+                    shared.initialize(at: 0, to: 1)
+                    shared[1] = 2
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `initialize past the count traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = linear(1)
+                    shared.initialize(at: 2, to: 2)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `move from an empty buffer traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = linear()
+                    _ = shared.move(at: 0)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `swapping past the capacity traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = linear(1)
+                    shared.swapAt(0, 99)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `reading with a handle whose element is gone traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = pool()
+                    let handle = shared.insert(1)
+                    _ = shared.remove(handle)
+                    _ = shared[handle]
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `writing with a handle whose element is gone traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = pool()
+                    let handle = shared.insert(1)
+                    _ = shared.remove(handle)
+                    shared[handle] = 2
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `inserting into a full store traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var shared = pool()
+                    for element in 0..<3 { _ = shared.insert(element) }
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `writing to a copy of a buffer made for elements that need not be copyable traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    let kept = promisedUnique(of: Int.self)
+                    var copy = kept
+                    copy.append(1)
+                    withExtendedLifetime(kept) {}
+                }
+                var alone = promisedUnique(of: Int.self)
+                alone.append(1)
+                #expect(alone[0] == 1)
+            }
+        }
+    #endif
+#endif

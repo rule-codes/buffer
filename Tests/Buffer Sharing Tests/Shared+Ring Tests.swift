@@ -52,7 +52,7 @@
     }
 
     extension `Shared+Ring Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Ring CoW Tests` {
 
             @Test
@@ -93,7 +93,7 @@
     }
 
     extension `Shared+Ring Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Ring Scoped Access Tests` {
 
             @Test
@@ -116,20 +116,20 @@
 
             @Test
             func `withUnique(consuming:) threads a move-only payload into the column`() {
-                ScopedProbe.reset()
+                let tally = Tally()
                 do {
                     var s = SharedRing<ScopedItem>(
                         GrowableRing<ScopedItem>(minimumCapacity: Tagged<ScopedItem, Cardinal>(2))
                     )
-                    s.modify(consuming: ScopedItem(1)) { ring, item in
+                    s.modify(consuming: ScopedItem(id: 1, tally: tally)) { ring, item in
                         ring.push(item, to: .back)
                     }
                     let n = s.count
                     #expect(n == Tagged<ScopedItem, Cardinal>(1))
-                    let lived = ScopedProbe.destroyedSorted
+                    let lived = tally.sorted
                     #expect(lived.isEmpty)
                 }
-                let all = ScopedProbe.destroyedSorted
+                let all = tally.sorted
                 #expect(all == [1])
             }
 
@@ -160,56 +160,51 @@
         }
     }
 
-    private struct ScopedItem: ~Copyable {
-        let id: Int
-        init(_ id: Int) { self.id = id }
-        deinit { ScopedProbe.recordDestroy(id) }
+    private final class Tally {
+        var destroyed: [Int] = []
+        var sorted: [Int] { destroyed.sorted() }
     }
 
-    private enum ScopedProbe {}
-
-    extension ScopedProbe {
-        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
-        nonisolated(unsafe) static var _destroyed: [Int] = []
-        static func reset() { unsafe _destroyed = [] }
-        static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-        static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    private struct ScopedItem: ~Copyable {
+        let id: Int
+        let tally: Tally
+        deinit { tally.destroyed.append(id) }
     }
 
     extension `Shared+Ring Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Ring Teardown Tests` {
 
             @Test
             func `the box drain destroys live move-only elements exactly once`() {
-                DrainProbe.reset()
+                let tally = Tally()
                 do {
                     var s = SharedRing<DrainItem>(
                         GrowableRing<DrainItem>(minimumCapacity: Tagged<DrainItem, Cardinal>(4))
                     )
-                    s.initialize(at: 0, to: DrainItem(1))
-                    s.initialize(at: 1, to: DrainItem(2))
+                    s.initialize(at: 0, to: DrainItem(id: 1, tally: tally))
+                    s.initialize(at: 1, to: DrainItem(id: 2, tally: tally))
                     let taken = s.move(at: 0)
                     let tid = taken.id
                     #expect(tid == 1)
                     _ = consume taken
-                    let mid = DrainProbe.destroyedSorted
+                    let mid = tally.sorted
                     #expect(mid == [1])
                 }
-                let all = DrainProbe.destroyedSorted
+                let all = tally.sorted
                 #expect(all == [1, 2])
             }
 
             @Test
             func `the bounded box drain tears down its live elements`() {
-                DrainProbe.reset()
+                let tally = Tally()
                 do {
                     var s = SharedBoundedRing<DrainItem>(
                         BoundedRing<DrainItem>(minimumCapacity: Tagged<DrainItem, Cardinal>(2))
                     )
-                    s.initialize(at: 0, to: DrainItem(5))
+                    s.initialize(at: 0, to: DrainItem(id: 5, tally: tally))
                 }
-                let all = DrainProbe.destroyedSorted
+                let all = tally.sorted
                 #expect(all == [5])
             }
         }
@@ -217,17 +212,7 @@
 
     private struct DrainItem: ~Copyable {
         let id: Int
-        init(_ id: Int) { self.id = id }
-        deinit { DrainProbe.recordDestroy(id) }
-    }
-
-    private enum DrainProbe {}
-
-    extension DrainProbe {
-        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
-        nonisolated(unsafe) static var _destroyed: [Int] = []
-        static func reset() { unsafe _destroyed = [] }
-        static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-        static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+        let tally: Tally
+        deinit { tally.destroyed.append(id) }
     }
 #endif

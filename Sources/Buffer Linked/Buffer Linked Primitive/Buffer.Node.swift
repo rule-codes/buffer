@@ -21,4 +21,19 @@
 
     extension Buffer.Node: Copyable where S: Copyable {}
 
+    extension Buffer.Node where S: ~Copyable {
+
+        @inlinable
+        var next: Store.Generational.Handle? {
+            get { links.count > 0 ? links[0] : nil }
+            set { if links.count > 0 { links[0] = newValue } }
+        }
+
+        @inlinable
+        var previous: Store.Generational.Handle? {
+            get { links.count > 1 ? links[1] : nil }
+            set { if links.count > 1 { links[1] = newValue } }
+        }
+    }
+
 #endif

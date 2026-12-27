@@ -163,12 +163,12 @@
                     for t in 0..<12 {
                         group.addTask {
                             var column: SharedColumn<Item> = makeSharedMoveOnly(capacity: 8)
-                            column.append(assumingUnique: Item(t &* 10))
-                            column.append(assumingUnique: Item(t &* 10 &+ 1))
+                            column.append(Item(t &* 10))
+                            column.append(Item(t &* 10 &+ 1))
                             column.modify { buffer in
                                 buffer.append(Item(t &* 10 &+ 2))
                             }
-                            guard let took = column.remove(assumingUnique: .back) else { return false }
+                            guard let took = column.remove(from: .back) else { return false }
                             let tookID = took.id
                             _ = consume took
                             let n = column.count

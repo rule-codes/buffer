@@ -41,7 +41,7 @@
     }
 
     extension `Shared+Linear.Bounded Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Linear Bounded CoW Tests` {
 
             @Test
@@ -65,35 +65,30 @@
 
             @Test
             func `a move-only bounded column drains through the box deinit`() {
-                BoundedProbe.reset()
+                let tally = Tally()
                 do {
                     var s = SharedBoundedLinear<BoundedItem>(
                         BoundedLinear<BoundedItem>(minimumCapacity: Tagged<BoundedItem, Cardinal>(2))
                     )
-                    s.initialize(at: 0, to: BoundedItem(7))
-                    s.initialize(at: 1, to: BoundedItem(8))
+                    s.initialize(at: 0, to: BoundedItem(id: 7, tally: tally))
+                    s.initialize(at: 1, to: BoundedItem(id: 8, tally: tally))
                     let n = s.count
                     #expect(n == Tagged<BoundedItem, Cardinal>(2))
                 }
-                let all = BoundedProbe.destroyedSorted
+                let all = tally.sorted
                 #expect(all == [7, 8])
             }
         }
     }
 
-    private struct BoundedItem: ~Copyable {
-        let id: Int
-        init(_ id: Int) { self.id = id }
-        deinit { BoundedProbe.recordDestroy(id) }
+    private final class Tally {
+        var destroyed: [Int] = []
+        var sorted: [Int] { destroyed.sorted() }
     }
 
-    private enum BoundedProbe {}
-
-    extension BoundedProbe {
-        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
-        nonisolated(unsafe) static var _destroyed: [Int] = []
-        static func reset() { unsafe _destroyed = [] }
-        static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-        static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    private struct BoundedItem: ~Copyable {
+        let id: Int
+        let tally: Tally
+        deinit { tally.destroyed.append(id) }
     }
 #endif

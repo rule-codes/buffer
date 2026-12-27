@@ -84,9 +84,7 @@
         internal typealias Value = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>
 
         @usableFromInline
-        internal static func drain(_ value: inout Value) {
-            value.removeAll()
-        }
+        internal static func drain(_ value: inout Value) {}
     }
 
     extension _SharedGenerational: Ownership.Clone {

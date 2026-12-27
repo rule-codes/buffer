@@ -27,10 +27,15 @@
 
         @Test
         func `an empty ring at a given head wraps its elements from that slot`() {
-            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 5,
-                head: Index<Int>(_unchecked: Ordinal(3))
-            )
+            guard
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
+                    minimumCapacity: 5,
+                    head: Index<Int>(_unchecked: Ordinal(3))
+                )
+            else {
+                Issue.record("The head lies inside the capacity")
+                return
+            }
             let capacity = buffer.capacity.underlying.rawValue
             #expect(capacity == 5)
 
@@ -54,10 +59,15 @@
             offset: Int
         ) throws {
             for start in 0..<capacity {
-                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                    minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(capacity)),
-                    head: Index<Int>(_unchecked: Ordinal(start))
-                )
+                guard
+                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
+                        minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(capacity)),
+                        head: Index<Int>(_unchecked: Ordinal(start))
+                    )
+                else {
+                    Issue.record("The head lies inside the capacity")
+                    return
+                }
                 for element in 0..<4 {
                     _ = buffer.push(element, to: .back)
                 }

@@ -64,9 +64,7 @@
         internal typealias Value = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring
 
         @usableFromInline
-        internal static func drain(_ value: inout Value) {
-            value.removeAll()
-        }
+        internal static func drain(_ value: inout Value) {}
     }
 
     extension _SharedRing: Ownership.Clone where Resource: ~Copyable {

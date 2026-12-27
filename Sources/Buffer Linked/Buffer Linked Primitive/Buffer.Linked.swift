@@ -1,10 +1,12 @@
 #if Linked
     public import Buffer_Storage
     public import Buffer
-    public import Memory
     public import Buffer_Sharing
+    public import Cardinal
+    public import Memory
     internal import Storage
     public import Store
+    public import Tagged
 
     extension Buffer where S: ~Copyable {
 
@@ -52,6 +54,24 @@
         public var isFull: Bool { _count == _capacity }
     }
 
+    extension Buffer.Linked where S: ~Copyable {
+
+        @inlinable
+        var _filled: Cardinal { Cardinal(UInt(bitPattern: _count)) }
+
+        @inlinable
+        static func _slots(for minimumCapacity: Cardinal) -> Cardinal {
+            N < 1 ? .one : Swift::max(minimumCapacity, .one)
+        }
+
+        @inlinable
+        func _slots(growingTo minimumCapacity: Cardinal) -> Cardinal? {
+            let current = Cardinal(UInt(bitPattern: _capacity))
+            guard N >= 1, current < minimumCapacity else { return nil }
+            return Swift::max(minimumCapacity, current.add.saturating(current), Cardinal(4))
+        }
+    }
+
     extension Buffer.Linked: Copyable where S: Copyable {}
 
     extension Buffer.Linked: Sendable where S: Sendable {}
@@ -61,45 +81,40 @@
         @inlinable
         public init<E: ~Copyable>(minimumCapacity: Index<E>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            precondition(minimumCapacity > .zero, "capacity must be positive")
-            let count = Int(bitPattern: minimumCapacity)
-            self.init(
-                storage: S.allocated(slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))),
-                capacity: count
-            )
+            let slots = Self._slots(for: minimumCapacity.underlying)
+            self.init(storage: S.allocated(slotCapacity: Tagged(_unchecked: slots)), capacity: Int(bitPattern: slots))
         }
 
         @inlinable
-        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Int)
+        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Cardinal)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            guard _capacity < minimumCapacity else { return }
-            let newCapacity = Swift::max(minimumCapacity, Swift::max(_capacity * 2, 4))
-            storage.grow(to: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
-            _capacity = newCapacity
+            guard let slots = _slots(growingTo: minimumCapacity) else { return }
+            storage.grow(to: Tagged(_unchecked: slots))
+            _capacity = Int(bitPattern: slots)
         }
 
         @inlinable
         public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            _growTo(Int(bitPattern: minimumCapacity))
+            _growTo(minimumCapacity.underlying)
         }
 
         @inlinable
         public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            _growTo(_count + Int(bitPattern: additional))
+            _growTo(_filled.add.saturating(additional.underlying))
         }
 
         @inlinable
-        public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position)
+        @discardableResult
+        public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position) -> E?
         where
             S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>
         {
-            if isFull { _growTo(_count + 1) }
-            switch position {
-            case .front: _linkFront(element)
-            case .back: _linkBack(element)
-            }
+            if isFull { _growTo(_filled.add.saturating(.one)) }
+            guard !isFull else { return element }
+            _link(element, at: position)
+            return nil
         }
 
     }
@@ -111,12 +126,11 @@
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            precondition(minimumCapacity > .zero, "capacity must be positive")
-            let count = Int(bitPattern: minimumCapacity)
+            let slots = Self._slots(for: minimumCapacity.underlying)
             let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.allocated(
-                slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))
+                slotCapacity: Tagged(_unchecked: slots)
             )
-            self.init(storage: .init(store), capacity: count)
+            self.init(storage: .init(store), capacity: Int(bitPattern: slots))
         }
 
         @inlinable
@@ -124,23 +138,21 @@
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            precondition(minimumCapacity > .zero, "capacity must be positive")
-            let count = Int(bitPattern: minimumCapacity)
+            let slots = Self._slots(for: minimumCapacity.underlying)
             let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.allocated(
-                slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))
+                slotCapacity: Tagged(_unchecked: slots)
             )
-            self.init(storage: .init(store), capacity: count)
+            self.init(storage: .init(store), capacity: Int(bitPattern: slots))
         }
 
         @inlinable
-        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Int)
+        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Cardinal)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            guard _capacity < minimumCapacity else { return }
-            let newCapacity = Swift::max(minimumCapacity, Swift::max(_capacity * 2, 4))
-            storage.grow(to: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
-            _capacity = newCapacity
+            guard let slots = _slots(growingTo: minimumCapacity) else { return }
+            storage.grow(to: Tagged(_unchecked: slots))
+            _capacity = Int(bitPattern: slots)
         }
 
         @inlinable
@@ -148,7 +160,7 @@
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            _growTo(Int(bitPattern: minimumCapacity))
+            _growTo(minimumCapacity.underlying)
         }
 
         @inlinable
@@ -156,19 +168,19 @@
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            _growTo(_count + Int(bitPattern: additional))
+            _growTo(_filled.add.saturating(additional.underlying))
         }
 
         @inlinable
-        public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position)
+        @discardableResult
+        public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position) -> E?
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            if isFull { _growTo(_count + 1) }
-            switch position {
-            case .front: _linkFront(element)
-            case .back: _linkBack(element)
-            }
+            if isFull { _growTo(_filled.add.saturating(.one)) }
+            guard !isFull else { return element }
+            _link(element, at: position)
+            return nil
         }
 
     }

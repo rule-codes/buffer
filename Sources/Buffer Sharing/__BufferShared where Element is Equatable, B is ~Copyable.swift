@@ -28,20 +28,8 @@
         public mutating func withMutableSpan<Resource: Memory.Region & ~Copyable, R, Failure: Swift::Error>(
             _ body: (inout Span<Element>.Mutable) throws(Failure) -> R
         ) throws(Failure) -> R
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            unshare()
-            return try unsafe Self._withMutableSpan(&box.unguarded, body)
-        }
-
-        @inlinable
-        public mutating func withMutableSpan<Resource: Memory.Region & ~Copyable, R, Failure: Swift::Error>(
-            assumingUnique body: (inout Span<Element>.Mutable) throws(Failure) -> R
-        ) throws(Failure) -> R
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            assert(box.isUnique, "AssumingUnique on a shared box")
+            unshare()
             return try unsafe Self._withMutableSpan(&box.unguarded, body)
         }
 
@@ -70,10 +58,12 @@
         public static func == (lhs: Self, rhs: Self) -> Bool {
             guard lhs.count == rhs.count else { return false }
             var slot: Index<Element> = .zero
-            let end = lhs.count.map(Ordinal.init)
-            while slot < end {
-                guard lhs[slot] == rhs[slot] else { return false }
+            var left = lhs.count
+            while left > .zero {
+                slot = lhs.occupied(from: slot)
+                guard rhs.occupied(from: slot) == slot, lhs[slot] == rhs[slot] else { return false }
                 slot = slot.successor.saturating()
+                left = left.subtract.saturating(.one)
             }
             return true
         }
@@ -85,10 +75,12 @@
         public func hash(into hasher: inout Hasher) {
             hasher.combine(Int(bitPattern: count.underlying))
             var slot: Index<Element> = .zero
-            let end = count.map(Ordinal.init)
-            while slot < end {
+            var left = count
+            while left > .zero {
+                slot = occupied(from: slot)
                 hasher.combine(self[slot])
                 slot = slot.successor.saturating()
+                left = left.subtract.saturating(.one)
             }
         }
     }

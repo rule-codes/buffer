@@ -255,6 +255,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Buffer"),
                 .product(name: "Store", package: "store", condition: .when(traits: ["Linked"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Linked"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Linked"])),
                 .product(name: "Memory", package: "memory", condition: .when(traits: ["Linked"])),
                 .target(name: "Buffer Sharing"),
                 .product(name: "Storage", package: "storage", condition: .when(traits: ["Linked"])),
@@ -326,6 +328,8 @@ let package = Package(
                 .target(name: "Buffer"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Memory", package: "memory"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Tagged", package: "tagged"),
                 .product(name: "Storage", package: "storage"),
             ],
             path: "Sources/Buffer Storage"

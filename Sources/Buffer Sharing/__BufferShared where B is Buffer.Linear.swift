@@ -48,25 +48,9 @@
     extension __BufferShared where Element: ~Copyable, B: ~Copyable {
 
         @inlinable
-        static func _write(_ column: inout B) {}
-    }
-
-    extension __BufferShared where Element: ~Copyable, B: ~Copyable {
-
-        @inlinable
         public mutating func append<Resource: Memory.Growable & ~Copyable>(_ element: consuming Element)
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            unshare()
-            unsafe box.unguarded.append(element)
-        }
-
-        @inlinable
-        public mutating func append<Resource: Memory.Growable & ~Copyable>(assumingUnique element: consuming Element)
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            assert(box.isUnique, "AssumingUnique on a shared box")
+            unshare()
             unsafe box.unguarded.append(element)
         }
 
@@ -75,21 +59,8 @@
             from position: Buffer<B>.Position
         )
             -> Element?
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            unshare()
-            return unsafe box.unguarded.remove(from: position)
-        }
-
-        @inlinable
-        public mutating func remove<Resource: Memory.Growable & ~Copyable>(
-            assumingUnique position: Buffer<B>.Position
-        )
-            -> Element?
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            assert(box.isUnique, "AssumingUnique on a shared box")
+            unshare()
             return unsafe box.unguarded.remove(from: position)
         }
 
@@ -130,7 +101,7 @@
 
         @usableFromInline
         internal static func clone(_ value: borrowing Value) -> Value {
-            value.clone()
+            value.clone(capacity: value.capacity)
         }
     }
 #endif

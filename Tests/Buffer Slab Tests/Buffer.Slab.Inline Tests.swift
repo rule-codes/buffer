@@ -14,6 +14,17 @@
         struct `Buffer.Slab.Inline` {
 
             @Test
+            func `an array fills the slots from the first, and one element too many throws`() throws {
+                typealias Slab = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<3>
+                let slab = try Slab([1, 2, 3])
+                var elements: [Int] = []
+                var iterator: [Int].Iterator = slab.makeIterator()
+                while let element = iterator.next() { elements.append(element) }
+                #expect(elements == [1, 2, 3])
+                #expect(throws: Slab.Error.capacityExceeded) { _ = try Slab([1, 2, 3, 4]) }
+            }
+
+            @Test
             func `insert and remove at specific slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<4>()
                 let slot: Index::Index<Bit::Bit> = 2

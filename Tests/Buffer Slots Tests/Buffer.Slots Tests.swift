@@ -20,6 +20,23 @@
         >
     >.Slots
 
+    private final class Tally {
+        var destroyed: [Int] = []
+    }
+
+    private struct Token: ~Copyable {
+        let id: Int
+        let tally: Tally
+        deinit { tally.destroyed.append(id) }
+    }
+
+    private typealias TokenSlots = Buffer<
+        Store.Split<
+            Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<UInt8>,
+            Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Token>
+        >
+    >.Slots
+
     private func capacity(_ rawValue: UInt) -> Tagged<Int, Cardinal> {
         Tagged(rawValue)
     }
@@ -122,6 +139,19 @@
             #expect(try buffer.payload(at: slot(3)) == 0)
 
             buffer.deinitialize(where: { _ in true })
+        }
+
+        @Test
+        func `deinitialize where destroys the elements of the occupied slots alone`() throws {
+            let tally = Tally()
+            var buffer = TokenSlots(capacity: 4, metadataInitial: 0x80)
+            for id in [0, 3] {
+                let slot = Index<Token>(_unchecked: Ordinal(UInt(id)))
+                try buffer.initialize(to: Token(id: id, tally: tally), at: slot)
+                try buffer.set(metadata: 0x01, at: slot)
+            }
+            buffer.deinitialize(where: { $0 == 0x01 })
+            #expect(tally.destroyed == [0, 3])
         }
 
         @Test

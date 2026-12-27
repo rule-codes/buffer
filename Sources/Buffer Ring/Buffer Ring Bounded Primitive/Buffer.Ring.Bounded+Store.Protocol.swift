@@ -1,11 +1,11 @@
 #if Ring
-    public import Cardinal
+    import Cardinal
     import Carrier
-    public import Cyclic
+    import Cyclic
     import Difference
     public import Index
     import Iterator
-    public import Ordinal
+    import Ordinal
     import Ownership
     import Property
     import Sequence
@@ -18,64 +18,18 @@
 
         @inlinable
         public subscript(slot: Index<S.Element>) -> S.Element {
-            _read {
-                precondition(
-                    slot < header.count.map { Ordinal($0) },
-                    "ring: index out of range"
-                )
-                yield storage[
-                    Cyclic.Group.physical(
-                        forLogical: slot,
-                        head: header.head,
-                        modulus: header._modulus
-                    )
-                ]
-            }
-            _modify {
-                precondition(
-                    slot < header.count.map { Ordinal($0) },
-                    "ring: index out of range"
-                )
-                yield &storage[
-                    Cyclic.Group.physical(
-                        forLogical: slot,
-                        head: header.head,
-                        modulus: header._modulus
-                    )
-                ]
-            }
+            _read { yield ring[slot] }
+            _modify { yield &ring[slot] }
         }
 
         @inlinable
         public mutating func initialize(at slot: Index<S.Element>, to element: consuming S.Element) {
-            precondition(
-                slot == header.count.map(Ordinal.init),
-                "ring seam: initialize is lawful only at the back (slot == count)"
-            )
-            precondition(!header.isFull, "ring seam: initialize on a full ring")
-            let tail = header._slot(at: header.count)
-            storage.initialize(at: tail, to: element)
-            header.count = header.count.add.saturating(.one)
+            ring.initialize(at: slot, to: element)
         }
 
         @inlinable
         public mutating func move(at slot: Index<S.Element>) -> S.Element {
-            precondition(!header.isEmpty, "ring seam: move on an empty ring")
-            if slot == .zero {
-                let element = storage.move(at: header.head)
-                header.head = Cyclic.Group.successor(of: header.head, modulus: header._modulus)
-                header.count = header.count.subtract.saturating(.one)
-                return element
-            }
-            let newCount = header.count.subtract.saturating(.one)
-            precondition(
-                slot == newCount.map(Ordinal.init),
-                "ring seam: move is lawful only at the front or the back"
-            )
-            let last = header._slot(at: newCount)
-            let element = storage.move(at: last)
-            header.count = newCount
-            return element
+            ring.move(at: slot)
         }
     }
 #endif

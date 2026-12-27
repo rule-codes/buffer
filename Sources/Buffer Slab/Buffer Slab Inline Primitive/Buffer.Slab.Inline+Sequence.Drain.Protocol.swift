@@ -120,5 +120,14 @@
         }
     }
 
-    extension Buffer.Slab.Inline: Buffer.`Protocol` where S: ~Copyable {}
+    extension Buffer.Slab.Inline: Buffer.`Protocol` where S: ~Copyable {
+
+        @inlinable
+        public func occupied(from slot: Index::Index<S.Element>) -> Index::Index<S.Element> {
+            let end = Index::Index<S.Element>(_unchecked: Ordinal(UInt(bitPattern: slots.count)))
+            var slot = slot
+            while slot < end, !isOccupied(at: slot.retag(Bit.self)) { slot = slot.successor.saturating() }
+            return slot
+        }
+    }
 #endif

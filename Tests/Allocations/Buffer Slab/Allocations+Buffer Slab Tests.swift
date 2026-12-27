@@ -596,5 +596,17 @@
                 bounded.forEach.occupied { Benchmark.consume($0) }
             }
         }
+
+        @Test
+        func `Slab Bounded occupied by hand`() throws {
+            let bounded = try Self.bounded()
+            Self.record("Buffer.Slab.Bounded.occupied(from:)", expected: 0) { Benchmark.consume(bounded.occupied(from: 1)) }
+        }
+
+        @Test
+        func `Slab Inline occupied by hand`() throws {
+            let inline = try Self.inline()
+            Self.record("Buffer.Slab.Inline.occupied(from:)", expected: 0) { Benchmark.consume(inline.occupied(from: 1)) }
+        }
     }
 #endif

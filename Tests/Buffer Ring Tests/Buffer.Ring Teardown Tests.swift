@@ -268,6 +268,17 @@
         @Suite
         struct Preconditions {
 
+            @Test
+            func `removeAll destroys every element at once and leaves the ring usable`() {
+                let tally = Tally()
+                var ring = Ring(minimumCapacity: 4)
+                let live = wrap(&ring, tally: tally)
+                ring.removeAll()
+                #expect(tally.destroyed == [0, 1] + live)
+                ring.push(Tracked(id: 9, tally: tally), to: .back)
+                #expect(ring.count == 1)
+            }
+
             @Test(.timeLimit(.minutes(1)))
             func `subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {

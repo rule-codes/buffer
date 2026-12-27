@@ -13,31 +13,25 @@
     import Tagged
     import Testing
 
+    private final class Tally {
+        var destroyed: [Int] = []
+        var sorted: [Int] { destroyed.sorted() }
+    }
+
     private struct Item: ~Copyable {
         let id: Int
-        var value: Int
-        init(_ id: Int, value: Int = 0) {
-            self.id = id
-            self.value = value
-        }
-        deinit { Probe.recordDestroy(id) }
+        let tally: Tally
+        deinit { tally.destroyed.append(id) }
     }
 
     private final class Payload {
         let id: Int
-        init(_ id: Int) { self.id = id }
-        deinit { Probe.recordDestroy(id) }
-    }
-
-    private enum Probe {}
-
-    extension Probe {
-        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
-        nonisolated(unsafe) static var _destroyed: [Int] = []
-        static func reset() { unsafe _destroyed = [] }
-        static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-        static var destroyed: [Int] { unsafe _destroyed }
-        static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+        let tally: Tally
+        init(_ id: Int, _ tally: Tally) {
+            self.id = id
+            self.tally = tally
+        }
+        deinit { tally.destroyed.append(id) }
     }
 
     private typealias HeapColumn<E: ~Copyable> =
@@ -53,20 +47,20 @@
         SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
     }
 
-    @Suite(.serialized)
+    @Suite
     struct `Shared Tests` {
 
         @Test
         func `copy shares the box; first mutation diverges (value semantics)`() {
-            Probe.reset()
+            let tally = Tally()
             var a: SharedColumn<Payload> = makeShared(capacity: 4)
-            a.append(Payload(1))
-            a.append(Payload(2))
+            a.append(Payload(1, tally))
+            a.append(Payload(2, tally))
             let idBefore = a._boxID
             let b = a
             let sharedAfterCopy = (b._boxID == idBefore)
             #expect(sharedAfterCopy)
-            a.append(Payload(3))
+            a.append(Payload(3, tally))
             let diverged = (a._boxID != b._boxID)
             #expect(diverged)
             let aCount = a.count
@@ -79,64 +73,64 @@
 
         @Test
         func `unique mutation stays in place (no clone)`() {
-            Probe.reset()
+            let tally = Tally()
             var a: SharedColumn<Payload> = makeShared(capacity: 4)
-            a.append(Payload(1))
+            a.append(Payload(1, tally))
             let id0 = a._boxID
-            a.append(Payload(2))
+            a.append(Payload(2, tally))
             let id1 = a._boxID
             #expect(id0 == id1)
         }
 
         @Test
         func `teardown drains each payload exactly once — shared, no mutation`() {
-            Probe.reset()
+            let tally = Tally()
             do {
                 var a: SharedColumn<Payload> = makeShared(capacity: 2)
-                a.append(Payload(10))
-                a.append(Payload(11))
+                a.append(Payload(10, tally))
+                a.append(Payload(11, tally))
                 let b = a
                 let bCount = b.count
                 #expect(bCount == Tagged<Payload, Cardinal>(2))
             }
-            let ds = Probe.destroyedSorted
+            let ds = tally.sorted
             #expect(ds == [10, 11])
         }
 
         @Test
         func `teardown after clone drains both boxes; each payload once`() {
-            Probe.reset()
+            let tally = Tally()
             do {
                 var a: SharedColumn<Payload> = makeShared(capacity: 4)
-                a.append(Payload(20))
-                a.append(Payload(21))
+                a.append(Payload(20, tally))
+                a.append(Payload(21, tally))
                 var b = a
-                b.append(Payload(22))
+                b.append(Payload(22, tally))
                 let diverged = (a._boxID != b._boxID)
                 #expect(diverged)
             }
-            let ds = Probe.destroyedSorted
+            let ds = tally.sorted
             #expect(ds == [20, 21, 22])
         }
 
         @Test
         func `move-only column is statically unique and drains through the box`() {
-            Probe.reset()
+            let tally = Tally()
             do {
                 var a: SharedColumn<Item> = makeSharedMoveOnly(capacity: 2)
-                a.append(assumingUnique: Item(5, value: 50))
-                a.append(assumingUnique: Item(6, value: 60))
-                guard let taken = a.remove(assumingUnique: .back) else {
+                a.append(Item(id: 5, tally: tally))
+                a.append(Item(id: 6, tally: tally))
+                guard let taken = a.remove(from: .back) else {
                     Issue.record("The buffer gave no element")
                     return
                 }
                 let tid = taken.id
                 #expect(tid == 6)
                 _ = consume taken
-                let mid = Probe.destroyedSorted
+                let mid = tally.sorted
                 #expect(mid == [6])
             }
-            let ds = Probe.destroyedSorted
+            let ds = tally.sorted
             #expect(ds == [5, 6])
         }
 
@@ -162,7 +156,6 @@
 
         @Test
         func `withSpan reads; withMutableSpan restores uniqueness before vending`() {
-            Probe.reset()
             var a: SharedColumn<Int> = makeShared(capacity: 4)
             a.append(1)
             a.append(2)

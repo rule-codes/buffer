@@ -3,31 +3,19 @@
     import Buffer_Test_Support
     import Testing
 
+    private final class Tally {
+        var destroyed: [Int] = []
+        var sorted: [Int] { destroyed.sorted() }
+    }
+
     private struct Item: ~Copyable {
         let id: Int
         var value: Int
-        init(_ id: Int, value: Int = 0) {
-            self.id = id
-            self.value = value
-        }
-        deinit { Probe.recordDestroy(id) }
+        let tally: Tally
+        deinit { tally.destroyed.append(id) }
     }
 
-    private enum Probe {}
-
-    extension Probe {
-
-        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
-        nonisolated(unsafe) static var _destroyed: [Int] = []
-        static func reset() { unsafe _destroyed = [] }
-
-        static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-        static var destroyed: [Int] { unsafe _destroyed }
-
-        static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-    }
-
-    @Suite(.serialized)
+    @Suite
     struct `Buffer.Linked Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -202,48 +190,48 @@
 
         @Test
         func `teardown destroys every live element exactly once`() throws {
-            Probe.reset()
+            let tally = Tally()
             do {
                 var list: DoublyLinked<Item> = .init(minimumCapacity: 4)
-                try list.insert(Item(1, value: 10), at: .back)
-                try list.insert(Item(2, value: 20), at: .back)
-                try list.insert(Item(3, value: 30), at: .front)
-                let mid = Probe.destroyed
+                try list.insert(Item(id: 1, value: 10, tally: tally), at: .back)
+                try list.insert(Item(id: 2, value: 20, tally: tally), at: .back)
+                try list.insert(Item(id: 3, value: 30, tally: tally), at: .front)
+                let mid = tally.destroyed
                 #expect(mid.isEmpty)
             }
-            let ds = Probe.destroyedSorted
+            let ds = tally.sorted
             #expect(ds == [1, 2, 3])
         }
 
         @Test
         func `removed element is destroyed by the caller, not the oracle`() throws {
-            Probe.reset()
+            let tally = Tally()
             do {
                 var list: DoublyLinked<Item> = .init(minimumCapacity: 4)
-                try list.insert(Item(7, value: 70), at: .back)
-                try list.insert(Item(8, value: 80), at: .back)
+                try list.insert(Item(id: 7, value: 70, tally: tally), at: .back)
+                try list.insert(Item(id: 8, value: 80, tally: tally), at: .back)
                 guard let taken = list.remove(from: .front) as Item? else {
                     Issue.record("expected an element")
                     return
                 }
                 let tid = taken.id
                 #expect(tid == 7)
-                let dMid = Probe.destroyed
+                let dMid = tally.destroyed
                 #expect(dMid.isEmpty)
                 _ = consume taken
-                let dTaken = Probe.destroyedSorted
+                let dTaken = tally.sorted
                 #expect(dTaken == [7])
             }
-            let ds = Probe.destroyedSorted
+            let ds = tally.sorted
             #expect(ds == [7, 8])
         }
 
         @Test
         func `move-only elements flow through insert, peek, remove`() throws {
-            Probe.reset()
+            let tally = Tally()
             do {
                 var list: SinglyLinked<Item> = .init(minimumCapacity: 2)
-                try list.insert(Item(4, value: 40), at: .front)
+                try list.insert(Item(id: 4, value: 40, tally: tally), at: .front)
                 let v = list.peek(at: .front) { (e: borrowing Item) in e.value }
                 #expect(v == 40)
                 guard let taken = list.remove(from: .front) as Item? else {
@@ -254,7 +242,7 @@
                 #expect(tv == 40)
                 _ = consume taken
             }
-            let ds = Probe.destroyedSorted
+            let ds = tally.sorted
             #expect(ds == [4])
         }
 

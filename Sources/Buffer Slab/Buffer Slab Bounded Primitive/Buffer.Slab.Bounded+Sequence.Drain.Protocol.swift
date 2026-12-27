@@ -84,5 +84,14 @@
         }
     }
 
-    extension Buffer.Slab.Bounded: Buffer.`Protocol` where S: ~Copyable {}
+    extension Buffer.Slab.Bounded: Buffer.`Protocol` where S: ~Copyable {
+
+        @inlinable
+        public func occupied(from slot: Index::Index<S.Element>) -> Index::Index<S.Element> {
+            let end = slab.capacity.retag(S.Element.self).map(Ordinal.init)
+            var slot = slot
+            while slot < end, !isOccupied(at: slot.retag(Bit.self)) { slot = slot.successor.saturating() }
+            return slot
+        }
+    }
 #endif

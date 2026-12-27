@@ -45,7 +45,7 @@
         @inlinable
         public mutating func unshare() {
             guard !box.isUnique else { return }
-            Self._write(&box.value)
+            box.unshare()
         }
 
     }
@@ -54,5 +54,8 @@
 
         @inlinable
         public var count: Tagged<Element, Cardinal> { unsafe box.unguarded.count }
+
+        @inlinable
+        public func occupied(from slot: Index<Element>) -> Index<Element> { unsafe box.unguarded.occupied(from: slot) }
     }
 #endif
