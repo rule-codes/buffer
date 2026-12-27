@@ -976,28 +976,126 @@
     "place": "Sources/Buffer Slab/Buffer Slab Primitive/Buffer.Slab.swift insert call",
     "digest": "4eb66c478cd6458c-9fe8c47641ac03d7",
     "claim": "safe",
-    "reason": "The two guards above throw unless slot < bitmap.count and its bit is clear, so the slot exists and is free. The bitmap has one bit for each slot of the storage: init(storage:) makes it from the capacity, and clone copies both. A bit is set only after insert has filled its slot. S is always Storage.Contiguous: the only initializers other packages can call name it.",
+    "reason": "The subscript of a bit vector needs an index below its count, and the first guard of insert(_:at:) tests slot < bitmap.count before this line.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Slab/Buffer Slab Primitive/Buffer.Slab.swift insert call",
     "digest": "a2946f0c3a3b0bf9-9fe8c47641ac03d7",
     "claim": "safe",
-    "reason": "The two guards above throw unless slot < bitmap.count and its bit is clear, so the slot exists and is free. The bitmap has one bit for each slot of the storage: init(storage:) makes it from the capacity, and clone copies both. A bit is set only after insert has filled its slot. S is always Storage.Contiguous: the only initializers other packages can call name it.",
+    "reason": "The subscript of a bit vector needs an index below its count, and the first guard of insert(_:at:) tests slot < bitmap.count before this line.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Slab/Buffer Slab Primitive/Buffer.Slab.swift remove call",
     "digest": "ea2764b03bc27333-bc0363eb520d1f33",
     "claim": "safe",
-    "reason": "The guard above returns nil unless slot < bitmap.count and its bit is set, so the slot holds an element. The bitmap has one bit for each slot of the storage: init(storage:) makes it from the capacity, and clone copies both. A bit is set only after insert has filled its slot. S is always Storage.Contiguous: the only initializers other packages can call name it.",
+    "reason": "The subscript of a bit vector needs an index below its count, and the guard of remove(at:) tests slot < bitmap.count before this line.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Slab/Buffer Slab Primitive/Buffer.Slab.swift remove call",
     "digest": "279f5892de8ce17c-bc0363eb520d1f33",
     "claim": "safe",
-    "reason": "The guard above returns nil unless slot < bitmap.count and its bit is set, so the slot holds an element. The bitmap has one bit for each slot of the storage: init(storage:) makes it from the capacity, and clone copies both. A bit is set only after insert has filled its slot. S is always Storage.Contiguous: the only initializers other packages can call name it.",
+    "reason": "The subscript of a bit vector needs an index below its count, and the guard of remove(at:) tests slot < bitmap.count before this line.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked.swift init call",
+    "digest": "c2d0de5889554717-612c2ed95ff9a90b",
+    "claim": "precondition",
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which __BufferShared.init(_:) calls for elements that need not be copyable: no copy of the box is written to while it is shared. A list of elements that are not copyable cannot be copied, and for the others the init above takes a clone.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Bounded Primitive/Buffer.Ring.Bounded+Store.Protocol.swift initialize call",
+    "digest": "36fea794d8eb931f-0e8e86bf42929942",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the slot past the back of a ring with room can be initialized; push(_:to:) is the call that hands the element back. Two exit tests hold the boundary.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Bounded Primitive/Buffer.Ring.Bounded+Store.Protocol.swift move call",
+    "digest": "cdd220b726edebc6-05207388dc2e38e5",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the front or the back can be moved out; pop(from:) is the call that answers nil. Two exit tests hold the boundary.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring+Store.Protocol.swift move call",
+    "digest": "2b8354b63c6c34c4-dd18e32eb825787f",
+    "claim": "safe",
+    "reason": "The precondition above stops for an empty ring, so the slot at header.head holds an element. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _pushBack call",
+    "digest": "9b5f5ec08d2f20eb-d5b7e19ac8738917",
+    "claim": "safe",
+    "reason": "The slot at header.count must be free. Every caller tests it first: push grows a full ring, and Bounded's push and initialize(at:to:) test isFull. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _pushFront call",
+    "digest": "caba0e8689aea961-6ab6d4e1ff3a179f",
+    "claim": "safe",
+    "reason": "The slot before the head must be free. Every caller tests it first: push grows a full ring, and Bounded's push tests isFull. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _takeBack call",
+    "digest": "0b76de1be1a4a63f-ebfcf6bff0109019",
+    "claim": "safe",
+    "reason": "Every caller tests for an element first: pop returns nil for an empty ring, move(at:) stops, and restore runs while the count is above that of the checkpoint. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift insert call",
+    "digest": "7bebaa56ae8ef64c-074428ff82547377",
+    "claim": "safe",
+    "reason": "_open on the line above has moved the elements away from the slot at offset. Every caller has room for one more: insert grows a full ring, and Bounded's insert returns where isFull. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift remove call",
+    "digest": "1f46852b351c8f24-9a686937f9d8f8ad",
+    "claim": "safe",
+    "reason": "The guard above returns nil unless index < header.count, so its slot holds an element. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift pop call",
+    "digest": "3c98a2562c6ec7e8-dd18e32eb825787f",
+    "claim": "safe",
+    "reason": "Self.pop tests header.isEmpty first and returns nil, so the front and the back it moves out hold an element. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _drain call",
+    "digest": "028473aa1308c226-be80ae6c6b1e7c7a",
+    "claim": "safe",
+    "reason": "The loop runs while the ring is not empty, so the slot at header.head holds an element. The header keeps head on a slot of the ring and count at most capacity, and its capacity is that of the storage: _move and clone make both together, and init(minimumCapacity:head:) tests head. S is always Storage.Contiguous: the only initializers of a ring that other packages can call name it.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift initialize call",
+    "digest": "8508083dfdbc5749-d36f3c26bc0c49fc",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The buffer in the box says which slot is next; the exit test initialize past the count holds the boundary.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift move call",
+    "digest": "459aa271a9f211de-d36f3c26bc0c49fc",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The buffer in the box says which slot can be moved out, and an empty one has none; the exit test move from an empty buffer holds the boundary.",
+    "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Slab/Buffer Slab Primitive/Buffer.Slab.swift isOccupied call",
+    "digest": "5065ad7d15a8b5a3-c37a49288a50b704",
+    "claim": "safe",
+    "reason": "The subscript of a bit vector needs an index below its count, and isOccupied(at:) tests slot < bitmap.count before this line.",
     "writer": 10004
   }
 ]
