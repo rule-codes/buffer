@@ -70,7 +70,7 @@
             let end = header.count.map(Ordinal.init)
             while position < end {
                 body(storage.move(at: position))
-                position += .one
+                position = position.successor.saturating()
             }
             header.count = .zero
         }
@@ -169,7 +169,7 @@
             let end = header.count.map(Ordinal.init)
             while slot < end {
                 try body(storage[slot])
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
     }

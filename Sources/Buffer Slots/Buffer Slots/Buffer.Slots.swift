@@ -128,7 +128,7 @@
                 if isOccupied(storage.lanes[slot.retag(M.self)]) {
                     _ = storage.move(at: slot)
                 }
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
     }

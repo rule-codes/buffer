@@ -245,7 +245,7 @@
         ) -> S.Element? {
             guard index < header.count.map(Ordinal.init) else { return nil }
             let element = storage.move(at: slot(forLogical: index, header: header))
-            _close(Swift.Range(start: index, count: .one), header: &header, storage: &storage)
+            _close(Swift.Range(start: index, clamping: .one), header: &header, storage: &storage)
             return element
         }
 
@@ -619,7 +619,7 @@
                 var slot = range.lowerBound
                 while slot < range.upperBound {
                     body(storage[slot])
-                    slot += .one
+                    slot = slot.successor.saturating()
                 }
             }
         }
@@ -758,8 +758,8 @@
             defer {
                 if written < newCount {
                     let unfilled = Swift.Range(
-                        start: range.lowerBound + written,
-                        count: newCount.subtract.saturating(written)
+                        start: range.lowerBound.advance.saturating(by: written),
+                        clamping: newCount.subtract.saturating(written)
                     )
                     _close(unfilled, header: &header, storage: &storage)
                 }
@@ -795,10 +795,10 @@
         ) -> Swift.Range<Index<S.Element>> {
             let offset = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
             let left = header.count.subtract.saturating(offset)
-            guard left > .zero else { return Swift.Range(start: .zero, count: .zero) }
+            guard left > .zero else { return Swift.Range(start: .zero, clamping: .zero) }
             var run = header
             run.head = slot(forLogical: index, header: header)
-            return Swift.Range(start: run.head, count: Swift.min(left, run._room))
+            return Swift.Range(start: run.head, clamping: Swift.min(left, run._room))
         }
     }
 

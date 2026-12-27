@@ -73,7 +73,7 @@
             let end = lhs.count.map(Ordinal.init)
             while slot < end {
                 guard lhs[slot] == rhs[slot] else { return false }
-                slot += .one
+                slot = slot.successor.saturating()
             }
             return true
         }
@@ -88,7 +88,7 @@
             let end = count.map(Ordinal.init)
             while slot < end {
                 hasher.combine(self[slot])
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
     }

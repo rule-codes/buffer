@@ -45,7 +45,7 @@
         ) -> Element? {
             guard index < count.map(Ordinal.init) else { return nil }
             let element = storage.move(at: index)
-            let nextSlot = (index + .one)
+            let nextSlot = index.successor.saturating()
             let followingCount = count.subtract.saturating(
                 Tagged<Element, Cardinal>(_unchecked: Cardinal(nextSlot.ordinal))
             )
@@ -64,7 +64,7 @@
             storage: inout Self
         ) -> Element? {
             guard index <= count.map(Ordinal.init) else { return element }
-            storage.moveInitialize(from: index, to: index + .one, count: linearFollowing(index, count: count))
+            storage.moveInitialize(from: index, to: index.successor.saturating(), count: linearFollowing(index, count: count))
             storage.initialize(at: index, to: consume element)
             count = count.add.saturating(.one)
             return nil

@@ -1,5 +1,4 @@
 #if Ring
-    public import Cardinal
     import Carrier
     import Difference
     public import Index
@@ -46,7 +45,7 @@
         public mutating func next() -> S.Element? {
             let end = base.count.map(Ordinal.init)
             guard position < end else { return nil }
-            defer { position = (position + .one) }
+            defer { position = position.successor.saturating() }
             let physical = Buffer.Ring.slot(forLogical: position, header: base._header)
 
             return base._storage[physical]

@@ -54,10 +54,10 @@
             let room = Tagged<S.Element, Cardinal>(
                 _unchecked: capacity.underlying.subtract.saturating(Cardinal(head.underlying))
             )
-            guard count.underlying > room.underlying else { return .one(Swift.Range(start: head, count: count)) }
+            guard count.underlying > room.underlying else { return .one(Swift.Range(start: head, clamping: count)) }
             return .two(
-                first: Swift.Range(start: head, count: room),
-                second: Swift.Range(start: .zero, count: Tagged(_unchecked: count.underlying.subtract.saturating(room.underlying)))
+                first: Swift.Range(start: head, clamping: room),
+                second: Swift.Range(start: .zero, clamping: Tagged(_unchecked: count.underlying.subtract.saturating(room.underlying)))
             )
         }
     }
@@ -79,7 +79,7 @@
             guard position == .back else { return head }
             let last = count.subtract.saturating(.one)
             let room = _room
-            return last < room ? head + last : last.subtract.saturating(room).map(Ordinal.init)
+            return last < room ? head.advance.saturating(by: last) : last.subtract.saturating(room).map(Ordinal.init)
         }
 
         @inlinable

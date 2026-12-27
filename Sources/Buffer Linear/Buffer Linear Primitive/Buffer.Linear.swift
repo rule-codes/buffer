@@ -49,7 +49,7 @@
             let end = header.count.map(Ordinal.init)
             while position < end {
                 body(storage.move(at: position))
-                position += .one
+                position = position.successor.saturating()
             }
             header.count = .zero
         }
@@ -71,7 +71,7 @@
             let kept = filled.add.saturating(following)
             guard newCount <= storage.capacity.subtract.saturating(kept) else { return false }
             storage.deinitialize(range: range)
-            let opened = range.lowerBound + newCount
+            let opened = range.lowerBound.advance.saturating(by: newCount)
             storage.moveInitialize(from: range.upperBound, to: opened, count: following)
             defer {
                 storage.moveInitialize(from: opened, to: filled.map(Ordinal.init), count: following)
@@ -202,7 +202,7 @@
             let end = header.count.map(Ordinal.init)
             while slot < end {
                 try body(storage[slot])
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
     }
@@ -233,7 +233,7 @@
             let prefixEnd = prefixCount.map(Ordinal.init)
             while sourceSlot < prefixEnd {
                 prefixStorage.initialize(at: sourceSlot, to: source.storage.move(at: sourceSlot))
-                sourceSlot += Tagged<Element, Cardinal>.one
+                sourceSlot = sourceSlot.successor.saturating()
             }
 
             var remainderSlot: Index<Element> = .zero
@@ -243,8 +243,8 @@
                     at: remainderSlot,
                     to: source.storage.move(at: sourceSlot)
                 )
-                sourceSlot += Tagged<Element, Cardinal>.one
-                remainderSlot += Tagged<Element, Cardinal>.one
+                sourceSlot = sourceSlot.successor.saturating()
+                remainderSlot = remainderSlot.successor.saturating()
             }
 
             source.header.count = .zero

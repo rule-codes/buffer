@@ -254,7 +254,7 @@
                 var slot = range.lowerBound
                 while slot < range.upperBound {
                     body(storage[slot])
-                    slot += .one
+                    slot = slot.successor.saturating()
                 }
             }
         }

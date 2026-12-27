@@ -107,7 +107,7 @@ extension Model {
 
     public static func shouldAudit(op index: Ordinal, of operations: Cardinal) -> Bool {
         if operations <= 4_096 { return true }
-        return index % Cardinal(64) == .zero || index.successor.saturating() == Ordinal(operations)
+        return Int(bitPattern: index).isMultiple(of: 64) || index.successor.saturating() == Ordinal(operations)
     }
 
     private static func environment(_ name: String) -> String? {

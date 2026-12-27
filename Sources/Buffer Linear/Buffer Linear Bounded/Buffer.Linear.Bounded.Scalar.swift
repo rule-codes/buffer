@@ -1,5 +1,4 @@
 #if Linear
-    public import Cardinal
     public import Index
     public import Iterator
     public import Ordinal
@@ -44,7 +43,7 @@
         public mutating func next() -> S.Element? {
             let end = base.count.map(Ordinal.init)
             guard position < end else { return nil }
-            defer { position = (position + .one) }
+            defer { position = position.successor.saturating() }
 
             return base[position]
         }
