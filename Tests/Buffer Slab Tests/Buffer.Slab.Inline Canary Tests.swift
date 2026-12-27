@@ -13,7 +13,7 @@
         @Suite
         struct `Buffer.Slab.Inline - Deinit` {
 
-            final class Tracker: @unchecked Sendable {
+            final class Tracker {
                 private var _storage: [Int] = []
             }
 
@@ -40,16 +40,16 @@
             }
 
             @Test
-            func `deinit cleans up inline storage elements`() {
+            func `deinit cleans up inline storage elements`() throws {
                 let tracker = Tracker()
                 do {
                     var bare = _BareWrapper<TrackedElement, 4>()
                     let s0: Index::Index<Bit::Bit> = 0
                     let s1: Index::Index<Bit::Bit> = 1
                     let s2: Index::Index<Bit::Bit> = 2
-                    bare._buffer.insert(TrackedElement(1, tracker: tracker), at: s0)
-                    bare._buffer.insert(TrackedElement(2, tracker: tracker), at: s1)
-                    bare._buffer.insert(TrackedElement(3, tracker: tracker), at: s2)
+                    try bare._buffer.insert(TrackedElement(1, tracker: tracker), at: s0)
+                    try bare._buffer.insert(TrackedElement(2, tracker: tracker), at: s1)
+                    try bare._buffer.insert(TrackedElement(3, tracker: tracker), at: s2)
                 }
                 #expect(tracker.deinitOrder == [1, 2, 3])
             }
@@ -65,7 +65,7 @@
         @Suite
         struct `Buffer.Slab.Inline - Single-Free` {
 
-            final class Ledger: @unchecked Sendable {
+            final class Ledger {
                 private var _counts: [Int: Int] = [:]
             }
 
@@ -80,14 +80,14 @@
             }
 
             @Test
-            func `inline teardown frees each occupied slot exactly once`() {
+            func `inline teardown frees each occupied slot exactly once`() throws {
                 let ledger = Ledger()
                 let n = 6
                 do {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Counted>>.Slab
                         .Inline<8>()
                     for i in 0..<n {
-                        buffer.insert(
+                        try buffer.insert(
                             Counted(i, ledger),
                             at: Index::Index<Bit::Bit>(Ordinal(UInt(i)))
                         )
@@ -99,7 +99,7 @@
             }
 
             @Test
-            func `sparse inline teardown frees only occupied slots, once each`() {
+            func `sparse inline teardown frees only occupied slots, once each`() throws {
                 let ledger = Ledger()
                 do {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Counted>>.Slab
@@ -107,24 +107,24 @@
                     let s0: Index::Index<Bit::Bit> = 0
                     let s4: Index::Index<Bit::Bit> = 4
                     let s7: Index::Index<Bit::Bit> = 7
-                    buffer.insert(Counted(1, ledger), at: s0)
-                    buffer.insert(Counted(2, ledger), at: s4)
-                    buffer.insert(Counted(3, ledger), at: s7)
+                    try buffer.insert(Counted(1, ledger), at: s0)
+                    try buffer.insert(Counted(2, ledger), at: s4)
+                    try buffer.insert(Counted(3, ledger), at: s7)
                 }
                 #expect(ledger.total == 3)
                 #expect(ledger.maxPerID == 1)
             }
 
             @Test
-            func `remove then teardown never double-frees a removed slot`() {
+            func `remove then teardown never double-frees a removed slot`() throws {
                 let ledger = Ledger()
                 do {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Counted>>.Slab
                         .Inline<8>()
                     let s0: Index::Index<Bit::Bit> = 0
                     let s1: Index::Index<Bit::Bit> = 1
-                    buffer.insert(Counted(1, ledger), at: s0)
-                    buffer.insert(Counted(2, ledger), at: s1)
+                    try buffer.insert(Counted(1, ledger), at: s0)
+                    try buffer.insert(Counted(2, ledger), at: s1)
                     _ = buffer.remove(at: s0)
                     #expect(ledger.total == 1)
                     #expect(ledger.maxPerID == 1)
@@ -146,10 +146,10 @@
         @Suite
         struct `Buffer.Slab.Inline bitmap - Release Isolation` {
             @Test
-            func `local Inline bitmap set persists`() {
+            func `local Inline bitmap set persists`() throws {
                 var h = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<8>()
                 let s2: Index::Index<Bit::Bit> = Index::Index<Bit::Bit>(Ordinal(2 as UInt))
-                h.insert(42, at: s2)
+                try h.insert(42, at: s2)
                 #expect(h.isOccupied(at: s2) == true)
                 #expect(h.occupancy == 1)
             }

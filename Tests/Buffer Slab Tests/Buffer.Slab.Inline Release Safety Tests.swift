@@ -14,24 +14,24 @@
         struct `Buffer.Slab.Inline - Release Safety` {
 
             @Test
-            func `insert at a sparse slot keeps its occupancy bit in every build`() {
+            func `insert at a sparse slot keeps its occupancy bit in every build`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<
                     4
                 >()
                 let slot: Index::Index<Bit::Bit> = 2
-                buffer.insert(42, at: slot)
+                try buffer.insert(42, at: slot)
                 #expect(buffer.occupancy == 1)
                 #expect(buffer.isOccupied(at: slot) == true)
 
             }
 
             @Test
-            func `remove at a sparse slot returns the element in every build`() {
+            func `remove at a sparse slot returns the element in every build`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<
                     4
                 >()
                 let slot: Index::Index<Bit::Bit> = 1
-                buffer.insert(10, at: slot)
+                try buffer.insert(10, at: slot)
                 #expect(buffer.remove(at: slot) == 10)
 
             }

@@ -16,12 +16,12 @@
             typealias SmallColumn = Storage<Memory.Allocator<Memory.Small<64>>>.Contiguous<Int>
 
             @Test
-            func `construct, insert, remove, and occupancy-walk a Memory.Small<64> column`() {
+            func `construct, insert, remove, and occupancy-walk a Memory.Small<64> column`() throws {
 
                 var buffer = Buffer<SmallColumn>.Slab(minimumCapacity: 8)
-                buffer.insert(10, at: 0)
-                buffer.insert(20, at: 2)
-                buffer.insert(30, at: 5)
+                try buffer.insert(10, at: 0)
+                try buffer.insert(20, at: 2)
+                try buffer.insert(30, at: 5)
 
                 #expect(buffer.occupancy == 3)
 
@@ -39,18 +39,18 @@
             }
 
             @Test
-            func `clone a Memory.Small<64> column`() {
+            func `clone a Memory.Small<64> column`() throws {
 
                 var original = Buffer<SmallColumn>.Slab(minimumCapacity: 8)
-                original.insert(10, at: 0)
-                original.insert(20, at: 3)
+                try original.insert(10, at: 0)
+                try original.insert(20, at: 3)
 
                 var copy = original.clone()
                 #expect(copy.occupancy == 2)
-                #expect(copy[Index::Index<Bit::Bit>(Ordinal(0 as UInt))] == 10)
-                #expect(copy[Index::Index<Bit::Bit>(Ordinal(3 as UInt))] == 20)
+                #expect(copy.peek(at: Index::Index<Bit::Bit>(Ordinal(0 as UInt))) == 10)
+                #expect(copy.peek(at: Index::Index<Bit::Bit>(Ordinal(3 as UInt))) == 20)
 
-                copy.insert(99, at: 6)
+                try copy.insert(99, at: 6)
                 #expect(original.isOccupied(at: 6) == false)
                 #expect(original.occupancy == 2)
             }

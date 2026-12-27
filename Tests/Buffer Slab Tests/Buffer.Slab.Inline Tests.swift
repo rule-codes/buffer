@@ -17,7 +17,7 @@
             func `insert and remove at specific slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<4>()
                 let slot: Index::Index<Bit::Bit> = 2
-                buffer.insert(42, at: slot)
+                try buffer.insert(42, at: slot)
                 #expect(buffer.isOccupied(at: slot) == true)
                 #expect(buffer.occupancy == 1)
 
@@ -33,9 +33,9 @@
                 let s0: Index::Index<Bit::Bit> = 0
                 let s2: Index::Index<Bit::Bit> = 2
                 let s3: Index::Index<Bit::Bit> = 3
-                buffer.insert(10, at: s0)
-                buffer.insert(20, at: s2)
-                buffer.insert(30, at: s3)
+                try buffer.insert(10, at: s0)
+                try buffer.insert(20, at: s2)
+                try buffer.insert(30, at: s3)
 
                 #expect(buffer.occupancy == 3)
                 #expect(buffer.isOccupied(at: s0) == true)
@@ -48,9 +48,9 @@
             func `slot reuse after removal`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<4>()
                 let slot: Index::Index<Bit::Bit> = 1
-                buffer.insert(10, at: slot)
+                try buffer.insert(10, at: slot)
                 _ = buffer.remove(at: slot)
-                buffer.insert(20, at: slot)
+                try buffer.insert(20, at: slot)
                 #expect(buffer.remove(at: slot) == 20)
             }
 
@@ -59,8 +59,8 @@
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<4>()
                 let s0: Index::Index<Bit::Bit> = 0
                 let s1: Index::Index<Bit::Bit> = 1
-                buffer.insert(10, at: s0)
-                buffer.insert(20, at: s1)
+                try buffer.insert(10, at: s0)
+                try buffer.insert(20, at: s1)
 
                 let vacant = buffer.vacancy()
                 #expect(vacant == 2)
@@ -73,10 +73,10 @@
                 let s1: Index::Index<Bit::Bit> = 1
                 let s2: Index::Index<Bit::Bit> = 2
                 let s3: Index::Index<Bit::Bit> = 3
-                buffer.insert(10, at: s0)
-                buffer.insert(20, at: s1)
-                buffer.insert(30, at: s2)
-                buffer.insert(40, at: s3)
+                try buffer.insert(10, at: s0)
+                try buffer.insert(20, at: s1)
+                try buffer.insert(30, at: s2)
+                try buffer.insert(40, at: s3)
                 #expect(buffer.isFull == true)
 
                 let vacant = buffer.vacancy()
@@ -108,7 +108,7 @@
             func `peek reads without removing (Copyable)`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Inline<8>()
                 let slot: Index::Index<Bit::Bit> = 3
-                buffer.insert(42, at: slot)
+                try buffer.insert(42, at: slot)
                 #expect(buffer.peek(at: slot) == 42)
                 #expect(buffer.isOccupied(at: slot) == true)
             }

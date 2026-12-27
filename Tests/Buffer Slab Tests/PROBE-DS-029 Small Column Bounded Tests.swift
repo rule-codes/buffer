@@ -14,12 +14,12 @@
             typealias SmallColumn = Storage<Memory.Allocator<Memory.Small<64>>>.Contiguous<Int>
 
             @Test
-            func `construct, insert, remove, and occupancy-walk a Memory.Small<64> bounded column`() {
+            func `construct, insert, remove, and occupancy-walk a Memory.Small<64> bounded column`() throws {
 
                 var buffer = Buffer<SmallColumn>.Slab.Bounded(minimumCapacity: 8)
-                buffer.insert(10, at: 0)
-                buffer.insert(20, at: 2)
-                buffer.insert(30, at: 5)
+                try buffer.insert(10, at: 0)
+                try buffer.insert(20, at: 2)
+                try buffer.insert(30, at: 5)
 
                 #expect(buffer.occupancy == 3)
 

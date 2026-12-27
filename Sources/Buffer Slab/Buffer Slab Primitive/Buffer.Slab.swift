@@ -1,7 +1,6 @@
 #if Slab
     import Affine
     public import Bit_Vector
-    import Growth
     public import Index
     public import Memory
     import Ordinal
@@ -13,122 +12,80 @@
         public struct Slab: ~Copyable {
 
             @usableFromInline
-            internal var box: Box
+            internal var bitmap: Bit.Vector.Bounded
+
+            @usableFromInline
+            internal var storage: S
 
             @inlinable
-            package init(header: Header, storage: consuming S) {
-                self.box = Box(header: header, storage: storage)
+            internal init(bitmap: Bit.Vector.Bounded, storage: consuming S) {
+                self.bitmap = bitmap
+                self.storage = storage
+            }
+
+            @inlinable
+            internal init(storage: consuming S) {
+                let bitmap = Bit.Vector.Bounded(count: storage.capacity.retag(Bit.self))
+                self.init(bitmap: bitmap, storage: storage)
+            }
+
+            deinit {
+                var storage = self.storage
+                bitmap.ones.forEach { slot in
+                    _ = storage.move(at: slot.retag(S.Element.self))
+                }
             }
         }
     }
 
-    extension Buffer.Slab where S: ~Copyable {
-    }
-
-    extension Buffer.Slab where S: ~Copyable {
-
-        @usableFromInline
-        internal var header: Header {
-            @inlinable _read { yield box.header }
-        }
-
-        @usableFromInline
-        internal var storage: S {
-            @inlinable _read { yield box.storage }
-        }
-    }
-
-    // SAFETY: the buffer is ~Copyable and owns its box alone, so the box is never reached from two threads.
-    extension Buffer.Slab: @unchecked Sendable where S: Sendable {}
+    extension Buffer.Slab: Sendable where S: Sendable & ~Copyable {}
 
     extension Buffer.Slab where S: ~Copyable {
 
         @inlinable
-        public static func insert(
+        public var capacity: Tagged<Bit, Cardinal> { bitmap.count }
+
+        @inlinable
+        public func isOccupied(at slot: Index::Index<Bit::Bit>) -> Bool {
+            slot < bitmap.count && bitmap[slot]
+        }
+
+        @inlinable
+        public mutating func insert(
             _ element: consuming S.Element,
-            at slot: Index::Index<Bit::Bit>,
-            header: inout Header,
-            storage: inout S
-        ) {
-            precondition(!header.bitmap[slot], "insert at an occupied slot")
+            at slot: Index::Index<Bit::Bit>
+        ) throws(Self.Error) {
+            guard slot < bitmap.count else { throw .bounds }
+            guard !bitmap[slot] else { throw .occupied }
             storage.initialize(at: slot.retag(S.Element.self), to: consume element)
-            header.bitmap[slot] = true
+            bitmap[slot] = true
         }
 
         @inlinable
-        public static func remove(
-            at slot: Index::Index<Bit::Bit>,
-            header: inout Header,
-            storage: inout S
-        ) -> S.Element {
-            precondition(header.bitmap[slot], "remove at a vacant slot")
-            let element = storage.move(at: slot.retag(S.Element.self))
-            header.bitmap[slot] = false
-            return element
+        public mutating func remove(at slot: Index::Index<Bit::Bit>) -> S.Element? {
+            guard slot < bitmap.count, bitmap[slot] else { return nil }
+            bitmap[slot] = false
+            return storage.move(at: slot.retag(S.Element.self))
         }
 
         @inlinable
-        public static func update(
+        public mutating func update(
             at slot: Index::Index<Bit::Bit>,
-            with element: consuming S.Element,
-            header: borrowing Header,
-            storage: inout S
-        ) -> S.Element {
-            precondition(header.bitmap[slot], "update at a vacant slot")
-            let storageIndex = slot.retag(S.Element.self)
-            let old = storage.move(at: storageIndex)
-            storage.initialize(at: storageIndex, to: consume element)
+            with element: consuming S.Element
+        ) throws(Self.Error) -> S.Element {
+            guard isOccupied(at: slot) else { throw .vacant }
+            let old = storage.move(at: slot.retag(S.Element.self))
+            storage.initialize(at: slot.retag(S.Element.self), to: consume element)
             return old
         }
 
         @inlinable
-        public static func forEach(
-            header: borrowing Header,
-            storage: borrowing S,
-            _ body: (Index<S.Element>) -> Void
-        ) {
-            header.bitmap.ones.forEach { bitIndex in
-                body(bitIndex.retag(S.Element.self))
-            }
-        }
-
-        @inlinable
-        public static func vacancy(
-            header: borrowing Header
-        ) -> Index::Index<Bit::Bit>? {
-            header.vacancy(maximum: header.bitmap.capacity.maximum)
-        }
-
-        @inlinable
-        public static func deinitialize(
-            header: inout Header,
-            storage: inout S
-        ) {
-            header.bitmap.ones.forEach { bitIndex in
-
-                _ = storage.move(at: bitIndex.retag(S.Element.self))
-                header.bitmap[bitIndex] = false
-            }
-        }
-
-    }
-
-    extension Buffer.Slab where S: ~Copyable {
-
-        @inlinable
-        public var capacity: Tagged<Bit, Cardinal> {
-            header.bitmap.capacity.maximum
-        }
-    }
-
-    extension Buffer.Slab where S: ~Copyable {
-
-        @inlinable
-        public subscript(slot: Index::Index<Bit::Bit>) -> S.Element {
-            _read {
-                precondition(header.bitmap[slot], "read at a vacant slot")
-                yield storage[slot.retag(S.Element.self)]
-            }
+        public func withElement<R>(
+            at slot: Index::Index<Bit::Bit>,
+            _ body: (borrowing S.Element) -> R
+        ) throws(Self.Error) -> R {
+            guard isOccupied(at: slot) else { throw .vacant }
+            return body(storage[slot.retag(S.Element.self)])
         }
     }
 
@@ -147,14 +104,11 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            let capacity = storage.capacity
-            var fresh = S.create(minimumCapacity: capacity)
-            header.bitmap.ones.forEach { bitIndex in
-                let index = bitIndex.retag(E.self)
-                let element = storage[index]
-                fresh.initialize(at: index, to: element)
+            var fresh = S.create(minimumCapacity: storage.capacity)
+            occupied.forEach { slot in
+                fresh.initialize(at: slot.retag(E.self), to: storage[slot.retag(E.self)])
             }
-            return Self(header: header, storage: fresh)
+            return Self(bitmap: bitmap, storage: fresh)
         }
     }
 #endif

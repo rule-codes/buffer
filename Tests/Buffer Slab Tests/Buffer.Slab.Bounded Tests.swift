@@ -14,12 +14,12 @@
         struct `Buffer.Slab.Bounded` {
 
             @Test
-            func `insert and remove at specific slots`() {
+            func `insert and remove at specific slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
                     minimumCapacity: 8
                 )
                 let slot: Index::Index<Bit::Bit> = 3
-                buffer.insert(42, at: slot)
+                try buffer.insert(42, at: slot)
                 #expect(buffer.isOccupied(at: slot) == true)
                 #expect(buffer.occupancy == 1)
 
@@ -30,13 +30,13 @@
             }
 
             @Test
-            func `sparse occupancy — non-contiguous slots`() {
+            func `sparse occupancy — non-contiguous slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
                     minimumCapacity: 8
                 )
-                buffer.insert(10, at: 0)
-                buffer.insert(20, at: 3)
-                buffer.insert(30, at: 7)
+                try buffer.insert(10, at: 0)
+                try buffer.insert(20, at: 3)
+                try buffer.insert(30, at: 7)
 
                 #expect(buffer.occupancy == 3)
                 #expect(buffer.isOccupied(at: 0) == true)
@@ -46,24 +46,24 @@
             }
 
             @Test
-            func `slot reuse after removal`() {
+            func `slot reuse after removal`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
                     minimumCapacity: 4
                 )
                 let slot: Index::Index<Bit::Bit> = 1
-                buffer.insert(10, at: slot)
+                try buffer.insert(10, at: slot)
                 _ = buffer.remove(at: slot)
-                buffer.insert(20, at: slot)
+                try buffer.insert(20, at: slot)
                 #expect(buffer.remove(at: slot) == 20)
             }
 
             @Test
-            func `firstVacant finds available slot`() {
+            func `firstVacant finds available slot`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
                     minimumCapacity: 4
                 )
-                buffer.insert(10, at: 0)
-                buffer.insert(20, at: 1)
+                try buffer.insert(10, at: 0)
+                try buffer.insert(20, at: 1)
 
                 let vacant = buffer.vacancy()
                 #expect(vacant == 2)
@@ -89,25 +89,25 @@
             }
 
             @Test
-            func `peek reads without removing (Copyable)`() {
+            func `peek reads without removing (Copyable)`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
                     minimumCapacity: 8
                 )
                 let slot: Index::Index<Bit::Bit> = 5
-                buffer.insert(42, at: slot)
+                try buffer.insert(42, at: slot)
                 #expect(buffer.peek(at: slot) == 42)
                 #expect(buffer.isOccupied(at: slot) == true)
             }
 
             @Test
-            func `deinit cleans up occupied slots`() {
+            func `deinit cleans up occupied slots`() throws {
 
                 var buffer: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded? =
                     Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
                         minimumCapacity: 4
                     )
-                buffer!.insert(10, at: 0)
-                buffer!.insert(20, at: 2)
+                try buffer!.insert(10, at: 0)
+                try buffer!.insert(20, at: 2)
                 buffer = nil
 
             }

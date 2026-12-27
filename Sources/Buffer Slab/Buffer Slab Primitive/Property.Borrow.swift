@@ -18,7 +18,7 @@
             Tag == Sequence.ForEach,
             Base == Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Element>>.Slab
         {
-            base.value.header.bitmap.ones.forEach(body)
+            base.value.occupied.forEach(body)
         }
 
         @inlinable
@@ -29,7 +29,7 @@
             Tag == Sequence.ForEach,
             Base == Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Element>>.Slab.Bounded
         {
-            base.value.header.bitmap.ones.forEach(body)
+            base.value.occupied.forEach(body)
         }
     }
 #endif

@@ -8,94 +8,103 @@
 
     extension Buffer.Slab.Inline where S: ~Copyable {
 
-        @usableFromInline
-        static var _slotLimit: Index::Index<Bit::Bit> {
-            Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(wordCount))).map(Ordinal.init)
+        @inlinable
+        public var occupancy: Tagged<Bit, Cardinal> {
+            var occupancy: UInt = 0
+            for position in slots.indices {
+                switch slots[position] {
+                case .some: occupancy &+= 1
+                case .none: break
+                }
+            }
+            return Tagged<Bit, Cardinal>(_unchecked: Cardinal(occupancy))
         }
 
         @inlinable
-        public init() {
-            self.init(
-                header: .init(),
-                storage: Store.Inline<S.Element, wordCount>()
-            )
-        }
+        public var count: Tagged<S.Element, Cardinal> { occupancy.retag(S.Element.self) }
 
         @inlinable
-        public var occupancy: Tagged<Bit, Cardinal> { box.occupancy }
+        public var isEmpty: Bool { occupancy == .zero }
 
         @inlinable
-        public var count: Tagged<S.Element, Cardinal> { box.occupancy.retag(S.Element.self) }
-
-        @inlinable
-        public var isEmpty: Bool { box.isEmpty }
-
-        @inlinable
-        public var isFull: Bool {
-            box.isFull(capacity: Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(wordCount))))
-        }
+        public var isFull: Bool { vacancy() == nil }
 
         @inlinable
         public func isOccupied(at slot: Index::Index<Bit::Bit>) -> Bool {
-            guard slot < Self._slotLimit else { return false }
-            return box.isOccupied(at: slot)
+            let position = Int(bitPattern: slot)
+            guard position >= 0, position < slots.count else { return false }
+            switch slots[position] {
+            case .some: return true
+            case .none: return false
+            }
         }
 
         @inlinable
         public mutating func insert(
             _ element: consuming S.Element,
             at slot: Index::Index<Bit::Bit>
-        ) {
-            precondition(slot < Self._slotLimit, "slot exceeds wordCount")
-            box.insert(consume element, at: slot)
+        ) throws(Self.Error) {
+            let position = Int(bitPattern: slot)
+            guard position >= 0, position < slots.count else { throw .bounds }
+            guard !isOccupied(at: slot) else { throw .occupied }
+            slots[position] = consume element
         }
 
         @inlinable
-        public mutating func remove(at slot: Index::Index<Bit::Bit>) -> S.Element {
-            precondition(slot < Self._slotLimit, "slot exceeds wordCount")
-            return box.remove(at: slot)
+        public mutating func remove(at slot: Index::Index<Bit::Bit>) -> S.Element? {
+            let position = Int(bitPattern: slot)
+            guard position >= 0, position < slots.count else { return nil }
+            return slots[position].take()
         }
 
         @inlinable
         public mutating func update(
             at slot: Index::Index<Bit::Bit>,
             with element: consuming S.Element
-        ) -> S.Element {
-            precondition(slot < Self._slotLimit, "slot exceeds wordCount")
-            return box.update(at: slot, with: consume element)
+        ) throws(Self.Error) -> S.Element {
+            let position = Int(bitPattern: slot)
+            guard position >= 0, position < slots.count,
+                let old = slots[position].take()
+            else { throw .vacant }
+            slots[position] = consume element
+            return old
         }
 
         @inlinable
         public func vacancy() -> Index::Index<Bit::Bit>? {
-            guard
-                let slot = box.vacancy(
-                    maximum: Tagged<Bit, Cardinal>(_unchecked: Cardinal(UInt(wordCount)))
-                )
-            else { return nil }
-
-            return slot
+            for position in slots.indices {
+                switch slots[position] {
+                case .some: continue
+                case .none: return Index::Index<Bit::Bit>(Ordinal(UInt(position)))
+                }
+            }
+            return nil
         }
 
         @inlinable
         public mutating func removeAll() {
-            box.removeAll()
+            drain { _ in }
         }
     }
 
     extension Buffer.Slab.Inline where S: ~Copyable, S.Element: Copyable {
 
         @inlinable
-        public func peek(at slot: Index::Index<Bit::Bit>) -> S.Element {
-            precondition(slot < Self._slotLimit, "slot exceeds wordCount")
-            return box.peek(at: slot)
+        public func peek(at slot: Index::Index<Bit::Bit>) -> S.Element? {
+            let position = Int(bitPattern: slot)
+            guard position >= 0, position < slots.count else { return nil }
+            return slots[position]
         }
-    }
-
-    extension Buffer.Slab.Inline where S: ~Copyable {
 
         @inlinable
-        package func _occupiedElements() -> [S.Element] where S.Element: Copyable {
-            box.occupiedElements(maximum: wordCount)
+        internal func elements() -> [S.Element] {
+            var elements: [S.Element] = []
+            for position in slots.indices {
+                if let element = slots[position] {
+                    elements.append(element)
+                }
+            }
+            return elements
         }
     }
 
@@ -103,7 +112,11 @@
 
         @inlinable
         public mutating func drain(_ body: (consuming S.Element) -> Void) {
-            box.drain(body)
+            for position in slots.indices {
+                if let element = slots[position].take() {
+                    body(element)
+                }
+            }
         }
     }
 

@@ -18,9 +18,6 @@
     >.Slots
 
     extension Allocations {
-        // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
-        nonisolated(unsafe) private static var slots = Slots(capacity: 4, metadataInitial: 0)
-
         @Test
         func `Slots init by hand`() {
             Self.record("Buffer.Slots.init(capacity:metadataInitial:)", expected: 2) {
@@ -37,92 +34,124 @@
 
         @Test
         func `Slots capacity by hand`() {
-            Self.record("Buffer.Slots.capacity", expected: 0) { Benchmark.consume(Self.slots.capacity) }
+            let slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.capacity", expected: 0) { Benchmark.consume(slots.capacity) }
         }
 
         @Test
         func `Slots clone by hand`() {
-            Self.record("Buffer.Slots.clone()", expected: 2) { Benchmark.consume(Self.slots.clone().capacity) }
+            let slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.clone()", expected: 2) { Benchmark.consume(slots.clone().capacity) }
         }
 
         @Test
         func `Slots metadata by hand`() {
-            Self.record("Buffer.Slots.subscript(metadata:)", expected: 0) {
-                Self.slots[metadata: 1] = 1
-                Benchmark.consume(Self.slots[metadata: 1])
-                Self.slots[metadata: 1] = 0
+            var slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.metadata(at:)", expected: 0) {
+                do { try slots.set(metadata: 1, at: 1) } catch {}
+                do { Benchmark.consume(try slots.metadata(at: 1)) } catch {}
+                do { try slots.set(metadata: 0, at: 1) } catch {}
             }
         }
 
         @Test
         func `Slots initialize by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
             Self.record("Buffer.Slots.initialize(to:at:)", expected: 0) {
-                Self.slots.initialize(to: 5, at: 0)
-                Benchmark.consume(Self.slots.move(at: 0))
+                do { try slots.initialize(to: 5, at: 0) } catch {}
+                do { Benchmark.consume(try slots.move(at: 0)) } catch {}
             }
         }
 
         @Test
         func `Slots move by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
             Self.record("Buffer.Slots.move(at:)", expected: 0) {
-                Self.slots.initialize(to: 6, at: 0)
-                Benchmark.consume(Self.slots.move(at: 0))
+                do { try slots.initialize(to: 6, at: 0) } catch {}
+                do { Benchmark.consume(try slots.move(at: 0)) } catch {}
             }
         }
 
         @Test
         func `Slots payload by hand`() {
-            Self.record("Buffer.Slots.subscript(payload:)", expected: 0) {
-                Self.slots.initialize(to: 7, at: 0)
-                Benchmark.consume(Self.slots[payload: 0])
-                Self.slots.deinitialize(at: 0)
+            var slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.payload(at:)", expected: 0) {
+                do { try slots.initialize(to: 7, at: 0) } catch {}
+                do { Benchmark.consume(try slots.payload(at: 0)) } catch {}
+                do { try slots.deinitialize(at: 0) } catch {}
             }
         }
 
         @Test
         func `Slots deinitialize by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
             Self.record("Buffer.Slots.deinitialize(at:)", expected: 0) {
-                Self.slots.initialize(to: 8, at: 0)
-                Self.slots.deinitialize(at: 0)
+                do { try slots.initialize(to: 8, at: 0) } catch {}
+                do { try slots.deinitialize(at: 0) } catch {}
             }
         }
 
         @Test
         func `Slots deinitialize where by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
             Self.record("Buffer.Slots.deinitialize(where:)", expected: 0) {
-                Self.slots.initialize(to: 9, at: 0)
-                Self.slots[metadata: 0] = 1
-                Self.slots.deinitialize(where: { (flag: UInt8) in flag == 1 })
-                Self.slots[metadata: 0] = 0
+                do { try slots.initialize(to: 9, at: 0) } catch {}
+                do { try slots.set(metadata: 1, at: 0) } catch {}
+                slots.deinitialize(where: { (flag: UInt8) in flag == 1 })
+                do { try slots.set(metadata: 0, at: 0) } catch {}
             }
         }
 
         @Test
         func `Slots fill metadata by hand`() {
-            Self.record("Buffer.Slots.fill(metadata:)", expected: 0) { Self.slots.fill(metadata: 0) }
+            var slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.fill(metadata:)", expected: 0) { slots.fill(metadata: 0) }
         }
 
         @Test
         func `Slots fill payload by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
             Self.record("Buffer.Slots.fill(payload:)", expected: 0) {
-                Self.slots.fill(payload: 1)
-                Self.slots.deinitialize(where: { (_: UInt8) in true })
+                slots.fill(payload: 1)
+                slots.deinitialize(where: { (_: UInt8) in true })
             }
         }
 
         @Test
         func `Slots unsafe pointer by hand`() {
-            Self.record("Buffer.Slots.withUnsafePointer(_:)", expected: 0) {
-                Benchmark.consume(unsafe Self.slots.withUnsafePointer { (pointer: UnsafePointer<UInt8>) in unsafe pointer[0] })
+            let slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.withUnsafeBufferPointer(_:)", expected: 0) {
+                Benchmark.consume(unsafe slots.withUnsafeBufferPointer { (pointer: UnsafeBufferPointer<UInt8>) in unsafe pointer[0] })
             }
         }
 
         @Test
         func `Slots unsafe mutable pointer by hand`() {
-            Self.record("Buffer.Slots.withUnsafeMutablePointer(_:)", expected: 0) {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.withUnsafeMutableBufferPointer(_:)", expected: 0) {
                 Benchmark.consume(
-                    unsafe Self.slots.withUnsafeMutablePointer { (pointer: UnsafeMutablePointer<UInt8>) in unsafe pointer[0] }
+                    unsafe slots.withUnsafeMutableBufferPointer { (pointer: UnsafeMutableBufferPointer<UInt8>) in unsafe pointer[0] }
                 )
+            }
+        }
+
+        @Test
+        func `Slots set by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
+            Self.record("Buffer.Slots.set(metadata:at:)", expected: 0) {
+                do { try slots.set(metadata: 1, at: 1) } catch {}
+            }
+            Self.record("Buffer.Slots.set(payload:at:)", expected: 0) {
+                do { try slots.set(payload: 1, at: 1) } catch {}
+            }
+        }
+
+        @Test
+        func `Slots payloads by hand`() {
+            var slots = Slots(capacity: 4, metadataInitial: 0)
+            slots.fill(payload: 1)
+            Self.record("Buffer.Slots.payloads(_:)", expected: 0) {
+                Benchmark.consume(unsafe slots.payloads { (pointer: UnsafeMutableBufferPointer<Int>) in unsafe pointer[0] })
             }
         }
     }

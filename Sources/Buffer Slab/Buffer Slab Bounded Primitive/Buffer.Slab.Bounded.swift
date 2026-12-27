@@ -1,9 +1,7 @@
 #if Slab
     import Affine
-    import Bit_Vector
-    import Index
+    public import Bit_Vector
     import Ordinal
-    import Storage
 
     extension Buffer.Slab where S: ~Copyable {
 
@@ -11,34 +9,22 @@
         public struct Bounded: ~Copyable {
 
             @usableFromInline
-            internal var box: Box
+            internal var slab: Buffer.Slab
 
             @inlinable
-            package init(
-                header: Header,
-                storage: consuming S
-            ) {
-                self.box = Box(header: header, storage: storage)
+            internal init(slab: consuming Buffer.Slab) {
+                self.slab = slab
             }
         }
     }
 
-    extension Buffer.Slab.Bounded where S: ~Copyable {
-    }
+    extension Buffer.Slab.Bounded: Sendable where S: Sendable & ~Copyable {}
 
     extension Buffer.Slab.Bounded where S: ~Copyable {
 
-        @usableFromInline
-        internal var header: Buffer.Slab.Header {
-            @inlinable _read { yield box.header }
-        }
+        public typealias Error = Buffer.Slab.Error
 
         @usableFromInline
-        internal var storage: S {
-            @inlinable _read { yield box.storage }
-        }
+        internal var occupied: Bit.Vector.Ones.Bounded { slab.occupied }
     }
-
-    // SAFETY: the buffer is ~Copyable and owns its box alone, so the box is never reached from two threads.
-    extension Buffer.Slab.Bounded: @unchecked Sendable where S: Sendable {}
 #endif

@@ -15,9 +15,15 @@
     extension Buffer.Slots where S: ~Copyable, S.Element: Copyable {
 
         @inlinable
-        public subscript(payload slot: Index<S.Element>) -> S.Element {
-            get { storage[slot] }
-            set { storage[slot] = newValue }
+        public func payload(at slot: Index<S.Element>) throws(Self.Error) -> S.Element {
+            guard slot < storage.capacity else { throw .bounds }
+            return storage[slot]
+        }
+
+        @inlinable
+        public mutating func set(payload value: S.Element, at slot: Index<S.Element>) throws(Self.Error) {
+            guard slot < storage.capacity else { throw .bounds }
+            storage[slot] = value
         }
     }
 

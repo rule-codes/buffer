@@ -112,17 +112,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Buffer.Slab` (struct)
 - `Buffer.Slab.Bounded` (struct)
-- `Buffer.Slab.Bounded.Error` (enum)
-- `Buffer.Slab.Header` (struct)
-- `Buffer.Slab.Header.Static` (struct)
+- `Buffer.Slab.Bounded.Error` (typealias)
+- `Buffer.Slab.Error` (enum)
 - `Buffer.Slab.Inline` (struct)
-- `Buffer.Slab.Inline.Error` (enum)
+- `Buffer.Slab.Inline.Error` (typealias)
 - `Buffer.Slab.Inline.IterableIterator` (typealias)
 - `Buffer.Slab.Small` (struct)
+- `Buffer.Slab.Small.Error` (typealias)
 
 ### Buffer_Slots
 
 - `Buffer.Slots` (struct)
+- `Buffer.Slots.Error` (enum)
 - `Buffer.Slots.Header` (struct)
 
 ### Buffer_Test_Support

@@ -10,9 +10,8 @@
         public init(_ elements: [S.Element]) throws(Self.Error) {
             guard elements.count <= wordCount else { throw .capacityExceeded }
             var buffer = Self()
-            for (i, element) in elements.enumerated() {
-                let slot = Index::Index<Bit::Bit>(Ordinal(UInt(i)))
-                buffer.insert(element, at: slot)
+            for (position, element) in elements.enumerated() {
+                try buffer.insert(element, at: Index::Index<Bit::Bit>(Ordinal(UInt(position))))
             }
             self = buffer
         }
@@ -21,7 +20,7 @@
     extension Buffer.Slab.Inline: Iterable where S: ~Copyable, S.Element: Copyable {
 
         public borrowing func makeIterator() -> [S.Element].Iterator {
-            _occupiedElements().makeIterator()
+            elements().makeIterator()
         }
 
         @_implements(Iterable,Iterator)
@@ -30,8 +29,9 @@
         >
 
         @_implements(Iterable,makeIterator())
+        @_lifetime(immortal)
         public borrowing func iterableMakeIterator() -> IterableIterator {
-            IterableIterator(Iterator::Iterator.Standard(_occupiedElements().makeIterator()))
+            IterableIterator(Iterator::Iterator.Standard(elements().makeIterator()))
         }
     }
 #endif

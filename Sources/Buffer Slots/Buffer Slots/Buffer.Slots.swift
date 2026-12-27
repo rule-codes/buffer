@@ -36,15 +36,27 @@
     extension Buffer.Slots where S: ~Copyable {
 
         @inlinable
-        public subscript<M, E: ~Copyable>(metadata slot: Index<E>) -> M
+        public func metadata<M, E: ~Copyable>(at slot: Index<E>) throws(Self.Error) -> M
         where
             S == Store.Split<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            get { storage.lanes[slot.retag(M.self)] }
-            set { storage.lanes[slot.retag(M.self)] = newValue }
+            guard slot.retag(M.self) < storage.lanes.capacity else { throw .bounds }
+            return storage.lanes[slot.retag(M.self)]
+        }
+
+        @inlinable
+        public mutating func set<M, E: ~Copyable>(metadata value: M, at slot: Index<E>) throws(Self.Error)
+        where
+            S == Store.Split<
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
+                Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
+            >
+        {
+            guard slot.retag(M.self) < storage.lanes.capacity else { throw .bounds }
+            storage.lanes[slot.retag(M.self)] = value
         }
     }
 
@@ -54,36 +66,38 @@
         public mutating func initialize<M: BitwiseCopyable, E: ~Copyable>(
             to value: consuming E,
             at slot: Index<E>
-        )
+        ) throws(Self.Error)
         where
             S == Store.Split<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
+            guard slot < storage.elements.capacity else { throw .bounds }
             storage.initialize(at: slot, to: value)
         }
 
         @inlinable
-        public mutating func move<M: BitwiseCopyable, E: ~Copyable>(at slot: Index<E>) -> E
+        public mutating func move<M: BitwiseCopyable, E: ~Copyable>(at slot: Index<E>) throws(Self.Error) -> E
         where
             S == Store.Split<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
+            guard slot < storage.elements.capacity else { throw .bounds }
             return storage.move(at: slot)
         }
 
         @inlinable
-        public mutating func deinitialize<M: BitwiseCopyable, E: ~Copyable>(at slot: Index<E>)
+        public mutating func deinitialize<M: BitwiseCopyable, E: ~Copyable>(at slot: Index<E>) throws(Self.Error)
         where
             S == Store.Split<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            _ = storage.move(at: slot)
+            _ = try move(at: slot)
         }
     }
 
@@ -97,8 +111,7 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            var lanes = storage.lanes.mutableSpan(count: header.capacity.retag(M.self))
-            lanes.update(repeating: value)
+            storage.lanes.fill(with: value)
         }
 
         @inlinable
@@ -124,8 +137,8 @@
 
         @inlinable
         @unsafe
-        public func withUnsafePointer<M: BitwiseCopyable, E: ~Copyable, R, Failure: Swift::Error>(
-            _ body: (UnsafePointer<M>) throws(Failure) -> R
+        public func withUnsafeBufferPointer<M: BitwiseCopyable, E: ~Copyable, R, Failure: Swift::Error>(
+            _ body: (UnsafeBufferPointer<M>) throws(Failure) -> R
         ) throws(Failure) -> R
         where
             S == Store.Split<
@@ -134,13 +147,9 @@
             >
         {
             func read(_ lanes: borrowing Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>) throws(Failure) -> R {
-                let span = lanes.span(count: lanes.capacity)
+                let span = lanes.span(count: header.capacity.retag(M.self))
                 return try span.withUnsafeBufferPointer { buffer throws(Failure) -> R in
-
-                    guard let base = buffer.baseAddress else {
-                        preconditionFailure("Metadata lane span is non-empty and has a base address")
-                    }
-                    return try unsafe body(base)
+                    try unsafe body(buffer)
                 }
             }
             return try read(storage.lanes)
@@ -148,13 +157,13 @@
 
         @inlinable
         @unsafe
-        public mutating func withUnsafeMutablePointer<
+        public mutating func withUnsafeMutableBufferPointer<
             M: BitwiseCopyable,
             E: ~Copyable,
             R,
             Failure: Swift::Error
         >(
-            _ body: (UnsafeMutablePointer<M>) throws(Failure) -> R
+            _ body: (UnsafeMutableBufferPointer<M>) throws(Failure) -> R
         ) throws(Failure) -> R
         where
             S == Store.Split<
@@ -162,17 +171,10 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            func write(_ lanes: inout Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>) throws(Failure) -> R {
-                var span = lanes.mutableSpan(count: lanes.capacity)
-                return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
-
-                    guard let base = buffer.baseAddress else {
-                        preconditionFailure("Metadata lane span is non-empty and has a base address")
-                    }
-                    return try unsafe body(base)
-                }
+            var span = storage.lanes.mutableSpan(count: header.capacity.retag(M.self))
+            return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
+                try unsafe body(buffer)
             }
-            return try write(&storage.lanes)
         }
 
         @inlinable
@@ -183,7 +185,7 @@
             R,
             Failure: Swift::Error
         >(
-            _ body: (UnsafeMutablePointer<E>) throws(Failure) -> R
+            _ body: (UnsafeMutableBufferPointer<E>) throws(Failure) -> R
         ) throws(Failure) -> R
         where
             S == Store.Split<
@@ -191,17 +193,10 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            func write(_ elements: inout Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>) throws(Failure) -> R {
-                var span = elements.mutableSpan(count: elements.capacity)
-                return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
-
-                    guard let base = buffer.baseAddress else {
-                        preconditionFailure("Payload lane span is non-empty and has a base address")
-                    }
-                    return try unsafe body(base)
-                }
+            var span = storage.elements.mutableSpan(count: header.capacity)
+            return try span.withUnsafeMutableBufferPointer { buffer throws(Failure) -> R in
+                try unsafe body(buffer)
             }
-            return try write(&storage.elements)
         }
 
     }

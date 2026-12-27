@@ -45,104 +45,104 @@
         }
 
         @Test
-        func `the payload pointer reads and writes the payload slots`() {
+        func `the payload pointer reads and writes the payload slots`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             buffer.fill(payload: 7)
-            unsafe buffer.payloads { (payloads: UnsafeMutablePointer<Int>) in
+            unsafe buffer.payloads { (payloads: UnsafeMutableBufferPointer<Int>) in
                 unsafe payloads[2] += 1
             }
-            #expect(buffer[payload: slot(2)] == 8)
-            #expect(buffer[payload: slot(3)] == 7)
+            #expect(try buffer.payload(at: slot(2)) == 8)
+            #expect(try buffer.payload(at: slot(3)) == 7)
         }
 
         @Test
-        func `metadata subscript reads initial value`() {
+        func `metadata subscript reads initial value`() throws {
             let buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            #expect(buffer[metadata: slot(0)] == 0x80)
+            #expect(try buffer.metadata(at: slot(0)) == 0x80)
         }
 
         @Test
-        func `metadata subscript writes and reads back`() {
+        func `metadata subscript writes and reads back`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer[metadata: slot(2)] = 0x42
-            #expect(buffer[metadata: slot(2)] == 0x42)
+            try buffer.set(metadata: 0x42, at: slot(2))
+            #expect(try buffer.metadata(at: slot(2)) == 0x42)
         }
 
         @Test
-        func `initialize and move round-trips element`() {
+        func `initialize and move round-trips element`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer.initialize(to: 99, at: slot(1))
-            let value = buffer.move(at: slot(1))
+            try buffer.initialize(to: 99, at: slot(1))
+            let value = try buffer.move(at: slot(1))
             #expect(value == 99)
         }
 
         @Test
-        func `initialize and deinitialize does not crash`() {
+        func `initialize and deinitialize does not crash`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer.initialize(to: 42, at: slot(0))
-            buffer.deinitialize(at: slot(0))
+            try buffer.initialize(to: 42, at: slot(0))
+            try buffer.deinitialize(at: slot(0))
         }
 
         @Test
-        func `payload subscript reads initialized element`() {
+        func `payload subscript reads initialized element`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer.initialize(to: 77, at: slot(2))
-            #expect(buffer[payload: slot(2)] == 77)
-            buffer.deinitialize(at: slot(2))
+            try buffer.initialize(to: 77, at: slot(2))
+            #expect(try buffer.payload(at: slot(2)) == 77)
+            try buffer.deinitialize(at: slot(2))
         }
 
         @Test
-        func `payload subscript overwrites element`() {
+        func `payload subscript overwrites element`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer.initialize(to: 10, at: slot(1))
-            buffer[payload: slot(1)] = 20
-            #expect(buffer[payload: slot(1)] == 20)
-            buffer.deinitialize(at: slot(1))
+            try buffer.initialize(to: 10, at: slot(1))
+            try buffer.set(payload: 20, at: slot(1))
+            #expect(try buffer.payload(at: slot(1)) == 20)
+            try buffer.deinitialize(at: slot(1))
         }
 
         @Test
-        func `fill metadata overwrites all slots`() {
+        func `fill metadata overwrites all slots`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer[metadata: slot(0)] = 0x42
-            buffer[metadata: slot(1)] = 0x43
+            try buffer.set(metadata: 0x42, at: slot(0))
+            try buffer.set(metadata: 0x43, at: slot(1))
             buffer.fill(metadata: 0xFF)
-            #expect(buffer[metadata: slot(0)] == 0xFF)
-            #expect(buffer[metadata: slot(1)] == 0xFF)
-            #expect(buffer[metadata: slot(2)] == 0xFF)
-            #expect(buffer[metadata: slot(3)] == 0xFF)
+            #expect(try buffer.metadata(at: slot(0)) == 0xFF)
+            #expect(try buffer.metadata(at: slot(1)) == 0xFF)
+            #expect(try buffer.metadata(at: slot(2)) == 0xFF)
+            #expect(try buffer.metadata(at: slot(3)) == 0xFF)
         }
 
         @Test
-        func `fill payload writes all slots`() {
+        func `fill payload writes all slots`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             buffer.fill(payload: 0)
-            #expect(buffer[payload: slot(0)] == 0)
-            #expect(buffer[payload: slot(1)] == 0)
-            #expect(buffer[payload: slot(2)] == 0)
-            #expect(buffer[payload: slot(3)] == 0)
+            #expect(try buffer.payload(at: slot(0)) == 0)
+            #expect(try buffer.payload(at: slot(1)) == 0)
+            #expect(try buffer.payload(at: slot(2)) == 0)
+            #expect(try buffer.payload(at: slot(3)) == 0)
 
             buffer.deinitialize(where: { _ in true })
         }
 
         @Test
-        func `deinitialize where cleans up occupied slots`() {
+        func `deinitialize where cleans up occupied slots`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
 
-            buffer.initialize(to: 10, at: slot(0))
-            buffer[metadata: slot(0)] = 0x01
-            buffer.initialize(to: 20, at: slot(2))
-            buffer[metadata: slot(2)] = 0x02
+            try buffer.initialize(to: 10, at: slot(0))
+            try buffer.set(metadata: 0x01, at: slot(0))
+            try buffer.initialize(to: 20, at: slot(2))
+            try buffer.set(metadata: 0x02, at: slot(2))
 
             buffer.deinitialize(where: { $0 != 0x80 })
         }
 
         @Test
-        func `withUnsafePointer provides contiguous access`() {
+        func `withUnsafeBufferPointer provides contiguous access`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
-            buffer[metadata: slot(1)] = 0x42
-            buffer[metadata: slot(3)] = 0x43
+            try buffer.set(metadata: 0x42, at: slot(1))
+            try buffer.set(metadata: 0x43, at: slot(3))
 
-            let result = unsafe buffer.withUnsafePointer { ptr in
+            let result = unsafe buffer.withUnsafeBufferPointer { ptr in
                 (unsafe ptr[0], unsafe ptr[1], unsafe ptr[2], unsafe ptr[3])
             }
             #expect(result.0 == 0x80)
@@ -152,15 +152,15 @@
         }
 
         @Test
-        func `withUnsafeMutablePointer allows mutation`() {
+        func `withUnsafeMutableBufferPointer allows mutation`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
 
-            unsafe buffer.withUnsafeMutablePointer { ptr in
+            unsafe buffer.withUnsafeMutableBufferPointer { ptr in
                 unsafe ptr[0] = 0xAA
                 unsafe ptr[1] = 0xBB
             }
-            #expect(buffer[metadata: slot(0)] == 0xAA)
-            #expect(buffer[metadata: slot(1)] == 0xBB)
+            #expect(try buffer.metadata(at: slot(0)) == 0xAA)
+            #expect(try buffer.metadata(at: slot(1)) == 0xBB)
         }
 
     }
@@ -168,10 +168,10 @@
     extension `Buffer.Slots Tests`.`Edge Case` {
 
         @Test
-        func `all metadata initially uniform`() {
+        func `all metadata initially uniform`() throws {
             let buffer = Slots(capacity: capacity(8), metadataInitial: 0x80)
             for i in UInt(0)..<8 {
-                #expect(buffer[metadata: slot(i)] == 0x80)
+                #expect(try buffer.metadata(at: slot(i)) == 0x80)
             }
         }
 
@@ -183,38 +183,38 @@
         }
 
         @Test
-        func `deinitialize where with all occupied slots`() {
+        func `deinitialize where with all occupied slots`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x00)
 
-            buffer.initialize(to: 1, at: slot(0))
-            buffer.initialize(to: 2, at: slot(1))
-            buffer.initialize(to: 3, at: slot(2))
-            buffer.initialize(to: 4, at: slot(3))
+            try buffer.initialize(to: 1, at: slot(0))
+            try buffer.initialize(to: 2, at: slot(1))
+            try buffer.initialize(to: 3, at: slot(2))
+            try buffer.initialize(to: 4, at: slot(3))
             buffer.deinitialize(where: { $0 == 0x00 })
         }
 
         @Test
-        func `fill metadata then selective overwrite`() {
+        func `fill metadata then selective overwrite`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             buffer.fill(metadata: 0xFF)
-            buffer[metadata: slot(2)] = 0x42
-            #expect(buffer[metadata: slot(0)] == 0xFF)
-            #expect(buffer[metadata: slot(1)] == 0xFF)
-            #expect(buffer[metadata: slot(2)] == 0x42)
-            #expect(buffer[metadata: slot(3)] == 0xFF)
+            try buffer.set(metadata: 0x42, at: slot(2))
+            #expect(try buffer.metadata(at: slot(0)) == 0xFF)
+            #expect(try buffer.metadata(at: slot(1)) == 0xFF)
+            #expect(try buffer.metadata(at: slot(2)) == 0x42)
+            #expect(try buffer.metadata(at: slot(3)) == 0xFF)
         }
 
         @Test
-        func `move leaves slot uninitialized for reuse`() {
+        func `move leaves slot uninitialized for reuse`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             let first = slot(0)
 
-            buffer.initialize(to: 100, at: first)
-            let moved = buffer.move(at: first)
+            try buffer.initialize(to: 100, at: first)
+            let moved = try buffer.move(at: first)
             #expect(moved == 100)
 
-            buffer.initialize(to: 200, at: first)
-            let moved2 = buffer.move(at: first)
+            try buffer.initialize(to: 200, at: first)
+            let moved2 = try buffer.move(at: first)
             #expect(moved2 == 200)
         }
     }
@@ -222,25 +222,25 @@
     extension `Buffer.Slots Tests`.Integration {
 
         @Test
-        func `Swiss-table lifecycle — insert, probe, delete`() {
+        func `Swiss-table lifecycle — insert, probe, delete`() throws {
             let empty: UInt8 = 0x80
             var buffer = Slots(capacity: capacity(8), metadataInitial: empty)
 
             let third = slot(3)
-            buffer.initialize(to: 100, at: third)
-            buffer[metadata: third] = 0x42
+            try buffer.initialize(to: 100, at: third)
+            try buffer.set(metadata: 0x42, at: third)
 
-            #expect(buffer[metadata: third] == 0x42)
-            #expect(buffer[payload: third] == 100)
+            #expect(try buffer.metadata(at: third) == 0x42)
+            #expect(try buffer.payload(at: third) == 100)
 
-            let removed = buffer.move(at: third)
-            buffer[metadata: third] = empty
+            let removed = try buffer.move(at: third)
+            try buffer.set(metadata: empty, at: third)
             #expect(removed == 100)
-            #expect(buffer[metadata: third] == empty)
+            #expect(try buffer.metadata(at: third) == empty)
         }
 
         @Test
-        func `multiple slots occupied simultaneously`() {
+        func `multiple slots occupied simultaneously`() throws {
             let empty: UInt8 = 0x80
             var buffer = Slots(capacity: capacity(8), metadataInitial: empty)
 
@@ -251,32 +251,32 @@
                 (slot(7), 70, 0x07),
             ]
             for (slot, value, h2) in slots {
-                buffer.initialize(to: value, at: slot)
-                buffer[metadata: slot] = h2
+                try buffer.initialize(to: value, at: slot)
+                try buffer.set(metadata: h2, at: slot)
             }
 
             for (slot, value, h2) in slots {
-                #expect(buffer[metadata: slot] == h2)
-                #expect(buffer[payload: slot] == value)
+                #expect(try buffer.metadata(at: slot) == h2)
+                #expect(try buffer.payload(at: slot) == value)
             }
 
-            #expect(buffer[metadata: slot(1)] == empty)
-            #expect(buffer[metadata: slot(3)] == empty)
-            #expect(buffer[metadata: slot(4)] == empty)
-            #expect(buffer[metadata: slot(6)] == empty)
+            #expect(try buffer.metadata(at: slot(1)) == empty)
+            #expect(try buffer.metadata(at: slot(3)) == empty)
+            #expect(try buffer.metadata(at: slot(4)) == empty)
+            #expect(try buffer.metadata(at: slot(6)) == empty)
 
             buffer.deinitialize(where: { $0 != empty })
         }
 
         @Test
-        func `metadata scan via withUnsafePointer`() {
+        func `metadata scan via withUnsafeBufferPointer`() throws {
             let empty: UInt8 = 0x80
             var buffer = Slots(capacity: capacity(8), metadataInitial: empty)
-            buffer[metadata: slot(1)] = 0x42
-            buffer[metadata: slot(4)] = 0x42
-            buffer[metadata: slot(6)] = 0x42
+            try buffer.set(metadata: 0x42, at: slot(1))
+            try buffer.set(metadata: 0x42, at: slot(4))
+            try buffer.set(metadata: 0x42, at: slot(6))
 
-            let matches = unsafe buffer.withUnsafePointer { ptr in
+            let matches = unsafe buffer.withUnsafeBufferPointer { ptr in
                 var result: [Int] = []
                 for i in 0..<8 {
                     if unsafe ptr[i] == 0x42 {
@@ -292,54 +292,54 @@
     extension `Buffer.Slots Tests`.Unit {
 
         @Test
-        func `a new buffer holds the initial metadata in every slot`() {
+        func `a new buffer holds the initial metadata in every slot`() throws {
             let buffer = Slots(capacity: capacity(5), metadataInitial: 0x5A)
             var metadata: [UInt8] = []
             for position in 0..<5 {
-                metadata.append(buffer[metadata: slot(UInt(position))])
+                metadata.append(try buffer.metadata(at: slot(UInt(position))))
             }
             #expect(metadata == [0x5A, 0x5A, 0x5A, 0x5A, 0x5A])
         }
 
         @Test
-        func `fill payload writes the value into every slot, and again over what is there`() {
+        func `fill payload writes the value into every slot, and again over what is there`() throws {
             var buffer = Slots(capacity: capacity(5), metadataInitial: 0x80)
             buffer.fill(payload: 7)
             var first: [Int] = []
             for position in 0..<5 {
-                first.append(buffer[payload: slot(UInt(position))])
+                first.append(try buffer.payload(at: slot(UInt(position))))
             }
             #expect(first == [7, 7, 7, 7, 7])
 
-            buffer[payload: slot(2)] = 99
+            try buffer.set(payload: 99, at: slot(2))
             buffer.fill(payload: -3)
             var second: [Int] = []
             for position in 0..<5 {
-                second.append(buffer[payload: slot(UInt(position))])
+                second.append(try buffer.payload(at: slot(UInt(position))))
             }
             #expect(second == [-3, -3, -3, -3, -3])
         }
 
         @Test
-        func `fill metadata writes every slot each time it is called`() {
+        func `fill metadata writes every slot each time it is called`() throws {
             var buffer = Slots(capacity: capacity(5), metadataInitial: 0x80)
             buffer.fill(metadata: 0x11)
-            buffer[metadata: slot(4)] = 0x42
+            try buffer.set(metadata: 0x42, at: slot(4))
             buffer.fill(metadata: 0x22)
             var metadata: [UInt8] = []
             for position in 0..<5 {
-                metadata.append(buffer[metadata: slot(UInt(position))])
+                metadata.append(try buffer.metadata(at: slot(UInt(position))))
             }
             #expect(metadata == [0x22, 0x22, 0x22, 0x22, 0x22])
         }
 
         @Test
-        func `clone holds the same metadata and payload in every slot`() {
+        func `clone holds the same metadata and payload in every slot`() throws {
             var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
             buffer.fill(payload: 0)
             for position in 0..<4 {
-                buffer[metadata: slot(UInt(position))] = UInt8(10 + position)
-                buffer[payload: slot(UInt(position))] = 100 + position
+                try buffer.set(metadata: UInt8(10 + position), at: slot(UInt(position)))
+                try buffer.set(payload: 100 + position, at: slot(UInt(position)))
             }
 
             let copy = buffer.clone()
@@ -349,28 +349,28 @@
             var metadata: [UInt8] = []
             var payload: [Int] = []
             for position in 0..<4 {
-                metadata.append(copy[metadata: slot(UInt(position))])
-                payload.append(copy[payload: slot(UInt(position))])
+                metadata.append(try copy.metadata(at: slot(UInt(position))))
+                payload.append(try copy.payload(at: slot(UInt(position))))
             }
             #expect(metadata == [10, 11, 12, 13])
             #expect(payload == [100, 101, 102, 103])
         }
 
         @Test
-        func `clone and original change apart`() {
+        func `clone and original change apart`() throws {
             var buffer = Slots(capacity: capacity(2), metadataInitial: 0x80)
             buffer.fill(payload: 1)
 
             var copy = buffer.clone()
-            copy[metadata: slot(0)] = 0x01
-            copy[payload: slot(0)] = 50
-            buffer[metadata: slot(1)] = 0x02
-            buffer[payload: slot(1)] = 60
+            try copy.set(metadata: 0x01, at: slot(0))
+            try copy.set(payload: 50, at: slot(0))
+            try buffer.set(metadata: 0x02, at: slot(1))
+            try buffer.set(payload: 60, at: slot(1))
 
-            let originalMetadata = [buffer[metadata: slot(0)], buffer[metadata: slot(1)]] as [UInt8]
-            let originalPayload = [buffer[payload: slot(0)], buffer[payload: slot(1)]]
-            let copyMetadata = [copy[metadata: slot(0)], copy[metadata: slot(1)]] as [UInt8]
-            let copyPayload = [copy[payload: slot(0)], copy[payload: slot(1)]]
+            let originalMetadata = [try buffer.metadata(at: slot(0)), try buffer.metadata(at: slot(1))] as [UInt8]
+            let originalPayload = [try buffer.payload(at: slot(0)), try buffer.payload(at: slot(1))]
+            let copyMetadata = [try copy.metadata(at: slot(0)), try copy.metadata(at: slot(1))] as [UInt8]
+            let copyPayload = [try copy.payload(at: slot(0)), try copy.payload(at: slot(1))]
             #expect(originalMetadata == [0x80, 0x02])
             #expect(originalPayload == [1, 60])
             #expect(copyMetadata == [0x01, 0x80])
@@ -388,6 +388,37 @@
             let copy = buffer.clone()
             let copyCapacity = copy.capacity
             #expect(copyCapacity == capacity(0))
+        }
+
+        @Test
+        func `a buffer of no slots gives its lanes as empty buffers`() {
+            var buffer = Slots(capacity: capacity(0), metadataInitial: 0x80)
+            let read = unsafe buffer.withUnsafeBufferPointer { $0.count }
+            let written = unsafe buffer.withUnsafeMutableBufferPointer { $0.count }
+            let payloads = unsafe buffer.payloads { (payloads: UnsafeMutableBufferPointer<Int>) in payloads.count }
+            #expect([read, written, payloads] == [0, 0, 0])
+        }
+
+        @Test
+        func `the lanes hold exactly the slots asked for`() {
+            var buffer = Slots(capacity: capacity(5), metadataInitial: 0x80)
+            let read = unsafe buffer.withUnsafeBufferPointer { $0.count }
+            let written = unsafe buffer.withUnsafeMutableBufferPointer { $0.count }
+            let payloads = unsafe buffer.payloads { (payloads: UnsafeMutableBufferPointer<Int>) in payloads.count }
+            #expect([read, written, payloads] == [5, 5, 5])
+        }
+
+        @Test(arguments: [4, UInt.max])
+        func `every access outside the slots throws`(position: UInt) {
+            var buffer = Slots(capacity: capacity(4), metadataInitial: 0x80)
+            let outside = slot(position)
+            #expect(throws: Slots.Error.bounds) { try buffer.metadata(at: outside) }
+            #expect(throws: Slots.Error.bounds) { try buffer.set(metadata: 1, at: outside) }
+            #expect(throws: Slots.Error.bounds) { try buffer.payload(at: outside) }
+            #expect(throws: Slots.Error.bounds) { try buffer.set(payload: 1, at: outside) }
+            #expect(throws: Slots.Error.bounds) { try buffer.initialize(to: 1, at: outside) }
+            #expect(throws: Slots.Error.bounds) { try buffer.move(at: outside) }
+            #expect(throws: Slots.Error.bounds) { try buffer.deinitialize(at: outside) }
         }
     }
 #endif
