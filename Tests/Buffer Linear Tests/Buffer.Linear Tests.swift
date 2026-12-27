@@ -268,6 +268,23 @@
             }
         #endif
 
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test(.timeLimit(.minutes(1)))
+            func `an initialization past the capacity traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                    buffer.initialization = .linear(count: buffer.capacity.add.saturating(.one))
+                }
+            }
+        #endif
+
+        @Test
+        func `an initialization up to the capacity fills the buffer`() {
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+            buffer.initialization = .linear(count: buffer.capacity)
+            #expect(buffer.count == buffer.capacity)
+        }
+
         @Test
         func `an empty buffer gives no element at either end`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)

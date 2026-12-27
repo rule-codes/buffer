@@ -18,7 +18,9 @@
                     newValue.isPrefixShaped,
                     "Buffer.Linear only represents prefix-shaped initialization"
                 )
-                header.count = newValue.count
+                let filled = newValue.count
+                precondition(filled <= storage.capacity, "Buffer.Linear holds no more slots than its capacity")
+                header.count = filled
             }
         }
     }
