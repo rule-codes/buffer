@@ -1,7 +1,6 @@
 #if Ring
-    public import Cardinal
+    import Cardinal
     import Carrier
-    public import Cyclic
     import Difference
     public import Index
     import Iterator
@@ -23,29 +22,20 @@
                 "ring seam: initialize is lawful only at the back (slot == count)"
             )
             precondition(!header.isFull, "ring seam: initialize on a full ring")
-            let tail = header._slot(at: header.count)
-            storage.initialize(at: tail, to: element)
-            header.count = header.count.add.saturating(.one)
+            Self._pushBack(element, header: &header, storage: &storage)
         }
 
         @inlinable
         public mutating func move(at slot: Index<S.Element>) -> S.Element {
             precondition(!header.isEmpty, "ring seam: move on an empty ring")
             if slot == .zero {
-                let element = storage.move(at: header.head)
-                header.head = Cyclic.Group.successor(of: header.head, modulus: header._modulus)
-                header.count = header.count.subtract.saturating(.one)
-                return element
+                return Self._takeFront(header: &header, storage: &storage)
             }
-            let newCount = header.count.subtract.saturating(.one)
             precondition(
-                slot == newCount.map(Ordinal.init),
+                slot == header.count.subtract.saturating(.one).map(Ordinal.init),
                 "ring seam: move is lawful only at the front or the back"
             )
-            let last = header._slot(at: newCount)
-            let element = storage.move(at: last)
-            header.count = newCount
-            return element
+            return Self._takeBack(header: &header, storage: &storage)
         }
     }
 #endif

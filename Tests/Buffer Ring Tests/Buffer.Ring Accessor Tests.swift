@@ -52,7 +52,7 @@
         }
 
         @Test
-        func `copy linearizes a wrapped ring`() {
+        func `linearize copies a wrapped ring from front to back`() {
             var buffer = growable([1, 2, 3, 4])
             _ = buffer.pop(from: .front)
             buffer.push(5, to: .back)
@@ -60,40 +60,21 @@
             var header = Growable.Header(capacity: buffer.substrate.capacity)
             header.head = 1
             header.count = 4
-            Growable.copy(header: header, source: buffer.substrate, to: &destination)
+            Growable.linearize(header: header, source: buffer.substrate, to: &destination)
             #expect((0..<4).map { destination[Index<Int>(_unchecked: Ordinal(UInt($0)))] } == [2, 3, 4, 5])
             destination.deinitialize(range: .zero..<4)
         }
 
         @Test
-        func `an earlier checkpoint sorts after a later one of a shorter ring`() {
+        func `an earlier checkpoint sorts after a later one of a shorter ring`() throws {
             var buffer = growable([1])
             let short = buffer.checkpoint
             buffer.push(2, to: .back)
             let long = buffer.checkpoint
             #expect(long < short)
             #expect(long != short)
-            buffer.restore(to: short)
+            #expect(buffer.restore(to: short) == true)
             #expect(buffer.checkpoint == short)
-        }
-
-        @Test
-        func `static header reports its bounds and initialized slots`() {
-            var header = Growable.Header.Static<4>()
-            #expect(header.isEmpty)
-            #expect(header.isFull == false)
-            #expect(Growable.Header.Static<4>.capacity == 4)
-            guard case .empty = header.initialization else {
-                Issue.record("an empty header has no initialized slots")
-                return
-            }
-            header.count = 4
-            #expect(header.isFull)
-            guard case .one(let range) = header.initialization else {
-                Issue.record("a full header at head zero is one range")
-                return
-            }
-            #expect(range.lowerBound == .zero)
         }
 
         @Test

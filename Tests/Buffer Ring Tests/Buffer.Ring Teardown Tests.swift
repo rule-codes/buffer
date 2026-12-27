@@ -14,7 +14,7 @@
     import Tagged
     import Testing
 
-    private final class Tally: @unchecked Sendable {
+    private final class Tally {
         var destroyed: [Int] = []
     }
 
@@ -138,7 +138,7 @@
             }
 
             @Test
-            func `restore destroys the elements pushed since the checkpoint`() {
+            func `restore destroys the elements pushed since the checkpoint`() throws {
                 let tally = Tally()
                 do {
                     var ring = Ring(minimumCapacity: 8)
@@ -147,7 +147,7 @@
                     let checkpoint = ring.checkpoint
                     ring.push(Tracked(id: 2, tally: tally), to: .back)
                     ring.push(Tracked(id: 3, tally: tally), to: .back)
-                    ring.restore(to: checkpoint)
+                    #expect(ring.restore(to: checkpoint) == true)
                     #expect(tally.destroyed.sorted() == [2, 3])
                     #expect(ring.count.underlying.rawValue == 2)
                 }
@@ -155,7 +155,7 @@
             }
 
             @Test
-            func `bounded restore destroys the elements pushed since the checkpoint`() {
+            func `bounded restore destroys the elements pushed since the checkpoint`() throws {
                 let tally = Tally()
                 do {
                     var ring = BoundedRing(minimumCapacity: 8)
@@ -163,7 +163,7 @@
                     let checkpoint = ring.checkpoint
                     _ = ring.push(Tracked(id: 1, tally: tally), to: .back)
                     _ = ring.push(Tracked(id: 2, tally: tally), to: .back)
-                    ring.restore(to: checkpoint)
+                    #expect(ring.restore(to: checkpoint) == true)
                     #expect(tally.destroyed.sorted() == [1, 2])
                     #expect(ring.count.underlying.rawValue == 1)
                 }
@@ -174,77 +174,99 @@
 
     extension `Buffer.Ring Tests` {
         @Suite
+        struct Refusals {
+
+            @Test
+            func `restore after the front was popped is refused and changes nothing`() {
+                var ring = IntRing(minimumCapacity: 8)
+                ring.push(1, to: .back)
+                ring.push(2, to: .back)
+                let checkpoint = ring.checkpoint
+                #expect(ring.pop(from: .front) == 1)
+                #expect(ring.restore(to: checkpoint) == false)
+                #expect(ring.count == 1)
+                #expect(ring.front == 2)
+            }
+
+            @Test
+            func `restore to a checkpoint just taken changes nothing`() throws {
+                var ring = IntRing(minimumCapacity: 4)
+                ring.push(1, to: .back)
+                #expect(ring.restore(to: ring.checkpoint) == true)
+                #expect(ring.count == 1)
+                #expect(ring.front == 1)
+            }
+
+            @Test
+            func `restore after growth is refused`() {
+                var ring = IntRing(minimumCapacity: 1)
+                let checkpoint = ring.checkpoint
+                ring.reserve(minimum: 64)
+                #expect(ring.restore(to: checkpoint) == false)
+            }
+
+            @Test
+            func `restore to a checkpoint of more elements is refused and changes nothing`() {
+                var ring = IntRing(minimumCapacity: 4)
+                ring.push(1, to: .back)
+                ring.push(2, to: .back)
+                let checkpoint = ring.checkpoint
+                _ = ring.pop(from: .back)
+                #expect(ring.restore(to: checkpoint) == false)
+                #expect(ring.count == 1)
+            }
+
+            @Test
+            func `an empty ring has no element at either end`() {
+                var ring = IntRing(minimumCapacity: 4)
+                for position in [Buffer<Never>.Position.front, .back] {
+                    #expect(ring.pop(from: position) == nil)
+                    #expect(ring.peek(at: position) == nil)
+                    #expect(ring.peek(at: position) { $0 + 1 } == nil)
+                }
+                #expect(ring.front == nil)
+                #expect(ring.back == nil)
+                #expect(ring.isEmpty == true)
+            }
+
+            @Test
+            func `an empty bounded ring has no element at either end`() {
+                var ring = IntBoundedRing(minimumCapacity: 4)
+                for position in [Buffer<Never>.Position.front, .back] {
+                    #expect(ring.pop(from: position) == nil)
+                    #expect(ring.peek(at: position) == nil)
+                    #expect(ring.peek(at: position) { $0 + 1 } == nil)
+                }
+                #expect(ring.front == nil)
+                #expect(ring.back == nil)
+                #expect(ring.isEmpty == true)
+            }
+
+            @Test
+            func `a capacity below the count becomes the count`() {
+                var ring = IntRing(minimumCapacity: 4)
+                var bounded = IntBoundedRing(minimumCapacity: 4)
+                for value in 0..<3 {
+                    ring.push(value, to: .back)
+                    bounded.push(value, to: .back)
+                }
+                #expect(ring.clone(capacity: 2).capacity == 3)
+                #expect(bounded.clone(capacity: 2).capacity == 3)
+                ring.reallocate(capacity: 2)
+                bounded.reallocate(capacity: 2)
+                #expect(ring.capacity == 3)
+                #expect(bounded.capacity == 3)
+                #expect(ring.count == 3)
+                #expect(ring.back == 2)
+                #expect(bounded.count == 3)
+                #expect(bounded.back == 2)
+            }
+        }
+    }
+
+    extension `Buffer.Ring Tests` {
+        @Suite
         struct Preconditions {
-
-            @Test(.timeLimit(.minutes(1)))
-            func `restore after the front was popped traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    var ring = IntRing(minimumCapacity: 8)
-                    ring.push(1, to: .back)
-                    ring.push(2, to: .back)
-                    let checkpoint = ring.checkpoint
-                    _ = ring.pop(from: .front)
-                    ring.restore(to: checkpoint)
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `restore after growth traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    var ring = IntRing(minimumCapacity: 1)
-                    let checkpoint = ring.checkpoint
-                    ring.reserve(minimum: 64)
-                    ring.restore(to: checkpoint)
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `pop front on an empty ring traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    var ring = IntRing(minimumCapacity: 4)
-                    _ = ring.pop(from: .front)
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `pop back on an empty bounded ring traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    var ring = IntBoundedRing(minimumCapacity: 4)
-                    _ = ring.pop(from: .back)
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `peek front on an empty ring traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    let ring = IntRing(minimumCapacity: 4)
-                    _ = ring.peek(at: .front)
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `peek back on an empty bounded ring traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    let ring = IntBoundedRing(minimumCapacity: 4)
-                    _ = ring.peek(at: .back)
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `withFront on an empty ring traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    let ring = IntRing(minimumCapacity: 4)
-                    _ = ring.peek(at: .front) { $0 }
-                }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `withBack on an empty bounded ring traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    let ring = IntBoundedRing(minimumCapacity: 4)
-                    _ = ring.peek(at: .back) { $0 }
-                }
-            }
 
             @Test(.timeLimit(.minutes(1)))
             func `subscript at count traps`() async {
@@ -252,6 +274,15 @@
                     var ring = IntRing(minimumCapacity: 4)
                     ring.push(1, to: .back)
                     _ = ring[Index<Int>(_unchecked: Ordinal(1))]
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `writing through the subscript at count traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = IntRing(minimumCapacity: 4)
+                    ring.push(1, to: .back)
+                    ring[Index<Int>(_unchecked: Ordinal(1))] = 2
                 }
             }
 

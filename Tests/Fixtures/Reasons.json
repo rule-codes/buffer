@@ -1,56 +1,56 @@
 [
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift initialize precondition",
-    "digest": "88c6a20243b13f0b-5983441e0b5d1000",
+    "digest": "88c6a20243b13f0b-6e3d4dbbfe17e983",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. A contiguous buffer can only begin the slot at its count; any other slot would leave a gap that the count calls filled.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift move precondition",
-    "digest": "973f0809f22b4914-5983441e0b5d1000",
+    "digest": "973f0809f22b4914-6e3d4dbbfe17e983",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the last filled slot can be moved out; any other would leave a gap below the count, and an empty buffer has no element to give.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append unseen",
-    "digest": "a2e35bd42b6540df-8123680e192c207a",
+    "digest": "a2e35bd42b6540df-8e41cbcb92948ca9",
     "claim": "safe",
     "reason": "initialize(from:) needs room for underestimatedCount elements. The call of _makeRoom on the first line of append(contentsOf:) gives it: it asks for count + max(0, underestimatedCount) slots, and free is every slot from initialized, which is count, to the capacity.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append arithmetic",
-    "digest": "27e62b6e40be00ea-8123680e192c207a",
+    "digest": "27e62b6e40be00ea-8e41cbcb92948ca9",
     "claim": "safe",
     "reason": "written is at most free.count, and free is buffer[initialized...] on the line above, so initialized + written is at most buffer.count, which is an Int.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append precondition",
-    "digest": "49eb7107632ffd6c-8123680e192c207a",
+    "digest": "49eb7107632ffd6c-8e41cbcb92948ca9",
     "claim": "safe",
     "reason": "The library checks that initialized is between 0 and buffer.count when the closure returns. free is buffer[initialized...] and written counts only elements put in free, so the sum stays within buffer.count.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Ledgered.Protocol.swift initialization precondition",
-    "digest": "1a5edb3cbe60deb4-6e5137c3e2874055",
+    "digest": "1a5edb3cbe60deb4-09331d0f69cb6bb8",
     "claim": "precondition",
     "reason": "Store.Ledgered.Protocol fixes a settable property, whose setter cannot report a failure. The buffer keeps one count, so it has no way to hold a set of filled slots that does not start at the first.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift initialize precondition",
-    "digest": "83829e2874e14c62-4f19ffcfdd5b25e8",
+    "digest": "83829e2874e14c62-a25503e9264184fb",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. A contiguous buffer can only begin the slot at its count; any other slot would leave a gap that the count calls filled.",
     "writer": 10234
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift move precondition",
-    "digest": "74f50502993e9402-4f19ffcfdd5b25e8",
+    "digest": "74f50502993e9402-a25503e9264184fb",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the last filled slot can be moved out; any other would leave a gap below the count, and an empty buffer has no element to give.",
     "writer": 10234
@@ -68,5 +68,187 @@
     "claim": "unnoticeable",
     "reason": "The two forms differ only where start equals end, that is where newCount equals count. The range is then empty, so no element ends, and count is set to the value it has.",
     "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift subscript precondition",
+    "digest": "197e2acd6c1cbc5d-f2fd48d5833b2ef6",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:), a get and a set that can neither fail nor return nothing. The index must be below count; the exit test subscript at count holds the boundary.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift subscript precondition",
+    "digest": "8410efbf5eb1f8f1-f2fd48d5833b2ef6",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:), a get and a set that can neither fail nor return nothing. The index must be below count; the exit test subscript at count holds the boundary.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring+Store.Protocol.swift initialize precondition",
+    "digest": "c66236936b7ba2b8-bce9dc61f4011e31",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of initialize(at:to:), which can neither fail nor return nothing. A ring holds its elements without a gap, so only the slot past the back can be initialized; the exit test initialize at any slot but the one past the back holds the boundary.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring+Store.Protocol.swift initialize precondition",
+    "digest": "b7d12002642ae2b9-bce9dc61f4011e31",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of initialize(at:to:), which can neither fail nor return nothing, and says that the store has room. push(_:to:) is the call that grows; the exit test initialize on a full ring holds the boundary.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring+Store.Protocol.swift move precondition",
+    "digest": "61ff19e68c4bf177-34872e4678c7cbe9",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of move(at:), which can neither fail nor return nothing. pop(from:) is the call that answers nil for an empty ring; the exit test move on an empty ring holds the boundary.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring+Store.Protocol.swift move precondition",
+    "digest": "b9dd39bf0e59ed98-34872e4678c7cbe9",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of move(at:), which can neither fail nor return nothing. Moving an element out between the ends would leave a gap that the header cannot state; remove(at:) closes it. The exit test move between the front and the back holds the boundary.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.Header.swift _modulus precondition",
+    "digest": "e085f3edd19c74af-03bb28ea50748683",
+    "claim": "safe",
+    "reason": "A header without slots never asks for a position. The package writes count only from 0 to capacity, so an element or a free slot proves a slot: pop, peek, _drain, restore and Store.Protocol's move test isEmpty first, subscript and Scalar.next test index < count, _pushBack and _pushFront follow a test of isFull with _grow (at least .one), and _run, _open, _close, _join, rotate and _segment return first for a width of zero.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _relocate precondition",
+    "digest": "bcd84a613cf3629e-9414266d70149b6e",
+    "claim": "safe",
+    "reason": "moveInitialize returns elements.count, the width of range, and the output was made one line above with addingCapacity: _width(of: range), so the count is between 0 and the capacity of target.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _relocate unseen",
+    "digest": "5d3afe8336fc7746-9414266d70149b6e",
+    "claim": "safe",
+    "reason": "moveInitialize(fromContentsOf:) needs a target at least as long as elements: elements is _mutableRun(range, of: &source) and target has addingCapacity: _width(of: range), the same width. They do not overlap, because _move makes destination new.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _offsets range",
+    "digest": "0013bf7d05175b1c-c175fa3bc79c089c",
+    "claim": "safe",
+    "reason": "range is itself a range, so its lower bound is at most its upper bound. Both are slots of a ring from header.initialization or _segment, at or below header.capacity, which is the capacity of a storage in memory, so both fit in Int and keep their order.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _run unseen",
+    "digest": "dba8b8761cd192cb-b8b2c7fa496522f0",
+    "claim": "safe",
+    "reason": "extracting(_:) needs offsets within the span. The span is made in the same expression with range.upperBound as its count, and _offsets gives lowerBound..<upperBound of the same range.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _mutableRun unseen",
+    "digest": "4d3355293f540c7c-b8b2c7fa496522f0",
+    "claim": "safe",
+    "reason": "_consumingExtracting(_:) needs offsets within the span. The span is made in the same expression with range.upperBound as its count, and _offsets gives lowerBound..<upperBound of the same range.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift linearize precondition",
+    "digest": "962db506c88a9559-f07859e3b25c6e32",
+    "claim": "safe",
+    "reason": "The output is made with addingCapacity: _width(of: range), and run is _run(range, of: source), which has that many elements; the loop appends each of run.indices once.",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring+Store.Protocol.swift move call",
+    "digest": "289db923ee13d987-34872e4678c7cbe9",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The condition above gives a ring that is not empty, so _takeFront moves the front element out of header.head, a slot below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _pushBack call",
+    "digest": "351550fccefbd064-35e707a7e6930210",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. tail is header._slot(at: header.count) one line above, so it is below header.capacity, and it holds no element, because every caller tests isFull first. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _pushFront call",
+    "digest": "8461eb0ec9711cd9-fbede804314b227c",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. header.head was set one line above to the predecessor modulo header._modulus, so it is below header.capacity, and it holds no element, because every caller tests isFull first. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift insert call",
+    "digest": "33b86d9ee2aebed4-096ec0563eecb7f0",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. _open one line above made one free slot at offset, and header._slot(at:) gives a slot below header.capacity. The callers test index <= count and isFull first. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift pop call",
+    "digest": "eebb1e0b4ca2603f-b40cedc2d6bfa1e6",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The static pop(from:) returns nil for an empty ring before it calls _takeFront or _takeBack, so each moves an element out of its own slot, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift subscript call",
+    "digest": "2859ee86cc0c356a-f2fd48d5833b2ef6",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The condition above gives index < count, so header._slot(forLogical:) is the slot of an element, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift subscript call",
+    "digest": "deafbed88e98adcc-f2fd48d5833b2ef6",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The condition above gives index < count, so header._slot(forLogical:) is the slot of an element, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift peek call",
+    "digest": "7c7b4d0cf0c655b8-c8df43d8eb9f42a0",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The guard above gives a ring that is not empty, so header._end(position) is the slot of its first or last element, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift forEach call",
+    "digest": "63ad769caf492b95-70c648c20f7efe35",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. slot runs from the lower to the upper bound of a range of header.initialization, which are slots of elements at or below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _drain call",
+    "digest": "60c864f02f069b8c-af6e80d89a2969ef",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The loop's condition gives a ring that is not empty, so _takeFront moves the front element out of header.head, a slot below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring/Buffer.Ring.Scalar.swift next call",
+    "digest": "97a06122e6b21573-4934a53840828041",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The guard above gives position < count, so slot(forLogical:header:) is the slot of an element, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift _takeBack call",
+    "digest": "232b1b4969643fd9-0a8103b3d6e38351",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. Every caller tests isEmpty first, so header._end(.back) is the slot of the last element, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
+  },
+  {
+    "place": "Sources/Buffer Ring/Buffer Ring Primitive/Buffer.Ring.swift remove call",
+    "digest": "8a471545e9f89351-9fb5486c3277d3c2",
+    "claim": "safe",
+    "reason": "S is Storage.Contiguous here: a ring is made only by init(minimumCapacity:), clone and Builder, which bind S to it, so Ring's own Store.Protocol conformance never answers. The guard above gives index < count, so header._slot(forLogical:) is the slot of an element, below header.capacity. Header.capacity is storage.capacity, copied where the storage is made (init, _move, clone).",
+    "writer": 9904
   }
 ]

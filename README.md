@@ -97,8 +97,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Buffer.Ring.Builder` (enum)
 - `Buffer.Ring.Checkpoint` (struct)
 - `Buffer.Ring.Element` (typealias)
-- `Buffer.Ring.Header` (struct)
-- `Buffer.Ring.Header.Static` (struct)
 - `Buffer.Ring.Scalar` (struct)
 - `Buffer.Ring.Scalar.ScalarElement` (typealias)
 - `Buffer.Ring.Scalar.ScalarFailure` (typealias)

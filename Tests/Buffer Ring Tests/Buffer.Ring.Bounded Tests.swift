@@ -52,7 +52,7 @@
         func `rotating brings the element at an index to the front and keeps the cyclic order`(
             capacity: UInt,
             offset: Int
-        ) {
+        ) throws {
             for start in 0..<capacity {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
                     minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(capacity)),
@@ -61,7 +61,7 @@
                 for element in 0..<4 {
                     _ = buffer.push(element, to: .back)
                 }
-                buffer.rotate(to: Index<Int>(_unchecked: Ordinal(UInt(offset))))
+                #expect(buffer.rotate(to: Index<Int>(_unchecked: Ordinal(UInt(offset)))) == true)
                 var elements: [Int] = []
                 buffer.forEach { elements.append($0) }
                 #expect(elements == (0..<4).map { ($0 + offset) % 4 })
@@ -143,7 +143,7 @@
             _ = buffer.push(30, to: .back)
             _ = buffer.push(40, to: .back)
 
-            buffer.restore(to: cp)
+            #expect(buffer.restore(to: cp) == true)
             #expect(buffer.count.underlying.rawValue == 2)
             #expect(buffer.pop(from: .front) == 10)
             #expect(buffer.pop(from: .front) == 20)
@@ -188,7 +188,7 @@
         }
 
         @Test
-        func `restore after wrapping`() {
+        func `restore after wrapping`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
                 minimumCapacity: 4
             )
@@ -201,7 +201,7 @@
             _ = buffer.push(4, to: .back)
             _ = buffer.push(5, to: .back)
 
-            buffer.restore(to: cp)
+            #expect(buffer.restore(to: cp) == true)
             #expect(buffer.count.underlying.rawValue == 1)
             #expect(buffer.pop(from: .front) == 3)
         }

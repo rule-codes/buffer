@@ -16,16 +16,20 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @frozen
-        public struct Header: Copyable, Sendable {
+        @usableFromInline
+        package struct Header: Copyable, Sendable {
 
-            public var head: Index<S.Element>
+            @usableFromInline
+            package var head: Index<S.Element>
 
-            public var count: Tagged<S.Element, Cardinal>
+            @usableFromInline
+            package var count: Tagged<S.Element, Cardinal>
 
-            public let capacity: Tagged<S.Element, Cardinal>
+            @usableFromInline
+            package let capacity: Tagged<S.Element, Cardinal>
 
             @inlinable
-            public init(capacity: Tagged<S.Element, Cardinal>) {
+            package init(capacity: Tagged<S.Element, Cardinal>) {
                 self.head = .zero
                 self.count = .zero
                 self.capacity = capacity
@@ -36,31 +40,46 @@
     extension Buffer.Ring.Header where S: ~Copyable {
 
         @inlinable
-        public var isEmpty: Bool { count == .zero }
+        package var isEmpty: Bool { count == .zero }
 
         @inlinable
-        public var isFull: Bool { count == capacity }
+        package var isFull: Bool { count == capacity }
     }
 
     extension Buffer.Ring.Header where S: ~Copyable {
 
         @inlinable
-        public var initialization: Store.Initialization<S.Element> { .init(self) }
-    }
-
-    extension Buffer.Ring.Header: Swift.Equatable where S: ~Copyable {}
-    extension Buffer.Ring.Header: Swift.Hashable where S: ~Copyable {}
-
-    extension Buffer.Ring.Header where S: ~Copyable {
-
-        @inlinable
-        public var vacancy: Store.Initialization<S.Element> {
-            _run(at: count, count: capacity.subtract.saturating(count))
+        package var initialization: Store.Initialization<S.Element> {
+            guard count.underlying > .zero else { return .empty }
+            let room = Tagged<S.Element, Cardinal>(
+                _unchecked: capacity.underlying.subtract.saturating(Cardinal(head.underlying))
+            )
+            guard count.underlying > room.underlying else { return .one(Swift.Range(start: head, count: count)) }
+            return .two(
+                first: Swift.Range(start: head, count: room),
+                second: Swift.Range(start: .zero, count: Tagged(_unchecked: count.underlying.subtract.saturating(room.underlying)))
+            )
         }
+    }
+
+    extension Buffer.Ring.Header where S: ~Copyable {
 
         @inlinable
         func _slot(at offset: Tagged<S.Element, Cardinal>) -> Index<S.Element> {
-            Cyclic.Group.physical(forLogical: offset.map(Ordinal.init), head: head, modulus: _modulus)
+            _slot(forLogical: offset.map(Ordinal.init))
+        }
+
+        @inlinable
+        func _slot(forLogical index: Index<S.Element>) -> Index<S.Element> {
+            Cyclic.Group.physical(forLogical: index, head: head, modulus: _modulus)
+        }
+
+        @inlinable
+        func _end(_ position: Buffer.Position) -> Index<S.Element> {
+            guard position == .back else { return head }
+            let last = count.subtract.saturating(.one)
+            let room = _room
+            return last < room ? head + last : last.subtract.saturating(room).map(Ordinal.init)
         }
 
         @inlinable

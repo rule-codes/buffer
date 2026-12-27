@@ -6,7 +6,7 @@
     public import Index
     import Iterator
     public import Memory
-    import Ordinal
+    public import Ordinal
     import Ownership
     import Property
     import Sequence
@@ -54,27 +54,25 @@
         }
 
         @inlinable
-        public mutating func restore(to checkpoint: Checkpoint) {
+        public mutating func restore(to checkpoint: Checkpoint) -> Bool {
             Self.restore(to: checkpoint, header: &header, storage: &storage)
         }
 
         @inlinable
-        public static func restore(
+        package static func restore(
             to checkpoint: Checkpoint,
             header: inout Header,
             storage: inout S
-        ) {
-            precondition(
+        ) -> Bool {
+            guard
                 checkpoint.capacity == header.capacity,
-                "ring restore: the storage was reallocated since the checkpoint"
-            )
-            precondition(
-                checkpoint.head == header.head && checkpoint.count <= header.count,
-                "ring restore: the ring's front changed since the checkpoint"
-            )
+                checkpoint.head == header.head,
+                checkpoint.count <= header.count
+            else { return false }
             while header.count > checkpoint.count {
-                _ = _popBack(header: &header, storage: &storage)
+                _ = _takeBack(header: &header, storage: &storage)
             }
+            return true
         }
     }
 
@@ -95,11 +93,10 @@
         }
 
         @inlinable
-        static func _popFront(
+        static func _takeFront(
             header: inout Header,
             storage: inout S
         ) -> S.Element {
-            precondition(!header.isEmpty, "ring: pop on an empty ring")
             let element = storage.move(at: header.head)
 
             header.head = Cyclic.Group.successor(of: header.head, modulus: header._modulus)
@@ -124,23 +121,17 @@
         }
 
         @inlinable
-        static func _popBack(
+        static func _takeBack(
             header: inout Header,
             storage: inout S
         ) -> S.Element {
-            precondition(!header.isEmpty, "ring: pop on an empty ring")
-            let newCount = header.count.subtract.saturating(.one)
-            let lastSlot = header._slot(at: newCount)
-
-            let element = storage.move(at: lastSlot)
-
-            header.count = newCount
-
+            let element = storage.move(at: header._end(.back))
+            header.count = header.count.subtract.saturating(.one)
             return element
         }
 
         @inlinable
-        public static func push(
+        package static func push(
             _ element: consuming S.Element,
             to position: Buffer.Position,
             header: inout Header,
@@ -153,31 +144,28 @@
         }
 
         @inlinable
-        public static func pop(
+        package static func pop(
             from position: Buffer.Position,
             header: inout Header,
             storage: inout S
-        ) -> S.Element {
-            switch position {
-            case .front: _popFront(header: &header, storage: &storage)
-            case .back: _popBack(header: &header, storage: &storage)
+        ) -> S.Element? {
+            guard !header.isEmpty else { return nil }
+            return switch position {
+            case .front: _takeFront(header: &header, storage: &storage)
+            case .back: _takeBack(header: &header, storage: &storage)
             }
         }
 
         @inlinable
-        public static func slot(
+        package static func slot(
             forLogical logicalIndex: Index<S.Element>,
             header: Header
         ) -> Index<S.Element> {
-            Cyclic.Group.physical(
-                forLogical: logicalIndex,
-                head: header.head,
-                modulus: header._modulus
-            )
+            header._slot(forLogical: logicalIndex)
         }
 
         @inlinable
-        public static func deinitialize(
+        package static func deinitialize(
             header: inout Header,
             storage: inout S
         ) {
@@ -238,56 +226,55 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        public static func insert(
+        package static func insert(
             _ element: consuming S.Element,
             at index: Index<S.Element>,
             header: inout Header,
             storage: inout S
         ) {
-            precondition(index <= header.count.map(Ordinal.init), "ring: insertion index out of range")
-            precondition(!header.isFull, "ring: insert into a full ring")
             let offset = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
             _open(.one, at: offset, header: &header, storage: &storage)
             storage.initialize(at: header._slot(at: offset), to: consume element)
         }
 
         @inlinable
-        public static func remove(
+        package static func remove(
             at index: Index<S.Element>,
             header: inout Header,
             storage: inout S
-        ) -> S.Element {
-            precondition(index < header.count.map(Ordinal.init), "ring: index out of range")
+        ) -> S.Element? {
+            guard index < header.count.map(Ordinal.init) else { return nil }
             let element = storage.move(at: slot(forLogical: index, header: header))
-            _close(index..<(index + Tagged<S.Element, Cardinal>.one), header: &header, storage: &storage)
+            _close(Swift.Range(start: index, count: .one), header: &header, storage: &storage)
             return element
         }
 
         @inlinable
-        public static func remove(
+        package static func remove(
             range: Swift.Range<Index<S.Element>>,
             header: inout Header,
             storage: inout S
-        ) {
-            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
-            guard !range.isEmpty else { return }
+        ) -> Bool {
+            guard range.upperBound <= header.count.map(Ordinal.init) else { return false }
+            guard !range.isEmpty else { return true }
             var removed = header
             removed.head = slot(forLogical: range.lowerBound, header: header)
             removed.count = _width(of: range)
             removed.initialization.forEach { storage.deinitialize(range: $0) }
             _close(range, header: &header, storage: &storage)
+            return true
         }
 
         @inlinable
-        public static func rotate(
+        package static func rotate(
             to newStart: Index<S.Element>,
             header: inout Header,
             storage: inout S
-        ) {
-            precondition(newStart <= header.count.map(Ordinal.init), "ring: index out of range")
+        ) -> Bool {
+            guard newStart <= header.count.map(Ordinal.init) else { return false }
             let before = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(newStart.ordinal))
             let after = header.count.subtract.saturating(before)
-            guard before > .zero, after > .zero else { return }
+            guard before > .zero, after > .zero else { return true }
             if header.isFull {
                 header.head = slot(forLogical: newStart, header: header)
             } else if before < after {
@@ -299,18 +286,20 @@
                 _moveBackward(from: end, to: header.head, count: after, header: header, storage: &storage)
                 header.head = header._slot(at: header.capacity.subtract.saturating(after))
             }
+            return true
         }
 
         @unsafe
         @inlinable
-        public static func close(
+        package static func close(
             emptied range: Swift.Range<Index<S.Element>>,
             header: inout Header,
             storage: inout S
-        ) {
-            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
-            guard !range.isEmpty else { return }
+        ) -> Bool {
+            guard range.upperBound <= header.count.map(Ordinal.init) else { return false }
+            guard !range.isEmpty else { return true }
             _close(range, header: &header, storage: &storage)
+            return true
         }
 
         @inlinable
@@ -435,10 +424,7 @@
             count: inout Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let lower = Int(bitPattern: range.lowerBound)
-            let upper = Int(bitPattern: range.upperBound)
-            let prefix = source.mutableSpan(count: Tagged<Element, Cardinal>(UInt(upper)))
-            var run = prefix._consumingExtracting(lower..<upper)
+            var run = _mutableRun(range, of: &source)
             destination.append(count: &count, addingCapacity: _width(of: range)) { output in
                 // SAFETY: the header holds every slot of the range as initialized, and the source is dropped without
                 // deinitializing its slots; both spans are bounded, and the output has room for exactly the run.
@@ -451,23 +437,59 @@
         }
 
         @inlinable
+        static func _offsets<Element: ~Copyable & ~Escapable>(_ range: Swift.Range<Index<Element>>) -> Swift.Range<Int> {
+            Int(bitPattern: range.lowerBound)..<Int(bitPattern: range.upperBound)
+        }
+
+        @inlinable
+        @inline(__always)
+        @_lifetime(borrow storage)
+        static func _run<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ range: Swift.Range<Index<Element>>,
+            of storage: borrowing S
+        ) -> Swift::Span<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            storage.span(count: Tagged<Element, Cardinal>(_unchecked: Cardinal(range.upperBound.ordinal)))
+                .extracting(_offsets(range))
+        }
+
+        @inlinable
+        @inline(__always)
+        @_lifetime(&storage)
+        static func _mutableRun<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            _ range: Swift.Range<Index<Element>>,
+            of storage: inout S
+        ) -> Swift::MutableSpan<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            storage.mutableSpan(count: Tagged<Element, Cardinal>(_unchecked: Cardinal(range.upperBound.ordinal)))
+                ._consumingExtracting(_offsets(range))
+        }
+
+        @inlinable
+        package static func linearize<Element, Resource: Memory.Growable & ~Copyable>(
+            header: Header,
+            source: borrowing S,
+            to destination: inout S
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
+            var copied = Tagged<Element, Cardinal>.zero
+            header.initialization.forEach { range in
+                let run = _run(range, of: source)
+                destination.append(count: &copied, addingCapacity: _width(of: range)) { output in
+                    for position in run.indices { output.append(run[position]) }
+                }
+            }
+        }
+
+        @inlinable
         public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(newCapacity >= header.count, "ring: capacity below the count")
-            _growTo(newCapacity)
+            _growTo(Swift.max(newCapacity, header.count))
         }
 
         @inlinable
         public mutating func compact<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>()
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             guard header.count < header.capacity else { return }
-            if header.isEmpty {
-                storage = S.create(minimumCapacity: .zero)
-                header = .init(capacity: storage.capacity)
-                return
-            }
             _growTo(header.count)
         }
     }
@@ -475,61 +497,23 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        mutating func _pushBack<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ element: consuming Element
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if header.isFull { _grow() }
-            Self._pushBack(consume element, header: &header, storage: &storage)
-        }
-
-        @inlinable
-        mutating func _popFront() -> S.Element {
-            Self._popFront(header: &header, storage: &storage)
-        }
-
-        @inlinable
-        mutating func _pushFront<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            _ element: consuming Element
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if header.isFull { _grow() }
-            Self._pushFront(consume element, header: &header, storage: &storage)
-        }
-
-        @inlinable
-        mutating func _popBack() -> S.Element {
-            Self._popBack(header: &header, storage: &storage)
-        }
-
-        @inlinable
-        mutating func _removeAll() {
-            Self.deinitialize(header: &header, storage: &storage)
-        }
-
-        @inlinable
         public mutating func push<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ element: consuming Element,
             to position: Buffer.Position
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            switch position {
-            case .front: _pushFront(consume element)
-            case .back: _pushBack(consume element)
-            }
+            if header.isFull { _grow() }
+            Self.push(consume element, to: position, header: &header, storage: &storage)
         }
 
         @inlinable
-        public mutating func pop(from position: Buffer.Position) -> S.Element {
-            switch position {
-            case .front: _popFront()
-            case .back: _popBack()
-            }
+        public mutating func pop(from position: Buffer.Position) -> S.Element? {
+            Self.pop(from: position, header: &header, storage: &storage)
         }
 
         @inlinable
         public mutating func removeAll() {
-            _removeAll()
+            Self.deinitialize(header: &header, storage: &storage)
         }
     }
 
@@ -539,31 +523,32 @@
         public mutating func insert<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ element: consuming Element,
             at index: Index<Element>
-        )
+        ) -> Element?
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(index <= header.count.map(Ordinal.init), "ring: insertion index out of range")
+            guard index <= header.count.map(Ordinal.init) else { return element }
             if header.isFull { _grow() }
             Self.insert(consume element, at: index, header: &header, storage: &storage)
+            return nil
         }
 
         @inlinable
-        public mutating func remove(at index: Index<S.Element>) -> S.Element {
+        public mutating func remove(at index: Index<S.Element>) -> S.Element? {
             Self.remove(at: index, header: &header, storage: &storage)
         }
 
         @inlinable
-        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) -> Bool {
             Self.remove(range: range, header: &header, storage: &storage)
         }
 
         @inlinable
-        public mutating func rotate(to newStart: Index<S.Element>) {
+        public mutating func rotate(to newStart: Index<S.Element>) -> Bool {
             Self.rotate(to: newStart, header: &header, storage: &storage)
         }
 
         @unsafe
         @inlinable
-        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) -> Bool {
             unsafe Self.close(emptied: range, header: &header, storage: &storage)
         }
     }
@@ -573,28 +558,12 @@
         @inlinable
         public subscript(index: Index<S.Element>) -> S.Element {
             _read {
-                precondition(
-                    index < header.count.map { Ordinal($0) },
-                    "ring: index out of range"
-                )
-                let physical = Cyclic.Group.physical(
-                    forLogical: index,
-                    head: header.head,
-                    modulus: header._modulus
-                )
-                yield storage[physical]
+                precondition(index < header.count.map(Ordinal.init), "ring: index out of range")
+                yield storage[header._slot(forLogical: index)]
             }
             _modify {
-                precondition(
-                    index < header.count.map { Ordinal($0) },
-                    "ring: index out of range"
-                )
-                let physical = Cyclic.Group.physical(
-                    forLogical: index,
-                    head: header.head,
-                    modulus: header._modulus
-                )
-                yield &storage[physical]
+                precondition(index < header.count.map(Ordinal.init), "ring: index out of range")
+                yield &storage[header._slot(forLogical: index)]
             }
         }
     }
@@ -610,22 +579,15 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
-            precondition(
-                !header.isEmpty,
-                position == .front ? "ring: front of an empty ring" : "ring: back of an empty ring"
-            )
-            guard position == .back else { return body(storage[header.head]) }
-            return body(
-                storage[header._slot(at: header.count.subtract.saturating(.one))]
-            )
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R? {
+            guard !header.isEmpty else { return nil }
+            return body(storage[header._end(position)])
         }
 
         @inlinable
-        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+        public func peek(at position: Buffer.Position) -> S.Element? where S.Element: Copyable {
             peek(at: position) { $0 }
         }
-
     }
 
     extension Buffer.Ring where S: ~Copyable {
@@ -641,8 +603,7 @@
             capacity: Tagged<Element, Cardinal>
         ) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            precondition(header.count <= capacity, "ring: clone below the count")
-            var fresh = S.create(minimumCapacity: capacity)
+            var fresh = S.create(minimumCapacity: Swift.max(capacity, header.count))
             Self.linearize(header: header, source: storage, to: &fresh)
             var copy = Self(header: Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
@@ -667,10 +628,10 @@
     extension Buffer.Ring where S: ~Copyable, S.Element: Copyable {
 
         @inlinable
-        public var front: S.Element { peek(at: .front) }
+        public var front: S.Element? { peek(at: .front) }
 
         @inlinable
-        public var back: S.Element { peek(at: .back) }
+        public var back: S.Element? { peek(at: .back) }
     }
 
     extension Buffer.Ring where S: ~Copyable {
@@ -686,7 +647,7 @@
         @usableFromInline
         package mutating func _drain(_ body: (consuming S.Element) -> Void) {
             while !header.isEmpty {
-                body(Self._popFront(header: &header, storage: &storage))
+                body(Self._takeFront(header: &header, storage: &storage))
             }
             header.head = .zero
         }
@@ -695,26 +656,33 @@
     extension Buffer.Ring where S: ~Copyable {
 
         @inlinable
-        public static func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+        package static func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
             upTo newCount: Tagged<Element, Cardinal>,
             header: inout Header,
             storage: inout S,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(
-                newCount <= header.capacity.subtract.saturating(header.count),
-                "ring: append past the capacity"
-            )
-            switch header._run(at: header.count, count: newCount) {
+            let runs = header._run(at: header.count, count: newCount)
+            try _fill(runs, count: &header.count, storage: &storage, initializingWith: body)
+        }
+
+        @inlinable
+        static func _fill<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            _ runs: Store.Initialization<Element>,
+            count: inout Tagged<Element, Cardinal>,
+            storage: inout S,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            switch runs {
             case .empty:
                 return
 
             case .one(let run):
-                _ = try _fill(run, count: &header.count, storage: &storage, initializingWith: body)
+                _ = try _fill(run, count: &count, storage: &storage, initializingWith: body)
 
             case .two(let first, let second):
-                guard try _fill(first, count: &header.count, storage: &storage, initializingWith: body) else { return }
-                _ = try _fill(second, count: &header.count, storage: &storage, initializingWith: body)
+                guard try _fill(first, count: &count, storage: &storage, initializingWith: body) else { return }
+                _ = try _fill(second, count: &count, storage: &storage, initializingWith: body)
             }
         }
 
@@ -734,33 +702,19 @@
         }
 
         @inlinable
-        public static func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+        package static func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
             upTo newCount: Tagged<Element, Cardinal>,
             header: inout Header,
             storage: inout S,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(
-                newCount <= header.capacity.subtract.saturating(header.count),
-                "ring: prepend past the capacity"
-            )
             guard newCount != .zero else { return }
             let before = header.capacity.subtract.saturating(newCount)
             let start = header._slot(at: before)
             var written = Tagged<Element, Cardinal>.zero
             defer { _join(written, of: newCount, from: start, header: &header, storage: &storage) }
 
-            switch header._run(at: before, count: newCount) {
-            case .empty:
-                return
-
-            case .one(let run):
-                _ = try _fill(run, count: &written, storage: &storage, initializingWith: body)
-
-            case .two(let first, let second):
-                guard try _fill(first, count: &written, storage: &storage, initializingWith: body) else { return }
-                _ = try _fill(second, count: &written, storage: &storage, initializingWith: body)
-            }
+            try _fill(header._run(at: before, count: newCount), count: &written, storage: &storage, initializingWith: body)
         }
 
         @inlinable
@@ -784,42 +738,34 @@
         }
 
         @inlinable
-        public static func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+        package static func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
             range: Swift.Range<Index<Element>>,
             upTo newCount: Tagged<Element, Cardinal>,
             header: inout Header,
             storage: inout S,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             let kept = header.count.subtract.saturating(_width(of: range))
-            precondition(
+            guard
                 newCount <= header.capacity.subtract.saturating(kept),
-                "ring: replacement past the capacity"
-            )
-            remove(range: range, header: &header, storage: &storage)
-            guard newCount != .zero else { return }
+                remove(range: range, header: &header, storage: &storage)
+            else { return false }
+            guard newCount != .zero else { return true }
             let offset = Tagged<Element, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
             _open(newCount, at: offset, header: &header, storage: &storage)
 
             var written = Tagged<Element, Cardinal>.zero
             defer {
                 if written < newCount {
-                    _close((range.lowerBound + written)..<(range.lowerBound + newCount), header: &header, storage: &storage)
+                    let unfilled = Swift.Range(
+                        start: range.lowerBound + written,
+                        count: newCount.subtract.saturating(written)
+                    )
+                    _close(unfilled, header: &header, storage: &storage)
                 }
             }
-
-            switch header._run(at: offset, count: newCount) {
-            case .empty:
-                return
-
-            case .one(let run):
-                _ = try _fill(run, count: &written, storage: &storage, initializingWith: body)
-
-            case .two(let first, let second):
-                guard try _fill(first, count: &written, storage: &storage, initializingWith: body) else { return }
-                _ = try _fill(second, count: &written, storage: &storage, initializingWith: body)
-            }
+            try _fill(header._run(at: offset, count: newCount), count: &written, storage: &storage, initializingWith: body)
+            return true
         }
 
         @inlinable
@@ -847,13 +793,12 @@
             from index: Index<S.Element>,
             header: Header
         ) -> Swift.Range<Index<S.Element>> {
-            precondition(index <= header.count.map(Ordinal.init), "ring: index out of range")
             let offset = Tagged<S.Element, Cardinal>(_unchecked: Cardinal(index.ordinal))
             let left = header.count.subtract.saturating(offset)
-            guard left > .zero else { return .zero ..< .zero }
+            guard left > .zero else { return Swift.Range(start: .zero, count: .zero) }
             var run = header
             run.head = slot(forLogical: index, header: header)
-            return run.head..<(run.head + Swift.min(left, run._room))
+            return Swift.Range(start: run.head, count: Swift.min(left, run._room))
         }
     }
 
@@ -864,11 +809,7 @@
         public func span<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             from index: Index<Element>
         ) -> Swift::Span<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let run = Self._segment(from: index, header: header)
-            let lower = Int(bitPattern: run.lowerBound)
-            let upper = Int(bitPattern: run.upperBound)
-            let span = storage.span(count: Tagged<Element, Cardinal>(UInt(upper)))
-            return span.extracting(lower..<upper)
+            Self._run(Self._segment(from: index, header: header), of: storage)
         }
 
         @inlinable
@@ -876,11 +817,7 @@
         public mutating func mutableSpan<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             from index: Index<Element>
         ) -> Swift::MutableSpan<Element> where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let run = Buffer.Ring._segment(from: index, header: header)
-            let lower = Int(bitPattern: run.lowerBound)
-            let upper = Int(bitPattern: run.upperBound)
-            let span = storage.mutableSpan(count: Tagged<Element, Cardinal>(UInt(upper)))
-            return span._consumingExtracting(lower..<upper)
+            Buffer.Ring._mutableRun(Buffer.Ring._segment(from: index, header: header), of: &storage)
         }
 
         @inlinable
@@ -888,13 +825,13 @@
             range: Swift.Range<Index<Element>>,
             upTo newCount: Tagged<Element, Cardinal>,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(range.upperBound <= header.count.map(Ordinal.init), "ring: range out of bounds")
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            guard range.upperBound <= header.count.map(Ordinal.init) else { return false }
             let removed = Buffer.Ring._width(of: range)
             if newCount > removed {
                 _makeRoom(for: newCount.subtract.saturating(removed))
             }
-            try Buffer.Ring.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+            return try Buffer.Ring.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
         }
 
         @inlinable

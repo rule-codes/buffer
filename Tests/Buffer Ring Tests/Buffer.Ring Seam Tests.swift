@@ -119,45 +119,84 @@
     }
 
     extension `Buffer.Ring Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Seam Teardown` {
 
             @Test
             func `dropping a WRAPPED ring destroys exactly the live elements`() {
-                SeamProbe.reset()
+                let ledger = Ledger()
                 do {
                     var ring = GrowableRing<SeamItem>(minimumCapacity: Tagged<SeamItem, Cardinal>(4))
-                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(0))), to: SeamItem(1))
-                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(1))), to: SeamItem(2))
-                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(2))), to: SeamItem(3))
-                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(3))), to: SeamItem(4))
+                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(0))), to: SeamItem(1, ledger))
+                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(1))), to: SeamItem(2, ledger))
+                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(2))), to: SeamItem(3, ledger))
+                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(3))), to: SeamItem(4, ledger))
                     _ = ring.move(at: Index<SeamItem>(_unchecked: Ordinal(UInt(0))))
                     _ = ring.move(at: Index<SeamItem>(_unchecked: Ordinal(UInt(0))))
-                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(2))), to: SeamItem(5))
-                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(3))), to: SeamItem(6))
-                    let mid = SeamProbe.destroyedSorted
+                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(2))), to: SeamItem(5, ledger))
+                    ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(3))), to: SeamItem(6, ledger))
+                    let mid = ledger.destroyed.sorted()
                     #expect(mid == [1, 2])
                 }
-                let all = SeamProbe.destroyedSorted
+                let all = ledger.destroyed.sorted()
                 #expect(all == [1, 2, 3, 4, 5, 6])
             }
         }
     }
 
-    private struct SeamItem: ~Copyable {
-        let id: Int
-        init(_ id: Int) { self.id = id }
-        deinit { SeamProbe.recordDestroy(id) }
+    private final class Ledger {
+        var destroyed: [Int] = []
     }
 
-    private enum SeamProbe {}
+    private struct SeamItem: ~Copyable {
+        let id: Int
+        let ledger: Ledger
+        init(_ id: Int, _ ledger: Ledger) {
+            self.id = id
+            self.ledger = ledger
+        }
+        deinit { ledger.destroyed.append(id) }
+    }
 
-    extension SeamProbe {
-        // WHY: only the probe's own suite touches it, and that suite runs its tests serialized.
-        nonisolated(unsafe) static var _destroyed: [Int] = []
-        static func reset() { unsafe _destroyed = [] }
-        static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-        static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    extension `Buffer.Ring Tests` {
+        @Suite
+        struct `Seam Preconditions` {
+
+            @Test(.timeLimit(.minutes(1)))
+            func `initialize at any slot but the one past the back traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = GrowableRing<Int>(minimumCapacity: 4)
+                    ring.initialize(at: 0, to: 1)
+                    ring.initialize(at: 2, to: 2)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `initialize on a full ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = GrowableRing<Int>(minimumCapacity: 1)
+                    while !ring.isFull { ring.push(1, to: .back) }
+                    ring.initialize(at: ring.count.map(Ordinal.init), to: 2)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `move on an empty ring traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = GrowableRing<Int>(minimumCapacity: 4)
+                    _ = ring.move(at: 0)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `move between the front and the back traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    var ring = GrowableRing<Int>(minimumCapacity: 4)
+                    for slot in 0..<3 { ring.push(slot, to: .back) }
+                    _ = ring.move(at: 1)
+                }
+            }
+        }
     }
 
     extension `Buffer.Ring Tests` {
