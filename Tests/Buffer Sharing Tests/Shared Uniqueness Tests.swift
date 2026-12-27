@@ -27,8 +27,26 @@
 
     private func pool() -> SharedPool { SharedPool(try! Pool(slotCapacity: 2)) }
 
-    private func promisedUnique<E: ~Copyable>(of type: E.Type) -> SharedLinear<E> {
+    private func generic<E: ~Copyable>(linearOf _: E.Type) -> SharedLinear<E> {
         SharedLinear<E>(Buffer<Column<E>>.Linear(minimumCapacity: 1))
+    }
+
+    private func generic<E: ~Copyable>(boundedLinearOf _: E.Type) -> Buffer<Buffer<Column<E>>.Linear.Bounded>.Shared {
+        .init(Buffer<Column<E>>.Linear.Bounded(minimumCapacity: 1))
+    }
+
+    private func generic<E: ~Copyable>(ringOf _: E.Type) -> Buffer<Buffer<Column<E>>.Ring>.Shared {
+        .init(Buffer<Column<E>>.Ring(minimumCapacity: 1))
+    }
+
+    private func generic<E: ~Copyable>(boundedRingOf _: E.Type) -> Buffer<Buffer<Column<E>>.Ring.Bounded>.Shared {
+        .init(Buffer<Column<E>>.Ring.Bounded(minimumCapacity: 1))
+    }
+
+    private func generic<E: ~Copyable>(
+        poolOf _: E.Type
+    ) throws -> Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<E>>.Shared {
+        .init(try Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<E>(slotCapacity: 1))
     }
 
     @Suite
@@ -113,6 +131,51 @@
         }
 
         @Test
+        func `a linear buffer made for elements that need not be copyable is copied on a write`() {
+            let kept = generic(linearOf: Int.self)
+            var written = kept
+            written.append(1)
+            #expect(kept.count == 0)
+            #expect(written.count == 1)
+        }
+
+        @Test
+        func `a bounded linear buffer made for elements that need not be copyable is copied on a write`() {
+            let kept = generic(boundedLinearOf: Int.self)
+            var written = kept
+            written.initialize(at: 0, to: 1)
+            #expect(kept.count == 0)
+            #expect(written.count == 1)
+        }
+
+        @Test
+        func `a ring made for elements that need not be copyable is copied on a write`() {
+            let kept = generic(ringOf: Int.self)
+            var written = kept
+            written.initialize(at: 0, to: 1)
+            #expect(kept.count == 0)
+            #expect(written.count == 1)
+        }
+
+        @Test
+        func `a bounded ring made for elements that need not be copyable is copied on a write`() {
+            let kept = generic(boundedRingOf: Int.self)
+            var written = kept
+            written.initialize(at: 0, to: 1)
+            #expect(kept.count == 0)
+            #expect(written.count == 1)
+        }
+
+        @Test
+        func `a generational store made for elements that need not be copyable is copied on a write`() throws {
+            let kept = try generic(poolOf: Int.self)
+            var written = kept
+            _ = written.insert(1)
+            #expect(kept.count == 0)
+            #expect(written.count == 1)
+        }
+
+        @Test
         func `equal counts with other elements are not equal and hash apart`() {
             #expect(linear(1, 2) != linear(1, 3))
             #expect(linear(1, 2).hashValue != linear(1, 3).hashValue)
@@ -192,19 +255,6 @@
                     var shared = pool()
                     for element in 0..<3 { _ = shared.insert(element) }
                 }
-            }
-
-            @Test(.timeLimit(.minutes(1)))
-            func `writing to a copy of a buffer made for elements that need not be copyable traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    let kept = promisedUnique(of: Int.self)
-                    var copy = kept
-                    copy.append(1)
-                    withExtendedLifetime(kept) {}
-                }
-                var alone = promisedUnique(of: Int.self)
-                alone.append(1)
-                #expect(alone[0] == 1)
             }
         }
     #endif
