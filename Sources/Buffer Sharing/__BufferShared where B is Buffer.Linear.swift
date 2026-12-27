@@ -21,7 +21,7 @@
                 consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
-            self.init(box: Ownership.Box(buffer, strategy: _SharedLinear<Resource, Element>.self))
+            self.init(box: Ownership.Box(unchecked: buffer, strategy: _SharedLinear<Resource, Element>.self))
         }
     }
 

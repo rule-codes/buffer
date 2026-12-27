@@ -19,7 +19,7 @@
             _ store: consuming Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>
         )
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
-            self.init(box: Ownership.Box(store, strategy: _SharedGenerational<Element>.self))
+            self.init(box: Ownership.Box(unchecked: store, strategy: _SharedGenerational<Element>.self))
         }
     }
 

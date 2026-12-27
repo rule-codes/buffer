@@ -22,7 +22,7 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded {
-            self.init(box: Ownership.Box(buffer, strategy: _SharedLinearBounded<Resource, Element>.self))
+            self.init(box: Ownership.Box(unchecked: buffer, strategy: _SharedLinearBounded<Resource, Element>.self))
         }
     }
 

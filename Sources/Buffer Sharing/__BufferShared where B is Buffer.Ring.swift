@@ -20,7 +20,7 @@
             _ buffer: consuming Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring {
-            self.init(box: Ownership.Box(buffer, strategy: _SharedRing<Resource, Element>.self))
+            self.init(box: Ownership.Box(unchecked: buffer, strategy: _SharedRing<Resource, Element>.self))
         }
 
         @inlinable
@@ -30,7 +30,7 @@
                 .Bounded
         )
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded {
-            self.init(box: Ownership.Box(buffer, strategy: _SharedRingBounded<Resource, Element>.self))
+            self.init(box: Ownership.Box(unchecked: buffer, strategy: _SharedRingBounded<Resource, Element>.self))
         }
     }
 
