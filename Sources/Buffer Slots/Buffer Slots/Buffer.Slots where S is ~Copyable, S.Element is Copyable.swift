@@ -54,8 +54,8 @@
             Self(
                 header: header,
                 storage: Store.Split(
-                    lanes: storage.lanes.copy(.linear(count: storage.lanes.capacity)),
-                    elements: storage.elements.copy(.linear(count: storage.elements.capacity))
+                    lanes: unsafe storage.lanes.copy(.linear(count: storage.lanes.capacity)),
+                    elements: unsafe storage.elements.copy(.linear(count: storage.elements.capacity))
                 )
             )
         }

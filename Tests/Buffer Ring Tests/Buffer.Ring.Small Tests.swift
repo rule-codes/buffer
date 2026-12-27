@@ -54,10 +54,10 @@
         }
 
         @Test
-        func `static seam ops (form-1) over a Memory.Small<64> substrate`() {
+        func `static seam ops (form-1) over a Memory.Small<64> substrate`() throws {
             let capacity: Tagged<Int, Cardinal> = 8
             var header = Buffer<SmallColumn>.Ring.Header(capacity: capacity)
-            var storage = SmallColumn.create(minimumCapacity: capacity)
+            var storage = try SmallColumn(minimumCapacity: capacity)
 
             Buffer<SmallColumn>.Ring.push(1, to: .back, header: &header, storage: &storage)
             Buffer<SmallColumn>.Ring.push(2, to: .back, header: &header, storage: &storage)

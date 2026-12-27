@@ -1,4 +1,5 @@
 #if Linear
+    public import Buffer_Storage
     public import Cardinal
     public import Index
     public import Memory
@@ -17,7 +18,7 @@
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Tagged<Element, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let storage = S.create(minimumCapacity: minimumCapacity)
+            let storage = S.allocated(minimumCapacity: minimumCapacity)
             self.init(header: Self.Header(), storage: storage)
         }
 
@@ -158,10 +159,10 @@
             _ minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            var newStorage = S.create(minimumCapacity: minimumCapacity)
+            var newStorage = S.allocated(minimumCapacity: minimumCapacity)
             let oldCount = header.count
 
-            storage.move(to: &newStorage, count: oldCount)
+            unsafe storage.move(to: &newStorage, count: oldCount)
             storage = newStorage
         }
     }

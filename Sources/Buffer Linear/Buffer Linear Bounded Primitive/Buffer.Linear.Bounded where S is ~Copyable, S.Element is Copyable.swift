@@ -1,4 +1,5 @@
 #if Linear
+    public import Buffer_Storage
     public import Cardinal
     public import Index
     public import Memory
@@ -16,7 +17,7 @@
         @inlinable
         public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(minimumCapacity: Tagged<E, Cardinal>)
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            let storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
+            let storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
                 minimumCapacity: minimumCapacity
             )
             self.init(header: Buffer.Linear.Header(), storage: storage)
@@ -128,12 +129,12 @@
             initializingCount count: Tagged<E, Cardinal>,
             with body: (inout Span<E>.Output) -> Void
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
+            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
                 minimumCapacity: minimumCapacity
             )
 
             var header = Buffer.Linear.Header()
-            storage.append(count: &header.count, addingCapacity: minimumCapacity) { output in
+            unsafe storage.append(count: &header.count, addingCapacity: minimumCapacity) { output in
                 body(&output)
             }
             self.init(header: header, storage: storage)

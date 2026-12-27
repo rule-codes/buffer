@@ -1,4 +1,5 @@
 #if Linked
+    public import Buffer_Storage
     public import Buffer
     public import Memory
     public import Buffer_Sharing
@@ -63,7 +64,7 @@
             precondition(minimumCapacity > .zero, "capacity must be positive")
             let count = Int(bitPattern: minimumCapacity)
             self.init(
-                storage: S.create(slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))),
+                storage: S.allocated(slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))),
                 capacity: count
             )
         }
@@ -73,7 +74,7 @@
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             guard _capacity < minimumCapacity else { return }
             let newCapacity = Swift::max(minimumCapacity, Swift::max(_capacity * 2, 4))
-            storage.reserve(minimum: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
+            storage.grow(to: Index<Buffer<E>.Node<N>>.Count(UInt(newCapacity)))
             _capacity = newCapacity
         }
 
@@ -112,7 +113,7 @@
         {
             precondition(minimumCapacity > .zero, "capacity must be positive")
             let count = Int(bitPattern: minimumCapacity)
-            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.create(
+            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.allocated(
                 slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))
             )
             self.init(storage: .init(store), capacity: count)
@@ -125,7 +126,7 @@
         {
             precondition(minimumCapacity > .zero, "capacity must be positive")
             let count = Int(bitPattern: minimumCapacity)
-            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.create(
+            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.allocated(
                 slotCapacity: Index<Buffer<E>.Node<N>>.Count(UInt(count))
             )
             self.init(storage: .init(store), capacity: count)

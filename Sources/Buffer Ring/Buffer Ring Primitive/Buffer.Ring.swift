@@ -1,4 +1,5 @@
 #if Ring
+    public import Buffer_Storage
     public import Cardinal
     import Carrier
     public import Cyclic
@@ -339,7 +340,7 @@
             minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let storage = S.create(minimumCapacity: minimumCapacity)
+            let storage = S.allocated(minimumCapacity: minimumCapacity)
             self.init(
                 header: Self.Header(capacity: storage.capacity),
                 storage: storage
@@ -402,7 +403,7 @@
             storage: inout S
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            var newStorage = S.create(minimumCapacity: minimumCapacity)
+            var newStorage = S.allocated(minimumCapacity: minimumCapacity)
 
             let newCapacity = newStorage.capacity
             let oldCount = header.count
@@ -425,7 +426,7 @@
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             var run = _mutableRun(range, of: &source)
-            destination.append(count: &count, addingCapacity: _width(of: range)) { output in
+            unsafe destination.append(count: &count, addingCapacity: _width(of: range)) { output in
                 // SAFETY: the header holds every slot of the range as initialized, and the source is dropped without
                 // deinitializing its slots; both spans are bounded, and the output has room for exactly the run.
                 run.withUnsafeMutableBufferPointer { elements in
@@ -472,7 +473,7 @@
             var copied = Tagged<Element, Cardinal>.zero
             header.initialization.forEach { range in
                 let run = _run(range, of: source)
-                destination.append(count: &copied, addingCapacity: _width(of: range)) { output in
+                unsafe destination.append(count: &copied, addingCapacity: _width(of: range)) { output in
                     for position in run.indices { output.append(run[position]) }
                 }
             }
@@ -603,7 +604,7 @@
             capacity: Tagged<Element, Cardinal>
         ) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            var fresh = S.create(minimumCapacity: Swift.max(capacity, header.count))
+            var fresh = S.allocated(minimumCapacity: Swift.max(capacity, header.count))
             Self.linearize(header: header, source: storage, to: &fresh)
             var copy = Self(header: Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
@@ -697,7 +698,7 @@
             let width = _width(of: run)
             var frontier = start
             defer { count = count.add.saturating(frontier.subtract.saturating(start)) }
-            try storage.append(count: &frontier, addingCapacity: width, initializingWith: body)
+            try unsafe storage.append(count: &frontier, addingCapacity: width, initializingWith: body)
             return frontier.subtract.saturating(start) == width
         }
 

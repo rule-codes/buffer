@@ -97,6 +97,7 @@ let package = Package(
         .target(
             name: "Buffer Linear",
             dependencies: [
+                .target(name: "Buffer Storage"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Iterator", package: "iterator"),
@@ -135,6 +136,7 @@ let package = Package(
         .target(
             name: "Buffer Ring",
             dependencies: [
+                .target(name: "Buffer Storage"),
                 .target(name: "Buffer"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Ownership", package: "ownership"),
@@ -179,6 +181,7 @@ let package = Package(
         .target(
             name: "Buffer Slab",
             dependencies: [
+                .target(name: "Buffer Storage"),
                 .target(name: "Buffer"),
                 .product(name: "Growth", package: "growth", condition: .when(traits: ["Slab"])),
                 .product(name: "Storage", package: "storage", condition: .when(traits: ["Slab"])),
@@ -213,6 +216,7 @@ let package = Package(
         .target(
             name: "Buffer Slots",
             dependencies: [
+                .target(name: "Buffer Storage"),
                 .target(name: "Buffer"),
                 .product(name: "Store", package: "store", condition: .when(traits: ["Slots"])),
                 .product(name: "Storage", package: "storage", condition: .when(traits: ["Slots"])),
@@ -320,6 +324,8 @@ let package = Package(
             name: "Buffer Storage",
             dependencies: [
                 .target(name: "Buffer"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
                 .product(name: "Storage", package: "storage"),
             ],
             path: "Sources/Buffer Storage"

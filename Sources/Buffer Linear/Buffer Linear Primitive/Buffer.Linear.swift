@@ -1,4 +1,5 @@
 #if Linear
+    public import Buffer_Storage
     public import Cardinal
     import Finite
     public import Index
@@ -77,7 +78,7 @@
                 storage.moveInitialize(from: opened, to: filled.map(Ordinal.init), count: following)
                 count = filled.add.saturating(following)
             }
-            try storage.append(count: &filled, addingCapacity: newCount, initializingWith: body)
+            try unsafe storage.append(count: &filled, addingCapacity: newCount, initializingWith: body)
             return true
         }
     }
@@ -89,13 +90,13 @@
             capacity: Tagged<E, Cardinal>,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
+            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
                 minimumCapacity: capacity
             )
 
             var header = Self.Header()
             do throws(Failure) {
-                try storage.edit(count: &header.count) { (output: inout Span<E>.Output) throws(Failure) in
+                try unsafe storage.edit(count: &header.count) { (output: inout Span<E>.Output) throws(Failure) in
                     try initializer(&output)
                 }
             } catch {
@@ -110,7 +111,7 @@
             _ body: (inout Span<E>.Output) throws(Failure) -> R
         ) throws(Failure) -> R where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
 
-            return try storage.edit(count: &header.count, body)
+            return try unsafe storage.edit(count: &header.count, body)
         }
 
         @inlinable
@@ -123,7 +124,7 @@
                 _growTo(required)
             }
 
-            try storage.append(count: &header.count, addingCapacity: addingCapacity) {
+            try unsafe storage.append(count: &header.count, addingCapacity: addingCapacity) {
                 (output: inout Span<E>.Output) throws(Failure) in
                 try initializer(&output)
             }
@@ -172,10 +173,10 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
+            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
                 minimumCapacity: header.count
             )
-            storage.copy(to: &newStorage, count: header.count)
+            unsafe storage.copy(to: &newStorage, count: header.count)
             var newHeader = Self.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
@@ -184,10 +185,10 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
+            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
                 minimumCapacity: Swift.max(capacity, header.count)
             )
-            storage.copy(to: &newStorage, count: header.count)
+            unsafe storage.copy(to: &newStorage, count: header.count)
             var newHeader = Self.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
@@ -226,8 +227,8 @@
             var source = consume self
             let prefixCount = maximum < source.header.count ? maximum : source.header.count
             let remainderCount = source.header.count.subtract.saturating(prefixCount)
-            var prefixStorage = S.create(minimumCapacity: prefixCount)
-            var remainderStorage = S.create(minimumCapacity: remainderCount)
+            var prefixStorage = S.allocated(minimumCapacity: prefixCount)
+            var remainderStorage = S.allocated(minimumCapacity: remainderCount)
 
             var sourceSlot: Index<Element> = .zero
             let prefixEnd = prefixCount.map(Ordinal.init)

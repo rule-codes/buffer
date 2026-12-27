@@ -1,4 +1,5 @@
 #if Linear
+    public import Buffer_Storage
     public import Buffer
     public import Cardinal
     import Finite
@@ -83,13 +84,13 @@
             capacity: Tagged<E, Cardinal>,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
+            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
                 minimumCapacity: capacity
             )
 
             var header = Buffer.Linear.Header()
             do throws(Failure) {
-                try storage.append(count: &header.count, addingCapacity: capacity) { output throws(Failure) in
+                try unsafe storage.append(count: &header.count, addingCapacity: capacity) { output throws(Failure) in
                     try initializer(&output)
                 }
             } catch {
@@ -106,7 +107,7 @@
         public mutating func edit<E: ~Copyable, Failure: Swift::Error, R: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ body: (inout Span<E>.Output) throws(Failure) -> R
         ) throws(Failure) -> R where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            try storage.edit(count: &header.count, body)
+            try unsafe storage.edit(count: &header.count, body)
         }
 
         @inlinable
@@ -115,7 +116,7 @@
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
             guard addingCapacity <= storage.capacity.subtract.saturating(header.count) else { return false }
-            try storage.append(count: &header.count, addingCapacity: addingCapacity, initializingWith: initializer)
+            try unsafe storage.append(count: &header.count, addingCapacity: addingCapacity, initializingWith: initializer)
             return true
         }
 
@@ -138,8 +139,8 @@
         public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<E, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            var newStorage = S.create(minimumCapacity: Swift.max(newCapacity, header.count))
-            storage.move(to: &newStorage, count: header.count)
+            var newStorage = S.allocated(minimumCapacity: Swift.max(newCapacity, header.count))
+            unsafe storage.move(to: &newStorage, count: header.count)
             storage = newStorage
         }
     }
@@ -155,8 +156,8 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var newStorage = S.create(minimumCapacity: Swift.max(capacity, header.count))
-            storage.copy(to: &newStorage, count: header.count)
+            var newStorage = S.allocated(minimumCapacity: Swift.max(capacity, header.count))
+            unsafe storage.copy(to: &newStorage, count: header.count)
             return Self(header: header, storage: newStorage)
         }
     }

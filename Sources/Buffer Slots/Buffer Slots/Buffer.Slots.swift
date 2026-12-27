@@ -1,4 +1,5 @@
 #if Slots
+    public import Buffer_Storage
     import Affine
     public import Buffer
     import Cardinal
@@ -214,7 +215,7 @@
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            var lanes = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>.create(
+            var lanes = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>.allocated(
                 minimumCapacity: capacity.retag(M.self)
             )
             lanes.fill(with: metadataInitial)
@@ -222,7 +223,7 @@
                 header: Header(capacity: capacity),
                 storage: Store.Split(
                     lanes: lanes,
-                    elements: Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>.create(
+                    elements: Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>.allocated(
                         minimumCapacity: capacity
                     )
                 )

@@ -1,4 +1,5 @@
 #if Ring
+    public import Buffer_Storage
     public import Buffer
     public import Cardinal
     import Carrier
@@ -86,7 +87,7 @@
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Tagged<Element, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let storage = S.create(minimumCapacity: minimumCapacity)
+            let storage = S.allocated(minimumCapacity: minimumCapacity)
             self.init(
                 header: Buffer.Ring.Header(capacity: storage.capacity),
                 storage: storage
@@ -238,7 +239,7 @@
             capacity: Tagged<Element, Cardinal>
         ) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            var fresh = S.create(minimumCapacity: Swift.max(capacity, header.count))
+            var fresh = S.allocated(minimumCapacity: Swift.max(capacity, header.count))
             Buffer.Ring.linearize(header: header, source: storage, to: &fresh)
             var copy = Self(header: Buffer.Ring.Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count

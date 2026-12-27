@@ -25,12 +25,12 @@
     extension `Buffer.Ring.Static Tests`.Unit {
 
         @Test
-        func `pushBack/popFront FIFO ordering`() {
+        func `pushBack/popFront FIFO ordering`() throws {
             let cap: Tagged<Int, Cardinal> = 4
             var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: cap
             )
-            var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
+            var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>(
                 minimumCapacity: cap
             )
 
@@ -79,12 +79,12 @@
         }
 
         @Test
-        func `pushFront/popBack ordering`() {
+        func `pushFront/popBack ordering`() throws {
             let cap: Tagged<Int, Cardinal> = 4
             var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: cap
             )
-            var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
+            var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>(
                 minimumCapacity: cap
             )
 
@@ -140,12 +140,12 @@
         }
 
         @Test
-        func `deinitializeAll clears everything`() {
+        func `deinitializeAll clears everything`() throws {
             let cap: Tagged<Int, Cardinal> = 4
             var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: cap
             )
-            var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
+            var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>(
                 minimumCapacity: cap
             )
 
@@ -173,12 +173,12 @@
         }
 
         @Test
-        func `initialization sync through operations`() {
+        func `initialization sync through operations`() throws {
             let cap: Tagged<Int, Cardinal> = 4
             var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: cap
             )
-            var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
+            var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>(
                 minimumCapacity: cap
             )
 
@@ -246,12 +246,12 @@
     extension `Buffer.Ring.Static Tests`.`Edge Case` {
 
         @Test
-        func `wrap-around correctness`() {
+        func `wrap-around correctness`() throws {
             let cap: Tagged<Int, Cardinal> = 4
             var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: cap
             )
-            var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
+            var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>(
                 minimumCapacity: cap
             )
 
@@ -320,12 +320,12 @@
         }
 
         @Test
-        func `pushBack and popFront on single-slot storage`() {
+        func `pushBack and popFront on single-slot storage`() throws {
             let cap: Tagged<Int, Cardinal> = 1
             var header = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Header(
                 capacity: cap
             )
-            var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>.create(
+            var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>(
                 minimumCapacity: cap
             )
 

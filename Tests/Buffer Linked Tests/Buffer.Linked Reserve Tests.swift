@@ -30,5 +30,12 @@
             list.push(Unique(value: 1), to: .back)
             #expect(list.count == 1)
         }
+
+        @Test
+        func `a list whose capacity does not fit in the address space is refused`() async {
+            await #expect(processExitsWith: .failure) {
+                _ = SinglyLinkedShared<Int>(minimumCapacity: Index<Int>.Count(UInt(Int.max))).count
+            }
+        }
     }
 #endif

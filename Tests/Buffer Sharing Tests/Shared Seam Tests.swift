@@ -70,8 +70,8 @@
         }
 
         @Test
-        func `a shared generational store holds what it is given`() {
-            var shared = Buffer<Pool.Generational<Int>>.Shared(Pool.Generational<Int>.create(slotCapacity: 2))
+        func `a shared generational store holds what it is given`() throws {
+            var shared = try Buffer<Pool.Generational<Int>>.Shared(Pool.Generational<Int>(slotCapacity: 2))
             let handle = shared.insert(7)
             #expect(shared.contains(handle))
             _ = shared.remove(handle)
@@ -79,10 +79,28 @@
         }
 
         @Test
-        func `a shared generational store takes noncopyable elements`() {
-            var shared = Buffer<Pool.Generational<Unique>>.Shared(Pool.Generational<Unique>.create(slotCapacity: 2))
+        func `a shared generational store takes noncopyable elements`() throws {
+            var shared = try Buffer<Pool.Generational<Unique>>.Shared(Pool.Generational<Unique>(slotCapacity: 2))
             let handle = shared.insert(Unique(value: 3))
             #expect(shared[handle].value == 3)
+        }
+
+        @Test
+        func `a linear buffer whose capacity does not fit in the address space is refused`() async {
+            await #expect(processExitsWith: .failure) {
+                _ =
+                    Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(
+                        minimumCapacity: Tagged<Int, Cardinal>(UInt(Int.max))
+                    ).count
+            }
+        }
+
+        @Test
+        func `a shared generational store that grows past the address space is refused`() async {
+            await #expect(processExitsWith: .failure) {
+                var shared = try Buffer<Pool.Generational<Int>>.Shared(Pool.Generational<Int>(slotCapacity: 2))
+                shared.grow(to: Tagged<Int, Cardinal>(UInt(Int.max)))
+            }
         }
     }
 #endif

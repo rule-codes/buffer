@@ -43,7 +43,7 @@
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
         nonisolated(unsafe) private static var scratch = Shared(Linear(minimumCapacity: 4))
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
-        nonisolated(unsafe) private static var pool = SharedPool(Pool.create(slotCapacity: 4))
+        nonisolated(unsafe) private static var pool = SharedPool(try! Pool(slotCapacity: 4))
         // SAFETY: the counted suite is serialized; only its tests touch this fixture, one at a time.
         nonisolated(unsafe) private static let held = Self.pool.insert(7)
 
@@ -61,7 +61,7 @@
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>) where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>",
                 expected: 4
             ) {
-                Benchmark.consume(Buffer<MovePool>.Shared(MovePool.create(slotCapacity: 4)).count)
+                Benchmark.consume(Buffer<MovePool>.Shared(try! MovePool(slotCapacity: 4)).count)
             }
         }
 
@@ -293,7 +293,7 @@
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>)",
                 expected: 4
             ) {
-                Benchmark.consume(SharedPool(Pool.create(slotCapacity: 4)).count)
+                Benchmark.consume(SharedPool(try! Pool(slotCapacity: 4)).count)
             }
         }
 

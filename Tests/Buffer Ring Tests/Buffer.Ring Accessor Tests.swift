@@ -52,11 +52,11 @@
         }
 
         @Test
-        func `linearize copies a wrapped ring from front to back`() {
+        func `linearize copies a wrapped ring from front to back`() throws {
             var buffer = growable([1, 2, 3, 4])
             _ = buffer.pop(from: .front)
             buffer.push(5, to: .back)
-            var destination = Column.create(minimumCapacity: Tagged<Int, Cardinal>(4))
+            var destination = try Column(minimumCapacity: Tagged<Int, Cardinal>(4))
             var header = Growable.Header(capacity: buffer.substrate.capacity)
             header.head = 1
             header.count = 4

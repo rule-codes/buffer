@@ -182,9 +182,9 @@
             }
 
             @Test
-            func `removing all destroys the elements the header counts`() {
+            func `removing all destroys the elements the header counts`() throws {
                 let census = Census()
-                var storage = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Tracked>.create(
+                var storage = try Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Tracked>(
                     minimumCapacity: .init(_unchecked: Cardinal(4))
                 )
                 for id in 0..<3 {
