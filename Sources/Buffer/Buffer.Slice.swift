@@ -29,8 +29,9 @@ extension Buffer.Slice where S: ~Copyable, Element: ~Copyable {
 
     @_lifetime(copy self)
     @inlinable
-    public borrowing func extracting(_ bounds: Range<Int>) -> Buffer.Slice<Element> {
-        Buffer.Slice(_span.extracting(bounds))
+    public borrowing func extracting(_ bounds: Range<Int>) -> Buffer.Slice<Element>? {
+        guard bounds.lowerBound >= 0, bounds.upperBound <= _span.count else { return nil }
+        return Buffer.Slice(_span.extracting(bounds))
     }
 }
 

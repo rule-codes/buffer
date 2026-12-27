@@ -74,7 +74,7 @@
         public mutating func remove<Resource: Memory.Growable & ~Copyable>(
             from position: Buffer<B>.Position
         )
-            -> Element
+            -> Element?
         where
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
@@ -87,7 +87,7 @@
         public mutating func remove<Resource: Memory.Growable & ~Copyable>(
             assumingUnique position: Buffer<B>.Position
         )
-            -> Element
+            -> Element?
         where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear {
             assert(box.isUnique, "AssumingUnique on a shared box")
             return unsafe box.unguarded.remove(from: position)

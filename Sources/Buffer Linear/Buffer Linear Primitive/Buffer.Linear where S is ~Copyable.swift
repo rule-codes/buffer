@@ -6,7 +6,7 @@
     import Ordinal
     import Ownership
     import Property
-    import Span
+    public import Span
     public import Storage
     public import Store
     public import Tagged
@@ -45,57 +45,76 @@
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             _makeRoom(for: header.count.add.saturating(.one))
-            Self.append(consume element, header: &header, storage: &storage)
+            S.linearAppend(consume element, count: &header.count, storage: &storage)
+        }
+
+        @inlinable
+        public mutating func append<E, Resource: Memory.Growable & ~Copyable>(
+            contentsOf elements: some Swift::Sequence<E>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            _makeRoom(for: header.count.add.saturating(Tagged<E, Cardinal>(UInt(Swift.max(0, elements.underestimatedCount)))))
+            var rest = edit { (output: inout Span<E>.Output) in
+                unsafe output.withUnsafeMutableBufferPointer { buffer, initialized in
+                    let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer[initialized...])
+                    let (rest, written) = unsafe free.initialize(from: elements)
+                    initialized += written
+                    return rest
+                }
+            }
+            while let element = rest.next() { append(element) }
         }
 
         @inlinable
         public mutating func insert<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             _ element: consuming Element,
             at index: Index<Element>
-        )
+        ) -> Element?
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            precondition(index <= header.count.map(Ordinal.init), "Index out of bounds")
+            guard index <= header.count.map(Ordinal.init) else { return element }
             _makeRoom(for: header.count.add.saturating(.one))
-            Self.insert(consume element, at: index, header: &header, storage: &storage)
+            return S.linearInsert(consume element, at: index, count: &header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func remove(at index: Index<S.Element>) -> S.Element {
-            Self.remove(at: index, header: &header, storage: &storage)
+        public mutating func remove(at index: Index<S.Element>) -> S.Element? {
+            S.linearRemove(at: index, count: &header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
-            Self.remove(range: range, header: &header, storage: &storage)
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) -> Bool {
+            S.linearRemove(range: range, count: &header.count, storage: &storage)
         }
 
         @unsafe
         @inlinable
-        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
-            unsafe Self.close(emptied: range, header: &header, storage: &storage)
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) -> Bool {
+            S.linearClose(emptied: range, count: &header.count, storage: &storage)
         }
 
         @inlinable
         public mutating func replace(
             at index: Index<S.Element>,
             with newElement: consuming S.Element
-        ) -> S.Element {
-            Self.replace(at: index, with: consume newElement, storage: &storage)
+        ) -> S.Element? {
+            S.linearReplace(at: index, with: consume newElement, count: header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func swap(at i: Index<S.Element>, with j: Index<S.Element>) {
-            Self.swap(at: i, with: j, storage: &storage)
+        public mutating func swap(at i: Index<S.Element>, with j: Index<S.Element>) -> Bool {
+            S.linearSwap(at: i, with: j, count: header.count, storage: &storage)
         }
 
         @inlinable
         public mutating func truncate(to newCount: Tagged<S.Element, Cardinal>) {
-            Self.truncate(to: newCount, header: &header, storage: &storage)
+            S.linearTruncate(to: newCount, count: &header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func remove(from position: Buffer.Position) -> S.Element {
-            Self.remove(from: position, header: &header, storage: &storage)
+        public mutating func remove(from position: Buffer.Position) -> S.Element? {
+            switch position {
+            case .front: S.linearRemoveFirst(count: &header.count, storage: &storage)
+            case .back: S.linearConsumeBack(count: &header.count, storage: &storage)
+            }
         }
 
         @inlinable
@@ -151,26 +170,21 @@
 
         @usableFromInline
         mutating func _removeAll() {
-            Self.deinitialize(header: &header, storage: &storage)
+            S.linearTruncate(to: .zero, count: &header.count, storage: &storage)
         }
     }
 
     extension Buffer.Linear where S: ~Copyable {
 
         @inlinable
-        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
-            precondition(
-                header.count > .zero,
-                position == .front
-                    ? "Cannot peek the front of an empty buffer"
-                    : "Cannot peek the back of an empty buffer"
-            )
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R? {
+            guard header.count > .zero else { return nil }
             guard position == .back else { return body(storage[Index<S.Element>.zero]) }
             return body(storage[header.count.subtract.saturating(.one).map(Ordinal.init)])
         }
 
         @inlinable
-        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+        public func peek(at position: Buffer.Position) -> S.Element? where S.Element: Copyable {
             peek(at: position) { $0 }
         }
     }
@@ -178,9 +192,9 @@
     extension Buffer.Linear where S: ~Copyable, S.Element: Copyable {
 
         @inlinable
-        public var front: S.Element { peek(at: .front) }
+        public var front: S.Element? { peek(at: .front) }
 
         @inlinable
-        public var back: S.Element { peek(at: .back) }
+        public var back: S.Element? { peek(at: .back) }
     }
 #endif

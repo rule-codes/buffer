@@ -132,8 +132,7 @@ extension `Buffer Storage Slice Capacity Tests`.`Buffers retain storage capacity
             values.withUnsafeBufferPointer { buffer in
                 let span = unsafe Span(_unsafeElements: buffer)
                 let slice = Buffer<Never>.Slice(span)
-                let middle = slice.extracting(1..<4)
-                let count = middle.count
+                let count = slice.extracting(1..<4)?.count
                 #expect(count == 3)
             }
         }
@@ -172,14 +171,20 @@ extension `Buffer Storage Slice Capacity Tests`.`Buffers retain storage capacity
             }
         }
 
+        @Test(arguments: [-1..<1, 0..<4, 4..<4])
+        func `Buffer Slice extracts nothing outside its bounds`(range: Range<Int>) {
+            let values: [UInt8] = [10, 20, 30]
+            let count = Buffer<Never>.Slice(values.span).extracting(range)?.count
+            #expect(count == nil)
+        }
+
         @Test
         func `Buffer Slice extracting the full bound range is identity`() {
             let values: [UInt8] = [10, 20, 30]
             values.withUnsafeBufferPointer { buffer in
                 let span = unsafe Span(_unsafeElements: buffer)
                 let slice = Buffer<Never>.Slice(span)
-                let whole = slice.extracting(0..<3)
-                let count = whole.count
+                let count = slice.extracting(0..<3)?.count
                 #expect(count == 3)
             }
         }
@@ -232,11 +237,13 @@ extension `Buffer Storage Slice Capacity Tests` {
                 #expect(!isEmpty)
                 let borrowed = slice.span()
                 #expect(borrowed[0].value == 42)
-                let whole = slice.extracting(0..<1)
-                let wholeSpan = whole.span()
-                #expect(wholeSpan[0].value == 42)
-                let empty = slice.extracting(1..<1)
-                let emptyCount = empty.count
+                if let whole = slice.extracting(0..<1) {
+                    let wholeSpan = whole.span()
+                    #expect(wholeSpan[0].value == 42)
+                } else {
+                    Issue.record("The full range was refused")
+                }
+                let emptyCount = slice.extracting(1..<1)?.count
                 #expect(emptyCount == 0)
             }
             #expect(payload.value == 42)

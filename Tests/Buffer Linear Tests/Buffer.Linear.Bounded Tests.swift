@@ -260,47 +260,25 @@
 
         #if os(macOS) || os(Linux) || os(Windows)
             @Test(.timeLimit(.minutes(1)))
-            func `remove first on an empty buffer traps instead of moving out of an uninitialized slot`() async {
+            func `move at the first slot of an empty buffer traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                        .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.remove(from: .front)
+                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+                    _ = buffer.move(at: 0)
                 }
             }
         #endif
 
-        #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
-            func `remove last on an empty buffer traps instead of moving out of an uninitialized slot`() async {
-                await #expect(processExitsWith: .failure) {
-                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                        .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.remove(from: .back)
-                }
-            }
-        #endif
-
-        #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
-            func `peek front on an empty buffer traps instead of reading an uninitialized slot`() async {
-                await #expect(processExitsWith: .failure) {
-                    let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                        .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.peek(at: .front)
-                }
-            }
-        #endif
-
-        #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
-            func `peek back on an empty buffer traps instead of reading an uninitialized slot`() async {
-                await #expect(processExitsWith: .failure) {
-                    let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                        .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4)))
-                    _ = buffer.peek(at: .back)
-                }
-            }
-        #endif
+        @Test
+        func `an empty buffer gives no element at either end`() {
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+            #expect(buffer.peek(at: .front) == nil)
+            #expect(buffer.peek(at: .back) == nil)
+            #expect(buffer.front == nil)
+            #expect(buffer.back == nil)
+            #expect(buffer.remove(from: .front) == nil)
+            #expect(buffer.remove(from: .back) == nil)
+            #expect(buffer.count == .zero)
+        }
     }
 
     extension `Buffer.Linear.Bounded Tests`.Integration {

@@ -1,0 +1,72 @@
+[
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift initialize precondition",
+    "digest": "88c6a20243b13f0b-37d8a0c86f7f07f8",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. A contiguous buffer can only begin the slot at its count; any other slot would leave a gap that the count calls filled.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift move precondition",
+    "digest": "973f0809f22b4914-37d8a0c86f7f07f8",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the last filled slot can be moved out; any other would leave a gap below the count, and an empty buffer has no element to give.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append unseen",
+    "digest": "a2e35bd42b6540df-54df8cf8f62ad882",
+    "claim": "safe",
+    "reason": "initialize(from:) needs room for underestimatedCount elements. The call of _makeRoom on the first line of append(contentsOf:) gives it: it asks for count + max(0, underestimatedCount) slots, and free is every slot from initialized, which is count, to the capacity.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append arithmetic",
+    "digest": "27e62b6e40be00ea-54df8cf8f62ad882",
+    "claim": "safe",
+    "reason": "written is at most free.count, and free is buffer[initialized...] on the line above, so initialized + written is at most buffer.count, which is an Int.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append precondition",
+    "digest": "49eb7107632ffd6c-54df8cf8f62ad882",
+    "claim": "safe",
+    "reason": "The library checks that initialized is between 0 and buffer.count when the closure returns. free is buffer[initialized...] and written counts only elements put in free, so the sum stays within buffer.count.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Ledgered.Protocol.swift initialization precondition",
+    "digest": "1a5edb3cbe60deb4-db599b379fcf46af",
+    "claim": "precondition",
+    "reason": "Store.Ledgered.Protocol fixes a settable property, whose setter cannot report a failure. The buffer keeps one count, so it has no way to hold a set of filled slots that does not start at the first.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift initialize precondition",
+    "digest": "83829e2874e14c62-14ecb645d7dc6ac0",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. A contiguous buffer can only begin the slot at its count; any other slot would leave a gap that the count calls filled.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift move precondition",
+    "digest": "74f50502993e9402-14ecb645d7dc6ac0",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the last filled slot can be moved out; any other would leave a gap below the count, and an empty buffer has no element to give.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer/Buffer.Slice.swift extracting index",
+    "digest": "0f648763731f49c2-4b7d67fd211b16c3",
+    "claim": "safe",
+    "reason": "The guard on the line above returns nil unless bounds.lowerBound is 0 or more and bounds.upperBound is at most _span.count, which is what Span.extracting(_:) needs.",
+    "writer": 9852
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift __StoreProtocol.linearTruncate comparison",
+    "digest": "bdfce649c1fb9996",
+    "claim": "unnoticeable",
+    "reason": "The two forms differ only where start equals end, that is where newCount equals count. The range is then empty, so no element ends, and count is set to the value it has.",
+    "writer": 9852
+  }
+]

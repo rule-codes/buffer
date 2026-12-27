@@ -126,7 +126,10 @@
                 var a: SharedColumn<Item> = makeSharedMoveOnly(capacity: 2)
                 a.append(assumingUnique: Item(5, value: 50))
                 a.append(assumingUnique: Item(6, value: 60))
-                let taken = a.remove(assumingUnique: .back)
+                guard let taken = a.remove(assumingUnique: .back) else {
+                    Issue.record("The buffer gave no element")
+                    return
+                }
                 let tid = taken.id
                 #expect(tid == 6)
                 _ = consume taken

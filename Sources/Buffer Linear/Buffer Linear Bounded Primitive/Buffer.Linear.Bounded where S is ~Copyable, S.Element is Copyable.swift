@@ -39,7 +39,7 @@
             if isFull {
                 return element
             }
-            Buffer.Linear.append(consume element, header: &header, storage: &storage)
+            S.linearAppend(consume element, count: &header.count, storage: &storage)
             return nil
         }
 
@@ -48,78 +48,74 @@
             _ element: consuming S.Element,
             at index: Index<S.Element>
         ) -> S.Element? {
-            precondition(index <= header.count.map(Ordinal.init), "Index out of bounds")
             if isFull {
                 return element
             }
-            Buffer.Linear.insert(consume element, at: index, header: &header, storage: &storage)
-            return nil
+            return S.linearInsert(consume element, at: index, count: &header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func remove(at index: Index<S.Element>) -> S.Element {
-            Buffer.Linear.remove(at: index, header: &header, storage: &storage)
+        public mutating func remove(at index: Index<S.Element>) -> S.Element? {
+            S.linearRemove(at: index, count: &header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func remove(range: Swift.Range<Index<S.Element>>) {
-            Buffer.Linear.remove(range: range, header: &header, storage: &storage)
+        public mutating func remove(range: Swift.Range<Index<S.Element>>) -> Bool {
+            S.linearRemove(range: range, count: &header.count, storage: &storage)
         }
 
         @unsafe
         @inlinable
-        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) {
-            unsafe Buffer.Linear.close(emptied: range, header: &header, storage: &storage)
+        public mutating func close(emptied range: Swift.Range<Index<S.Element>>) -> Bool {
+            S.linearClose(emptied: range, count: &header.count, storage: &storage)
         }
 
         @inlinable
         public mutating func replace(
             at index: Index<S.Element>,
             with newElement: consuming S.Element
-        ) -> S.Element {
-            Buffer.Linear.replace(at: index, with: consume newElement, storage: &storage)
+        ) -> S.Element? {
+            S.linearReplace(at: index, with: consume newElement, count: header.count, storage: &storage)
         }
 
         @inlinable
-        public mutating func swap(at i: Index<S.Element>, with j: Index<S.Element>) {
-            Buffer.Linear.swap(at: i, with: j, storage: &storage)
+        public mutating func swap(at i: Index<S.Element>, with j: Index<S.Element>) -> Bool {
+            S.linearSwap(at: i, with: j, count: header.count, storage: &storage)
         }
 
         @inlinable
         public mutating func truncate(to newCount: Tagged<S.Element, Cardinal>) {
-            Buffer.Linear.truncate(to: newCount, header: &header, storage: &storage)
+            S.linearTruncate(to: newCount, count: &header.count, storage: &storage)
         }
     }
 
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
         @inlinable
-        public mutating func remove(from position: Buffer.Position) -> S.Element {
-            Buffer.Linear.remove(from: position, header: &header, storage: &storage)
+        public mutating func remove(from position: Buffer.Position) -> S.Element? {
+            switch position {
+            case .front: S.linearRemoveFirst(count: &header.count, storage: &storage)
+            case .back: S.linearConsumeBack(count: &header.count, storage: &storage)
+            }
         }
 
         @inlinable
         public mutating func removeAll() {
-            Buffer.Linear.deinitialize(header: &header, storage: &storage)
+            S.linearTruncate(to: .zero, count: &header.count, storage: &storage)
         }
     }
 
     extension Buffer.Linear.Bounded where S: ~Copyable {
 
         @inlinable
-        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R {
-            precondition(
-                header.count > .zero,
-                position == .front
-                    ? "Cannot peek the front of an empty buffer"
-                    : "Cannot peek the back of an empty buffer"
-            )
+        public func peek<R: ~Copyable>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R? {
+            guard header.count > .zero else { return nil }
             guard position == .back else { return body(storage[Index<S.Element>.zero]) }
             return body(storage[header.count.subtract.saturating(.one).map(Ordinal.init)])
         }
 
         @inlinable
-        public func peek(at position: Buffer.Position) -> S.Element where S.Element: Copyable {
+        public func peek(at position: Buffer.Position) -> S.Element? where S.Element: Copyable {
             peek(at: position) { $0 }
         }
     }
@@ -147,9 +143,9 @@
     extension Buffer.Linear.Bounded where S: ~Copyable, S.Element: Copyable {
 
         @inlinable
-        public var front: S.Element { peek(at: .front) }
+        public var front: S.Element? { peek(at: .front) }
 
         @inlinable
-        public var back: S.Element { peek(at: .back) }
+        public var back: S.Element? { peek(at: .back) }
     }
 #endif

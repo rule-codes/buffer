@@ -94,7 +94,10 @@
                 let census = Census()
                 do {
                     var column = shared(of: 0..<4, capacity: 0, census)
-                    let removed = column.remove(from: .back)
+                    guard let removed = column.remove(from: .back) else {
+                        Issue.record("The buffer gave no element")
+                        return
+                    }
                     _ = consume column
                     #expect(census.destroyed.sorted() == [0, 1, 2])
                     #expect(removed.id == 3)
@@ -109,7 +112,10 @@
                     let first = shared(of: 0..<5, capacity: 0, census)
                     var second = first
                     do {
-                        let removed = second.remove(from: .back)
+                        guard let removed = second.remove(from: .back) else {
+                            Issue.record("The buffer gave no element")
+                            return
+                        }
                         #expect(removed.id == 4)
                     }
                     let alive = census.destroyed.isEmpty
@@ -144,7 +150,10 @@
                     for id in 0..<40 {
                         column.append(assumingUnique: Token(id: id, census: census))
                     }
-                    let taken = column.remove(assumingUnique: .back)
+                    guard let taken = column.remove(assumingUnique: .back) else {
+                        Issue.record("The buffer gave no element")
+                        return
+                    }
                     _ = consume taken
                     #expect(census.destroyed == [39])
                     _ = consume column

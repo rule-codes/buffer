@@ -25,8 +25,8 @@
         static func linearRemoveFirst(
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
-        ) -> Element {
-            precondition(count > .zero, "Cannot remove the first element of an empty buffer")
+        ) -> Element? {
+            guard count > .zero else { return nil }
             let element = storage.move(at: .zero)
             if count > .one {
                 let secondSlot = Tagged<Element, Cardinal>.one.map(Ordinal.init)
@@ -42,8 +42,8 @@
             at index: Index<Element>,
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
-        ) -> Element {
-            precondition(index < Index<Element>(_unchecked: Ordinal(count.underlying)), "Index out of bounds")
+        ) -> Element? {
+            guard index < count.map(Ordinal.init) else { return nil }
             let element = storage.move(at: index)
             let nextSlot = (index + .one)
             let followingCount = count.subtract.saturating(
@@ -62,11 +62,12 @@
             at index: Index<Element>,
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
-        ) {
-            precondition(index <= count.map(Ordinal.init), "Index out of bounds")
+        ) -> Element? {
+            guard index <= count.map(Ordinal.init) else { return element }
             storage.moveInitialize(from: index, to: index + .one, count: linearFollowing(index, count: count))
             storage.initialize(at: index, to: consume element)
             count = count.add.saturating(.one)
+            return nil
         }
 
         @inlinable
@@ -74,11 +75,11 @@
             range: Swift.Range<Index<Element>>,
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
-        ) {
-            precondition(range.upperBound <= count.map(Ordinal.init), "Range out of bounds")
-            guard !range.isEmpty else { return }
+        ) -> Bool {
+            guard range.upperBound <= count.map(Ordinal.init) else { return false }
+            guard !range.isEmpty else { return true }
             storage.deinitialize(range: range)
-            linearClose(emptied: range, count: &count, storage: &storage)
+            return linearClose(emptied: range, count: &count, storage: &storage)
         }
 
         @inlinable
@@ -86,11 +87,12 @@
             emptied range: Swift.Range<Index<Element>>,
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
-        ) {
-            precondition(range.upperBound <= count.map(Ordinal.init), "Range out of bounds")
+        ) -> Bool {
+            guard range.upperBound <= count.map(Ordinal.init) else { return false }
             let following = linearFollowing(range.upperBound, count: count)
             storage.moveInitialize(from: range.upperBound, to: range.lowerBound, count: following)
             count = Tagged<Element, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal)).add.saturating(following)
+            return true
         }
 
         @inlinable
@@ -105,19 +107,21 @@
         static func linearReplace(
             at index: Index<Element>,
             with newElement: consuming Element,
+            count: Tagged<Element, Cardinal>,
             storage: inout Self
-        ) -> Element {
-            let old = storage.move(at: index)
-            storage.initialize(at: index, to: consume newElement)
-            return old
+        ) -> Element? {
+            guard index < count.map(Ordinal.init) else { return nil }
+            var element = consume newElement
+            Swift.swap(&storage[index], &element)
+            return element
         }
 
         @inlinable
         static func linearConsumeBack(
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
-        ) -> Element {
-            precondition(count > .zero, "Cannot remove the last element of an empty buffer")
+        ) -> Element? {
+            guard count > .zero else { return nil }
             let newCount = count.subtract.saturating(.one)
             let element = storage.move(at: newCount.map(Ordinal.init))
             count = newCount
@@ -128,20 +132,13 @@
         static func linearSwap(
             at i: Index<Element>,
             with j: Index<Element>,
+            count: Tagged<Element, Cardinal>,
             storage: inout Self
-        ) {
+        ) -> Bool {
+            let end = count.map(Ordinal.init)
+            guard i < end, j < end else { return false }
             storage.swapAt(i, j)
-        }
-
-        @inlinable
-        static func linearDeinitializeAll(
-            count: inout Tagged<Element, Cardinal>,
-            storage: inout Self
-        ) {
-            if count > .zero {
-                storage.deinitialize(range: Index<Element>(_unchecked: .zero)..<(Index<Element>(_unchecked: .zero) + count))
-            }
-            count = .zero
+            return true
         }
 
         @inlinable
@@ -150,11 +147,10 @@
             count: inout Tagged<Element, Cardinal>,
             storage: inout Self
         ) {
-            guard newCount < count else { return }
-            let start: Index<Element> = newCount.map(Ordinal.init)
-            storage.deinitialize(
-                range: start..<(start + count.subtract.saturating(newCount))
-            )
+            let start = newCount.map(Ordinal.init)
+            let end = count.map(Ordinal.init)
+            guard start < end else { return }
+            storage.deinitialize(range: start..<end)
             count = newCount
         }
     }

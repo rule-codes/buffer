@@ -55,7 +55,7 @@
         func `Slice extracting by hand`() {
             Self.record("Buffer.Slice.extracting(_:)", expected: 0) {
                 let slice = Buffer<Int>.Slice<Int>(Self.values.span)
-                Benchmark.consume(slice.extracting(0..<2).count)
+                Benchmark.consume(slice.extracting(0..<2)?.count)
             }
         }
 

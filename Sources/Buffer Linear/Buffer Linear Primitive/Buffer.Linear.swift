@@ -33,7 +33,7 @@
             deinit {
                 var storage = storage
                 var count = header.count
-                S.linearDeinitializeAll(count: &count, storage: &storage)
+                S.linearTruncate(to: .zero, count: &count, storage: &storage)
             }
         }
     }
@@ -58,120 +58,27 @@
     extension Buffer.Linear where S: ~Copyable {
 
         @inlinable
-        public static func append(
-            _ element: consuming S.Element,
-            header: inout Header,
-            storage: inout S
-        ) {
-            S.linearAppend(consume element, count: &header.count, storage: &storage)
-        }
-
-        @inlinable
-        public static func remove(
-            from position: Buffer.Position,
-            header: inout Header,
-            storage: inout S
-        ) -> S.Element {
-            switch position {
-            case .front: S.linearRemoveFirst(count: &header.count, storage: &storage)
-            case .back: S.linearConsumeBack(count: &header.count, storage: &storage)
-            }
-        }
-
-        @inlinable
-        public static func remove(
-            at index: Index<S.Element>,
-            header: inout Header,
-            storage: inout S
-        ) -> S.Element {
-            S.linearRemove(at: index, count: &header.count, storage: &storage)
-        }
-
-        @inlinable
-        public static func insert(
-            _ element: consuming S.Element,
-            at index: Index<S.Element>,
-            header: inout Header,
-            storage: inout S
-        ) {
-            S.linearInsert(consume element, at: index, count: &header.count, storage: &storage)
-        }
-
-        @inlinable
-        public static func remove(
-            range: Swift.Range<Index<S.Element>>,
-            header: inout Header,
-            storage: inout S
-        ) {
-            S.linearRemove(range: range, count: &header.count, storage: &storage)
-        }
-
-        @unsafe
-        @inlinable
-        public static func close(
-            emptied range: Swift.Range<Index<S.Element>>,
-            header: inout Header,
-            storage: inout S
-        ) {
-            S.linearClose(emptied: range, count: &header.count, storage: &storage)
-        }
-
-        @inlinable
-        public static func replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
+        static func _replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
             range: Swift.Range<Index<E>>,
             upTo newCount: Tagged<E, Cardinal>,
-            header: inout Header,
+            count: inout Tagged<E, Cardinal>,
             storage: inout S,
             initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            precondition(range.upperBound <= header.count.map(Ordinal.init), "Range out of bounds")
-            let following = S.linearFollowing(range.upperBound, count: header.count)
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            guard range.upperBound <= count.map(Ordinal.init) else { return false }
+            let following = S.linearFollowing(range.upperBound, count: count)
             var filled = Tagged<E, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
             let kept = filled.add.saturating(following)
-            precondition(newCount <= storage.capacity.subtract.saturating(kept), "Replacement past the capacity")
+            guard newCount <= storage.capacity.subtract.saturating(kept) else { return false }
             storage.deinitialize(range: range)
             let opened = range.lowerBound + newCount
             storage.moveInitialize(from: range.upperBound, to: opened, count: following)
             defer {
                 storage.moveInitialize(from: opened, to: filled.map(Ordinal.init), count: following)
-                header.count = filled.add.saturating(following)
+                count = filled.add.saturating(following)
             }
             try storage.append(count: &filled, addingCapacity: newCount, initializingWith: body)
-        }
-
-        @inlinable
-        public static func replace(
-            at index: Index<S.Element>,
-            with newElement: consuming S.Element,
-            storage: inout S
-        ) -> S.Element {
-            S.linearReplace(at: index, with: consume newElement, storage: &storage)
-        }
-
-        @inlinable
-        public static func swap(
-            at i: Index<S.Element>,
-            with j: Index<S.Element>,
-            storage: inout S
-        ) {
-            S.linearSwap(at: i, with: j, storage: &storage)
-        }
-
-        @inlinable
-        public static func deinitialize(
-            header: inout Header,
-            storage: inout S
-        ) {
-            S.linearDeinitializeAll(count: &header.count, storage: &storage)
-        }
-
-        @inlinable
-        public static func truncate(
-            to newCount: Tagged<S.Element, Cardinal>,
-            header: inout Header,
-            storage: inout S
-        ) {
-            S.linearTruncate(to: newCount, count: &header.count, storage: &storage)
+            return true
         }
     }
 
@@ -192,7 +99,7 @@
                     try initializer(&output)
                 }
             } catch {
-                storage.deinitialize(range: .zero..<header.count.map(Ordinal.init))
+                S.linearTruncate(to: .zero, count: &header.count, storage: &storage)
                 throw error
             }
             self.init(header: header, storage: storage)
@@ -227,14 +134,15 @@
             range: Swift.Range<Index<E>>,
             upTo newCount: Tagged<E, Cardinal>,
             initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            guard range.upperBound <= header.count.map(Ordinal.init) else { return false }
             let following = S.linearFollowing(range.upperBound, count: header.count)
             _makeRoom(
                 for: Tagged<E, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
                     .add.saturating(newCount)
                     .add.saturating(following)
             )
-            try Self.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+            return try Self._replace(range: range, upTo: newCount, count: &header.count, storage: &storage, initializingWith: body)
         }
     }
 
@@ -267,7 +175,7 @@
             var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
                 minimumCapacity: header.count
             )
-            Self.copy(header: header, source: storage, to: &newStorage)
+            storage.copy(to: &newStorage, count: header.count)
             var newHeader = Self.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
@@ -276,14 +184,10 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            precondition(
-                capacity >= header.count,
-                "Buffer.Linear.clone(capacity:): capacity must be >= count"
-            )
             var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.create(
-                minimumCapacity: capacity
+                minimumCapacity: Swift.max(capacity, header.count)
             )
-            Self.copy(header: header, source: storage, to: &newStorage)
+            storage.copy(to: &newStorage, count: header.count)
             var newHeader = Self.Header()
             newHeader.count = header.count
             return Self(header: newHeader, storage: newStorage)
@@ -309,11 +213,7 @@
         public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<E, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            precondition(
-                newCapacity >= header.count,
-                "Buffer.Linear.reallocate(capacity:): capacity must be >= count"
-            )
-            _growTo(newCapacity)
+            _growTo(Swift.max(newCapacity, header.count))
         }
     }
 

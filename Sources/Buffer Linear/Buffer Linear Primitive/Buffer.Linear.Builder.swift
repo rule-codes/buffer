@@ -78,8 +78,8 @@
             where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
                 var result = consume accumulated
                 var rest = consume next
-                while !rest.isEmpty {
-                    result.append(rest.remove(from: .front))
+                while let element = rest.remove(from: .front) {
+                    result.append(element)
                 }
                 return result
             }

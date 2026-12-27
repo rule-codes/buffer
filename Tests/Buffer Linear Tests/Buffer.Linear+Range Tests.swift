@@ -47,6 +47,13 @@
         }
     }
 
+    private func id(_ item: consuming Item?) -> Int? {
+        switch consume item {
+        case .some(let held): held.id
+        case .none: nil
+        }
+    }
+
     private func ids(_ span: borrowing Swift::Span<Item>) -> [Int] {
         var found: [Int] = []
         for position in span.indices { found.append(span[position].id) }
@@ -70,7 +77,8 @@
             var growing = Linear()
             for id in 0..<4 { growing.append(Item(id, log)) }
             #expect(growing.capacity == total(4))
-            growing.insert(Item(9, log), at: slot(offset))
+            let taken = growing.insert(Item(9, log), at: slot(offset)) == nil
+            #expect(taken)
             #expect(growing.capacity == total(8))
             #expect(ids(growing.span) == expected)
             #expect(log.ended.isEmpty)
@@ -94,14 +102,16 @@
             kept.removeSubrange(range)
 
             var fixed = bounded(5, capacity: 6, log)
-            fixed.remove(range: slots(range))
+            let done = fixed.remove(range: slots(range))
+            #expect(done)
             #expect(ids(fixed.span) == kept)
             #expect(log.ended == Array(range))
 
             log.ended = []
             var growing = Linear()
             for id in 0..<5 { growing.append(Item(id, log)) }
-            growing.remove(range: slots(range))
+            let done2 = growing.remove(range: slots(range))
+            #expect(done2)
             #expect(ids(growing.span) == kept)
             #expect(log.ended == Array(range))
         }
@@ -118,13 +128,15 @@
                     _ = unsafe elements.extracting(1..<3).deinitialize()
                 }
             }
-            unsafe fixed.close(emptied: slots(1..<3))
+            let done = unsafe fixed.close(emptied: slots(1..<3))
+            #expect(done)
             growing.edit { output in
                 unsafe output.withUnsafeMutableBufferPointer { elements, _ in
                     _ = unsafe elements.extracting(1..<3).deinitialize()
                 }
             }
-            unsafe growing.close(emptied: slots(1..<3))
+            let done2 = unsafe growing.close(emptied: slots(1..<3))
+            #expect(done2)
 
             #expect(ids(fixed.span) == [0, 3, 4])
             #expect(ids(growing.span) == [0, 3, 4])
@@ -142,13 +154,15 @@
             }
 
             var fixed = bounded(5, capacity: 7, log)
-            fixed.replace(range: slots(1..<3), upTo: total(promised), initializingWith: body)
+            let done = fixed.replace(range: slots(1..<3), upTo: total(promised), initializingWith: body)
+            #expect(done)
             #expect(ids(fixed.span) == expected)
             #expect(log.ended == [1, 2])
 
             var growing = Linear()
             for id in 0..<5 { growing.append(Item(id, log)) }
-            growing.replace(range: slots(1..<3), upTo: total(promised), initializingWith: body)
+            let done2 = growing.replace(range: slots(1..<3), upTo: total(promised), initializingWith: body)
+            #expect(done2)
             #expect(ids(growing.span) == expected)
             #expect(log.ended == [1, 2, 1, 2])
         }
@@ -171,10 +185,11 @@
         func `a bounded buffer appends, edits and changes its capacity in place`() {
             let log = Log()
             var buffer = bounded(2, capacity: 4, log)
-            buffer.append(addingCapacity: total(2)) { output in
+            let appended = buffer.append(addingCapacity: total(2)) { output in
                 #expect(output.capacity == 2)
                 output.append(Item(2, log))
             }
+            #expect(appended)
             let last = buffer.edit { output in output.removeLast().id }
             #expect(last == 2)
             buffer.reallocate(capacity: total(2))
@@ -199,13 +214,211 @@
         }
 
         @Test
-        func `a replacement past the capacity of a bounded buffer traps`() async {
-            await #expect(processExitsWith: .failure) {
-                var buffer = Numbers.Bounded(minimumCapacity: 2)
-                _ = buffer.append(1)
-                let start: Index<Int> = 0
-                buffer.replace(range: start..<start, upTo: 2) { _ in }
+        func `a bounded buffer refuses a replacement or an append past its capacity`() {
+            var buffer = Numbers.Bounded(minimumCapacity: 2)
+            _ = buffer.append(1)
+            let start: Index<Int> = 0
+            let refused = !buffer.replace(range: start..<start, upTo: 2) { $0.append(9) }
+            #expect(refused)
+            let refused2 = !buffer.append(addingCapacity: 2) { $0.append(9) }
+            #expect(refused2)
+            #expect(buffer.count == 1)
+            let done3 = buffer.replace(range: start..<start, upTo: 1) { $0.append(9) }
+            #expect(done3)
+            #expect(buffer.span[0] == 9)
+            #expect(buffer.span[1] == 1)
+            let done4 = buffer.append(addingCapacity: 0) { _ in }
+            #expect(done4)
+        }
+
+        @Test
+        func `an index at or past the count is refused and changes nothing`() {
+            let log = Log()
+            var fixed = bounded(2, capacity: 4, log)
+            var growing = Linear(minimumCapacity: total(4))
+            for id in 0..<2 { growing.append(Item(id, log)) }
+            for offset in [2, 3, 4, Int.max] {
+                let refused = fixed.remove(at: slot(offset)) == nil
+                #expect(refused)
+                let refused2 = growing.remove(at: slot(offset)) == nil
+                #expect(refused2)
+                let refused3 = !fixed.swap(at: slot(0), with: slot(offset))
+                #expect(refused3)
+                let refused4 = !fixed.swap(at: slot(offset), with: slot(0))
+                #expect(refused4)
+                let refused5 = !growing.swap(at: slot(0), with: slot(offset))
+                #expect(refused5)
+                let refused6 = !growing.swap(at: slot(offset), with: slot(0))
+                #expect(refused6)
+            }
+            #expect(log.ended.isEmpty)
+            let refused7 = fixed.replace(at: slot(2), with: Item(9, log)) == nil
+            #expect(refused7)
+            let refused8 = growing.replace(at: slot(2), with: Item(9, log)) == nil
+            #expect(refused8)
+            #expect(log.ended == [9, 9])
+            #expect(ids(fixed.span) == [0, 1])
+            #expect(ids(growing.span) == [0, 1])
+        }
+
+        @Test
+        func `an insertion past the count hands the element back`() {
+            let log = Log()
+            var fixed = bounded(2, capacity: 4, log)
+            var growing = Linear()
+            for id in 0..<2 { growing.append(Item(id, log)) }
+            let capacity = growing.capacity
+            let refused = id(fixed.insert(Item(9, log), at: slot(3))) == 9
+            #expect(refused)
+            let refused2 = id(growing.insert(Item(8, log), at: slot(3))) == 8
+            #expect(refused2)
+            #expect(growing.capacity == capacity)
+            #expect(ids(fixed.span) == [0, 1])
+            #expect(ids(growing.span) == [0, 1])
+        }
+
+        @Test(arguments: [0..<3, 2..<3, 3..<3, 5..<Int.max])
+        func `a range past the count is refused and changes nothing`(range: Swift.Range<Int>) {
+            let log = Log()
+            var fixed = bounded(2, capacity: 4, log)
+            var growing = Linear()
+            for id in 0..<2 { growing.append(Item(id, log)) }
+            let refused = !fixed.remove(range: slots(range))
+            #expect(refused)
+            let refused2 = !growing.remove(range: slots(range))
+            #expect(refused2)
+            let refused3 = !(unsafe fixed.close(emptied: slots(range)))
+            #expect(refused3)
+            let refused4 = !(unsafe growing.close(emptied: slots(range)))
+            #expect(refused4)
+            let refused5 = !fixed.replace(range: slots(range), upTo: total(1)) { $0.append(Item(9, log)) }
+            #expect(refused5)
+            let refused6 = !growing.replace(range: slots(range), upTo: total(1)) { $0.append(Item(9, log)) }
+            #expect(refused6)
+            #expect(ids(fixed.span) == [0, 1])
+            #expect(ids(growing.span) == [0, 1])
+            #expect(log.ended.isEmpty)
+        }
+
+        @Test
+        func `a capacity below the count becomes the count`() {
+            var growing = Numbers()
+            for value in 1...3 { growing.append(value) }
+            #expect(growing.clone(capacity: 1).capacity == 3)
+            growing.reallocate(capacity: 2)
+            #expect(growing.capacity == 3)
+            #expect(growing.count == 3)
+
+            var fixed = Numbers.Bounded(minimumCapacity: 4)
+            for value in 1...3 { _ = fixed.append(value) }
+            let copy = fixed.clone(capacity: 0)
+            #expect(copy.capacity == 3)
+            #expect(copy.back == 3)
+            fixed.reallocate(capacity: 0)
+            #expect(fixed.capacity == 3)
+            #expect(fixed.back == 3)
+        }
+
+        @Test
+        func `an array longer than the capacity is refused`() throws {
+            #expect(throws: Numbers.Bounded.Error.capacityExceeded) {
+                _ = try Numbers.Bounded([1, 2], capacity: 1).count
+            }
+            #expect(try Numbers.Bounded([1, 2], capacity: 2).count == 2)
+        }
+
+        @Test
+        func `truncation ends the elements past the new count and ignores a larger one`() {
+            let log = Log()
+            var fixed = bounded(4, capacity: 4, log)
+            fixed.truncate(to: total(2))
+            #expect(log.ended == [2, 3])
+            fixed.truncate(to: total(3))
+            #expect(ids(fixed.span) == [0, 1])
+            fixed.truncate(to: total(0))
+            #expect(log.ended == [2, 3, 0, 1])
+        }
+
+        @Test
+        func `an initializer that throws ends the elements it had written`() {
+            let log = Log()
+            #expect(throws: Failure.stopped) {
+                _ = try Linear(capacity: total(3)) { output throws(Failure) in
+                    output.append(Item(0, log))
+                    output.append(Item(1, log))
+                    throw .stopped
+                }
+                .count
+            }
+            #expect(log.ended == [0, 1])
+            #expect(throws: Failure.stopped) {
+                _ = try Linear.Bounded(capacity: total(3)) { output throws(Failure) in
+                    output.append(Item(2, log))
+                    throw .stopped
+                }
+                .count
+            }
+            #expect(log.ended == [0, 1, 2])
+        }
+
+        @Test
+        func `removal of all elements keeps or releases the storage as asked`() {
+            let log = Log()
+            var buffer = Linear(minimumCapacity: total(4))
+            buffer.append(Item(0, log))
+            buffer.removeAll(capacity: .kept)
+            #expect(log.ended == [0])
+            #expect(buffer.count == .zero)
+            #expect(buffer.capacity == total(4))
+            buffer.append(Item(1, log))
+            buffer.removeAll(capacity: .released)
+            #expect(log.ended == [0, 1])
+            #expect(buffer.count == .zero)
+            #expect(buffer.capacity == .zero)
+        }
+
+        @Test
+        func `a replacement at the end of a full growable buffer makes the room it needs`() {
+            let log = Log()
+            var buffer = Linear(minimumCapacity: total(2))
+            for id in 0..<2 { buffer.append(Item(id, log)) }
+            let done = buffer.replace(range: slots(2..<2), upTo: total(3)) { output in
+                for id in 2..<5 { output.append(Item(id, log)) }
+            }
+            #expect(done)
+            #expect(ids(buffer.span) == [0, 1, 2, 3, 4])
+            #expect(log.ended.isEmpty)
+        }
+
+        @Test
+        func `a builder fills a bounded buffer to its capacity and no further`() throws {
+            let full = try Numbers.Bounded(minimumCapacity: 2) {
+                1
+                2
+            }
+            #expect(full.count == 2)
+            #expect(full.isFull == true)
+            #expect(throws: Numbers.Bounded.Error.capacityExceeded) {
+                _ = try Numbers.Bounded(minimumCapacity: 1) {
+                    1
+                    2
+                }
+                .count
             }
         }
+
+        @Test
+        func `a sequence with a negative estimate is appended in full`() {
+            var buffer = Numbers()
+            buffer.append(contentsOf: Pessimist(values: [1, 2, 3]))
+            #expect(buffer.count == 3)
+            #expect(buffer.back == 3)
+        }
+    }
+
+    private struct Pessimist: Swift.Sequence {
+        let values: [Int]
+        var underestimatedCount: Int { -1 }
+        func makeIterator() -> IndexingIterator<[Int]> { values.makeIterator() }
     }
 #endif

@@ -168,7 +168,7 @@
                             column.modify { buffer in
                                 buffer.append(Item(t &* 10 &+ 2))
                             }
-                            let took = column.remove(assumingUnique: .back)
+                            guard let took = column.remove(assumingUnique: .back) else { return false }
                             let tookID = took.id
                             _ = consume took
                             let n = column.count

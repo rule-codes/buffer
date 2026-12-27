@@ -35,7 +35,7 @@
             deinit {
                 var storage = storage
                 var count = header.count
-                S.linearDeinitializeAll(count: &count, storage: &storage)
+                S.linearTruncate(to: .zero, count: &count, storage: &storage)
             }
         }
     }
@@ -56,8 +56,8 @@
                 throw .capacityExceeded
             }
             self.init(minimumCapacity: minimumCapacity)
-            while !dynamic.isEmpty {
-                _ = self.append(dynamic.remove(from: .front))
+            while let element = dynamic.remove(from: .front) {
+                _ = self.append(element)
             }
         }
     }
@@ -93,7 +93,7 @@
                     try initializer(&output)
                 }
             } catch {
-                storage.deinitialize(range: .zero..<header.count.map(Ordinal.init))
+                S.linearTruncate(to: .zero, count: &header.count, storage: &storage)
                 throw error
             }
             self.init(header: header, storage: storage)
@@ -113,8 +113,10 @@
         public mutating func append<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
             addingCapacity: Tagged<E, Cardinal>,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            guard addingCapacity <= storage.capacity.subtract.saturating(header.count) else { return false }
             try storage.append(count: &header.count, addingCapacity: addingCapacity, initializingWith: initializer)
+            return true
         }
 
         @inlinable
@@ -122,11 +124,11 @@
             range: Swift.Range<Index<E>>,
             upTo newCount: Tagged<E, Cardinal>,
             initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            try Buffer.Linear.replace(
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            try Buffer.Linear._replace(
                 range: range,
                 upTo: newCount,
-                header: &header,
+                count: &header.count,
                 storage: &storage,
                 initializingWith: body
             )
@@ -136,8 +138,7 @@
         public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<E, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            precondition(newCapacity >= header.count, "The capacity cannot be below the count")
-            var newStorage = S.create(minimumCapacity: newCapacity)
+            var newStorage = S.create(minimumCapacity: Swift.max(newCapacity, header.count))
             storage.move(to: &newStorage, count: header.count)
             storage = newStorage
         }
@@ -154,8 +155,7 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            precondition(capacity >= header.count, "The capacity cannot be below the count")
-            var newStorage = S.create(minimumCapacity: capacity)
+            var newStorage = S.create(minimumCapacity: Swift.max(capacity, header.count))
             storage.copy(to: &newStorage, count: header.count)
             return Self(header: header, storage: newStorage)
         }
@@ -179,7 +179,7 @@
         @inlinable
         public init<E, Resource: Memory.Growable & ~Copyable>(_ elements: [E], capacity: UInt) throws(Self.Error)
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            guard elements.count <= Int(capacity) else { throw .capacityExceeded }
+            guard UInt(bitPattern: elements.count) <= capacity else { throw .capacityExceeded }
             var buffer = Self(minimumCapacity: .init(capacity))
             for element in elements {
                 _ = buffer.append(element)
