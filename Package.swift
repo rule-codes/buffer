@@ -204,7 +204,6 @@ let package = Package(
         .testTarget(
             name: "Buffer Slab Tests",
             dependencies: [
-                .product(name: "Bit Vector", package: "bit"),
                 .target(name: "Buffer Test Support"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Memory", package: "memory", condition: .when(traits: ["Slab"])),
