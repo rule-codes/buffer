@@ -32,6 +32,7 @@ let package = Package(
         .trait(name: "Linked", description: "Buffer.Linked", enabledTraits: ["Sharing"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
@@ -78,6 +79,7 @@ let package = Package(
                 .target(name: "Buffer Slab"),
                 .target(name: "Buffer Slots"),
                 .target(name: "Buffer Linked"),
+                .product(name: "Random", package: "random"),
             ],
             path: "Tests/Support"
         ),
