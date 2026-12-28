@@ -54,12 +54,8 @@
             ring.push(3, to: .back)
             #expect(elements(of: ring) == [1, 2, 3])
         }
-    }
 
-    #if os(macOS) || os(Linux) || os(Windows)
-        @Suite
-        struct `Buffer.Ring.Bounded Precondition Tests` {
-
+        #if os(macOS) || os(Linux) || os(Windows)
             @Test(.timeLimit(.minutes(1)))
             func `writing at the count traps`() async {
                 await #expect(processExitsWith: .failure) {
@@ -102,6 +98,6 @@
                     _ = ring.move(at: 1)
                 }
             }
-        }
-    #endif
+        #endif
+    }
 #endif

@@ -181,12 +181,8 @@
             #expect(linear(1, 2).hashValue != linear(1, 3).hashValue)
             #expect(linear(1, 2).hashValue == linear(1, 2).hashValue)
         }
-    }
 
-    #if os(macOS) || os(Linux) || os(Windows)
-        @Suite
-        struct `Shared Precondition Tests` {
-
+        #if os(macOS) || os(Linux) || os(Windows)
             @Test(.timeLimit(.minutes(1)))
             func `reading at the count of a ring traps`() async {
                 await #expect(processExitsWith: .failure) {
@@ -256,6 +252,6 @@
                     for element in 0..<3 { _ = shared.insert(element) }
                 }
             }
-        }
-    #endif
+        #endif
+    }
 #endif

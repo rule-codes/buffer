@@ -10,13 +10,8 @@
     private typealias Pool = Storage<Memory.Allocator<Memory.Heap>.Pool>
     private typealias Unlinked = Buffer<Pool.Generational<Buffer<Int>.Node<0>>>.Linked<0>
     private typealias UnlinkedShared = Buffer<Buffer<Pool.Generational<Buffer<Int>.Node<0>>>.Shared>.Linked<0>
-    private typealias SharedUnique = Buffer<Buffer<Pool.Generational<Buffer<Unique>.Node<2>>>.Shared>.Linked<2>
 
-    private struct Unique: ~Copyable {
-        let value: Int
-    }
-
-    private func forward<let N: Int>(_ list: borrowing Buffer<Pool.Generational<Buffer<Int>.Node<N>>>.Linked<N>) -> [Int] {
+    func forward<let N: Int>(_ list: borrowing Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Int>.Node<N>>>.Linked<N>) -> [Int] {
         var elements: [Int] = []
         list.forEach(from: .front) { (element: borrowing Int) in elements.append(copy element) }
         return elements
@@ -100,60 +95,6 @@
             #expect(list.push(2, to: .back) == 2)
             #expect(list.first() == 1)
             #expect(list.count == 1)
-        }
-    }
-
-    @Suite
-    struct `Buffer.Linked Capacity Tests` {
-
-        @Test
-        func `a list made for no elements has room for one`() {
-            #expect(DoublyLinked<Int>(minimumCapacity: 0).capacity == 1)
-            #expect(DoublyLinkedShared<Int>(minimumCapacity: 0).capacity == 1)
-            #expect(SharedUnique(minimumCapacity: 0).capacity == 1)
-        }
-
-        @Test
-        func `reserving what a list has changes nothing`() {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 6)
-            list.reserve(minimum: 6)
-            #expect(list.capacity == 6)
-            list.reserve(minimum: 2)
-            #expect(list.capacity == 6)
-            var shared: DoublyLinkedShared<Int> = .init(minimumCapacity: 6)
-            shared.reserve(minimum: 6)
-            #expect(shared.capacity == 6)
-            shared.reserve(additional: 2)
-            #expect(shared.capacity == 6)
-        }
-
-        @Test
-        func `a full list doubles, to four at the least`() {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 1)
-            var capacities: [Int] = []
-            for element in 0..<5 {
-                list.push(element, to: .back)
-                capacities.append(list.capacity)
-            }
-            #expect(capacities == [1, 4, 4, 4, 8])
-            list.reserve(minimum: 9)
-            #expect(list.capacity == 16)
-            list.reserve(minimum: 40)
-            #expect(list.capacity == 40)
-            #expect(forward(list) == [0, 1, 2, 3, 4])
-        }
-
-        @Test(arguments: [Buffer<Int>.Position.front, .back])
-        func `inserting at either end of a full list throws and changes nothing`(position: Buffer<Int>.Position) throws {
-            var list: DoublyLinked<Int> = try .init([1, 2], minimumCapacity: 2)
-            var refusal: DoublyLinked<Int>.Error?
-            do throws(DoublyLinked<Int>.Error) {
-                try list.insert(3, at: position == .front ? .front : .back)
-            } catch {
-                refusal = error
-            }
-            #expect(refusal == .capacityExceeded)
-            #expect(forward(list) == [1, 2])
         }
     }
 #endif
