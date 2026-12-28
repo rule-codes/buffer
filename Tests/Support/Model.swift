@@ -1,5 +1,5 @@
 public import Buffer
-import Random
+import Random_Test_Support
 
 #if canImport(Darwin)
     import Darwin
@@ -18,9 +18,9 @@ public enum Model {}
 extension Model {
 
     public struct Random {
-        var generator: ::Random.Splitmix64
+        var generator: Random::Random.Splitmix64
 
-        public init(seed: UInt64) { self.generator = ::Random.Splitmix64(seed: seed) }
+        public init(seed: UInt64) { self.generator = Random::Random.Splitmix64(seed: seed) }
     }
 }
 

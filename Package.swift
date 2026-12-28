@@ -79,7 +79,7 @@ let package = Package(
                 .target(name: "Buffer Slab"),
                 .target(name: "Buffer Slots"),
                 .target(name: "Buffer Linked"),
-                .product(name: "Random", package: "random"),
+                .product(name: "Random Test Support", package: "random"),
             ],
             path: "Tests/Support"
         ),
