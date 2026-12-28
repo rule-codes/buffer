@@ -53,7 +53,11 @@
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>) where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>",
                 expected: 4
             ) {
-                Benchmark.consume(Buffer<MovePool>.Shared(try! MovePool(slotCapacity: 4)).capacity)
+                do throws(Memory.Pool.Error) {
+                    Benchmark.consume(Buffer<MovePool>.Shared(try MovePool(slotCapacity: 4)).capacity)
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -82,9 +86,9 @@
         }
 
         @Test
-        func `Shared subscript by hand`() {
+        func `Shared subscript by hand`() throws {
             let shared = filled()
-            var pool = SharedPool(try! Pool(slotCapacity: 4))
+            var pool = SharedPool(try Pool(slotCapacity: 4))
             let held = pool.insert(7)
             Self.record("__BufferShared.subscript(_:)", expected: 0) {
                 Benchmark.consume(shared[1])
@@ -213,8 +217,8 @@
         }
 
         @Test
-        func `Shared pool insert by hand`() {
-            var pool = SharedPool(try! Pool(slotCapacity: 4))
+        func `Shared pool insert by hand`() throws {
+            var pool = SharedPool(try Pool(slotCapacity: 4))
             Self.record("__BufferShared.insert(_:)", expected: 0) {
                 let handle = pool.insert(10)
                 Benchmark.consume(pool.remove(handle))
@@ -222,8 +226,8 @@
         }
 
         @Test
-        func `Shared pool remove by hand`() {
-            var pool = SharedPool(try! Pool(slotCapacity: 4))
+        func `Shared pool remove by hand`() throws {
+            var pool = SharedPool(try Pool(slotCapacity: 4))
             Self.record("__BufferShared.remove(_:)", expected: 0) {
                 let handle = pool.insert(11)
                 Benchmark.consume(pool.remove(handle))
@@ -231,15 +235,15 @@
         }
 
         @Test
-        func `Shared pool contains by hand`() {
-            var pool = SharedPool(try! Pool(slotCapacity: 4))
+        func `Shared pool contains by hand`() throws {
+            var pool = SharedPool(try Pool(slotCapacity: 4))
             let held = pool.insert(7)
             Self.record("__BufferShared.contains(_:)", expected: 0) { Benchmark.consume(pool.contains(held)) }
         }
 
         @Test
-        func `Shared pool grow by hand`() {
-            var pool = SharedPool(try! Pool(slotCapacity: 4))
+        func `Shared pool grow by hand`() throws {
+            var pool = SharedPool(try Pool(slotCapacity: 4))
             Self.record("__BufferShared.grow(to:)", expected: 0) { pool.grow(to: 4) }
         }
 
@@ -289,7 +293,11 @@
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>)",
                 expected: 4
             ) {
-                Benchmark.consume(SharedPool(try! Pool(slotCapacity: 4)).capacity)
+                do throws(Memory.Pool.Error) {
+                    Benchmark.consume(SharedPool(try Pool(slotCapacity: 4)).capacity)
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -302,8 +310,8 @@
         }
 
         @Test
-        func `Shared handle subscript by hand`() {
-            var pool = SharedPool(try! Pool(slotCapacity: 4))
+        func `Shared handle subscript by hand`() throws {
+            var pool = SharedPool(try Pool(slotCapacity: 4))
             let held = pool.insert(7)
             Self.record("__BufferShared.subscript(_: Store.Generational.Handle)", expected: 0) {
                 Benchmark.consume(pool[held])

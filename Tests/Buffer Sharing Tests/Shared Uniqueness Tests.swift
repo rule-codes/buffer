@@ -25,7 +25,7 @@
         return shared
     }
 
-    private func pool() -> SharedPool { SharedPool(try! Pool(slotCapacity: 2)) }
+    private func pool() throws(Memory.Pool.Error) -> SharedPool { SharedPool(try Pool(slotCapacity: 2)) }
 
     private func generic<E: ~Copyable>(linearOf _: E.Type) -> SharedLinear<E> {
         SharedLinear<E>(Buffer<Column<E>>.Linear(minimumCapacity: 1))
@@ -87,8 +87,8 @@
         }
 
         @Test
-        func `a write to one copy of a generational store leaves the other as it was`() {
-            var kept = pool()
+        func `a write to one copy of a generational store leaves the other as it was`() throws {
+            var kept = try pool()
             let handle = kept.insert(1)
 
             var inserted = kept
@@ -112,22 +112,22 @@
         }
 
         @Test
-        func `stores with a gap are equal where the same slots hold the same elements`() {
-            func gapped(_ elements: Int...) -> SharedPool {
-                var shared = pool()
+        func `stores with a gap are equal where the same slots hold the same elements`() throws {
+            func gapped(_ elements: Int...) throws(Memory.Pool.Error) -> SharedPool {
+                var shared = try pool()
                 let first = shared.insert(0)
                 for element in elements { _ = shared.insert(element) }
                 _ = shared.remove(first)
                 return shared
             }
-            var first = pool()
+            var first = try pool()
             _ = first.insert(5)
-            #expect(gapped(5) == gapped(5))
-            #expect(gapped(5).hashValue == gapped(5).hashValue)
-            #expect(gapped(5) != gapped(6))
-            #expect(gapped(5) != first)
-            #expect(first != gapped(5))
-            #expect(gapped() == pool())
+            #expect(try gapped(5) == gapped(5))
+            #expect(try gapped(5).hashValue == gapped(5).hashValue)
+            #expect(try gapped(5) != gapped(6))
+            #expect(try gapped(5) != first)
+            #expect(try first != gapped(5))
+            #expect(try gapped() == pool())
         }
 
         @Test
@@ -228,7 +228,7 @@
             @Test(.timeLimit(.minutes(1)))
             func `reading with a handle whose element is gone traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var shared = pool()
+                    var shared = try pool()
                     let handle = shared.insert(1)
                     _ = shared.remove(handle)
                     _ = shared[handle]
@@ -238,7 +238,7 @@
             @Test(.timeLimit(.minutes(1)))
             func `writing with a handle whose element is gone traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var shared = pool()
+                    var shared = try pool()
                     let handle = shared.insert(1)
                     _ = shared.remove(handle)
                     shared[handle] = 2
@@ -248,7 +248,7 @@
             @Test(.timeLimit(.minutes(1)))
             func `inserting into a full store traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var shared = pool()
+                    var shared = try pool()
                     for element in 0..<3 { _ = shared.insert(element) }
                 }
             }

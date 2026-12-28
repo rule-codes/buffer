@@ -7,12 +7,12 @@ extension Seam {
 
 extension Seam.Ledger {
 
-    public static func violations<S: Store::Store.`Protocol` & Buffer.`Protocol` & ~Copyable>(
-        makeEmpty: () -> S,
+    public static func violations<S: Store::Store.`Protocol` & Buffer.`Protocol` & ~Copyable, Failure: Swift.Error>(
+        makeEmpty: () throws(Failure) -> S,
         element: (Int) -> S.Element
-    ) -> [String] {
+    ) throws(Failure) -> [String] {
         var found: [String] = []
-        var column = makeEmpty()
+        var column = try makeEmpty()
 
         let zero = Index<S.Element>.Count(UInt(0))
         let one = Index<S.Element>.Count(UInt(1))
