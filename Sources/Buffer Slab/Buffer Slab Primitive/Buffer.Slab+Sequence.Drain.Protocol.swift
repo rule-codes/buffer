@@ -14,9 +14,16 @@
 
         @inlinable
         public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            self.init(storage: S(minimumCapacity: minimumCapacity))
+        }
+
+        @inlinable
+        public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Tagged<E, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            self.init(storage: S.allocated(minimumCapacity: minimumCapacity))
+            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable

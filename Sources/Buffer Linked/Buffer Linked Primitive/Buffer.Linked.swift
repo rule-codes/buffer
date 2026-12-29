@@ -79,30 +79,48 @@
     extension Buffer.Linked where S: ~Copyable {
 
         @inlinable
-        public init<E: ~Copyable>(minimumCapacity: Index<E>.Count)
+        public init<E: ~Copyable>()
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            let slots = Self._slots(for: minimumCapacity.underlying)
-            self.init(storage: S.allocated(slotCapacity: Tagged(_unchecked: slots)), capacity: Int(bitPattern: slots))
+            let storage = S.opening(single: N < 1)
+            let capacity = Int(bitPattern: storage.capacity)
+            self.init(storage: storage, capacity: capacity)
         }
 
         @inlinable
-        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Cardinal)
+        public init<E: ~Copyable>(minimumCapacity: Index<E>.Count) throws(Self.Error)
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
+            let slots = Self._slots(for: minimumCapacity.underlying)
+            let storage: S
+            do throws(Memory.Pool.Error) {
+                storage = try S(slotCapacity: Tagged(_unchecked: slots))
+            } catch {
+                throw .overflow
+            }
+            self.init(storage: storage, capacity: Int(bitPattern: slots))
+        }
+
+        @inlinable
+        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Cardinal) throws(Self.Error)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
             guard let slots = _slots(growingTo: minimumCapacity) else { return }
-            storage.grow(to: Tagged(_unchecked: slots))
+            do throws(Memory.Pool.Error) {
+                try storage.reserve(minimum: Tagged(_unchecked: slots))
+            } catch {
+                throw .overflow
+            }
             _capacity = Int(bitPattern: slots)
         }
 
         @inlinable
-        public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count)
+        public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count) throws(Self.Error)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            _growTo(minimumCapacity.underlying)
+            try _growTo(minimumCapacity.underlying)
         }
 
         @inlinable
-        public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
+        public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count) throws(Self.Error)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            _growTo(_filled.add.saturating(additional.underlying))
+            try _growTo(_filled.add.saturating(additional.underlying))
         }
 
         @inlinable
@@ -111,7 +129,13 @@
         where
             S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>
         {
-            if isFull { _growTo(_filled.add.saturating(.one)) }
+            if isFull {
+                do throws(Self.Error) {
+                    try _growTo(_filled.add.saturating(.one))
+                } catch {
+                    return element
+                }
+            }
             guard !isFull else { return element }
             _link(element, at: position)
             return nil
@@ -122,53 +146,83 @@
     extension Buffer.Linked where S: ~Copyable {
 
         @inlinable
-        public init<E>(minimumCapacity: Index<E>.Count)
+        public init<E>()
+        where
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
+        {
+            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.opening(single: N < 1)
+            let capacity = Int(bitPattern: store.capacity)
+            self.init(storage: .init(store), capacity: capacity)
+        }
+
+        @inlinable
+        public init<E>(minimumCapacity: Index<E>.Count) throws(Self.Error)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             let slots = Self._slots(for: minimumCapacity.underlying)
-            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.allocated(
-                slotCapacity: Tagged(_unchecked: slots)
-            )
+            let store: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>
+            do throws(Memory.Pool.Error) {
+                store = try .init(slotCapacity: Tagged(_unchecked: slots))
+            } catch {
+                throw .overflow
+            }
             self.init(storage: .init(store), capacity: Int(bitPattern: slots))
         }
 
         @inlinable
-        public init<E: ~Copyable>(minimumCapacity: Index<E>.Count)
+        public init<E: ~Copyable>()
+        where
+            S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
+        {
+            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.opening(single: N < 1)
+            let capacity = Int(bitPattern: store.capacity)
+            self.init(storage: .init(store), capacity: capacity)
+        }
+
+        @inlinable
+        public init<E: ~Copyable>(minimumCapacity: Index<E>.Count) throws(Self.Error)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             let slots = Self._slots(for: minimumCapacity.underlying)
-            let store = Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>.allocated(
-                slotCapacity: Tagged(_unchecked: slots)
-            )
+            let store: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>
+            do throws(Memory.Pool.Error) {
+                store = try .init(slotCapacity: Tagged(_unchecked: slots))
+            } catch {
+                throw .overflow
+            }
             self.init(storage: .init(store), capacity: Int(bitPattern: slots))
         }
 
         @inlinable
-        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Cardinal)
+        package mutating func _growTo<E: ~Copyable>(_ minimumCapacity: Cardinal) throws(Self.Error)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
             guard let slots = _slots(growingTo: minimumCapacity) else { return }
-            storage.grow(to: Tagged(_unchecked: slots))
+            do throws(Memory.Pool.Error) {
+                try storage.reserve(minimum: Tagged(_unchecked: slots))
+            } catch {
+                throw .overflow
+            }
             _capacity = Int(bitPattern: slots)
         }
 
         @inlinable
-        public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count)
+        public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index<E>.Count) throws(Self.Error)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            _growTo(minimumCapacity.underlying)
+            try _growTo(minimumCapacity.underlying)
         }
 
         @inlinable
-        public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count)
+        public mutating func reserve<E: ~Copyable>(additional: Index<E>.Count) throws(Self.Error)
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            _growTo(_filled.add.saturating(additional.underlying))
+            try _growTo(_filled.add.saturating(additional.underlying))
         }
 
         @inlinable
@@ -177,7 +231,13 @@
         where
             S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared
         {
-            if isFull { _growTo(_filled.add.saturating(.one)) }
+            if isFull {
+                do throws(Self.Error) {
+                    try _growTo(_filled.add.saturating(.one))
+                } catch {
+                    return element
+                }
+            }
             guard !isFull else { return element }
             _link(element, at: position)
             return nil

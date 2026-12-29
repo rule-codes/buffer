@@ -1,16 +1,15 @@
 #if Linear || Ring || Slab || Slots
-    public import Memory
+    public import Cardinal
     public import Storage
-    public import Index
+    public import Tagged
 
-    extension Storage.Contiguous where Allocation: ~Copyable, Element: ~Copyable {
+    extension __StorageContiguousCapacity where Element: ~Copyable {
 
+        // TRACKING: rule-codes/Issues#119, until every user hands over a checked capacity.
         @inlinable
-        package static func allocated<Resource: Memory.Growable & ~Copyable>(
-            minimumCapacity: Index<Element>.Count
-        ) -> Self where Allocation == Memory.Allocator<Resource> {
-            do throws(Self.Error) {
-                return try Self(minimumCapacity: minimumCapacity)
+        package init(stopping count: Tagged<Element, Cardinal>) {
+            do throws(__StorageContiguousError) {
+                try self.init(count)
             } catch {
                 preconditionFailure("the capacity does not fit in the address space")
             }

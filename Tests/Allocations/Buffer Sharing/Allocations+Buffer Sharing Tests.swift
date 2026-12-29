@@ -48,7 +48,7 @@
         }
 
         @Test
-        func `Shared init of a pool of move only elements by hand`() {
+        func `Shared init of a pool of move only elements by hand`() throws {
             Self.record(
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>) where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>",
                 expected: 4
@@ -197,13 +197,28 @@
         @Test
         func `Shared reserve by hand`() {
             var scratch = Shared(Linear(minimumCapacity: 4))
-            Self.record("__BufferShared.reserve(minimum:)", expected: 0) { scratch.reserve(minimum: 2) }
+            Self.record(
+                "__BufferShared.reserve(minimum: Tagged<Element, Cardinal>) where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear, Element: Copyable, Resource: Memory.Growable",
+                expected: 0
+            ) { scratch.reserve(minimum: 2) }
+        }
+
+        @Test
+        func `Shared reserve by hand with a checked capacity`() {
+            var scratch = Shared(Linear(minimumCapacity: 4))
+            Self.record("__BufferShared.reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 0) { scratch.reserve(minimum: .init(clamping: 2)) }
         }
 
         @Test
         func `Shared reallocate by hand`() {
             var scratch = Shared(Linear(minimumCapacity: 4))
-            Self.record("__BufferShared.reallocate(capacity:)", expected: 1) { scratch.reallocate(capacity: 4) }
+            Self.record("__BufferShared.reallocate(capacity: Tagged<Element, Cardinal>)", expected: 1) { scratch.reallocate(capacity: 4) }
+        }
+
+        @Test
+        func `Shared reallocate by hand with a checked capacity`() {
+            var scratch = Shared(Linear(minimumCapacity: 4))
+            Self.record("__BufferShared.reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) { scratch.reallocate(capacity: .init(clamping: 4)) }
         }
 
         @Test
@@ -244,7 +259,13 @@
         @Test
         func `Shared pool grow by hand`() throws {
             var pool = SharedPool(try Pool(slotCapacity: 4))
-            Self.record("__BufferShared.grow(to:)", expected: 0) { pool.grow(to: 4) }
+            Self.record("__BufferShared.reserve(minimum: Tagged<Element, Cardinal>) where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>", expected: 0) {
+                do {
+                    try pool.reserve(minimum: 4)
+                } catch {
+                    Benchmark.consume(0)
+                }
+            }
         }
 
         @Test
@@ -288,7 +309,7 @@
         }
 
         @Test
-        func `Shared init pool by hand`() {
+        func `Shared init pool by hand`() throws {
             Self.record(
                 "__BufferShared.init(_: Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element>)",
                 expected: 4

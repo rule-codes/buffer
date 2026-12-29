@@ -90,9 +90,15 @@
             capacity: Tagged<E, Cardinal>,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            var storage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
-                minimumCapacity: capacity
-            )
+            try self.init(capacity: S.Capacity(stopping: capacity), initializingWith: initializer)
+        }
+
+        @inlinable
+        public init<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
+            capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity,
+            initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            var storage = S(minimumCapacity: capacity)
 
             var header = Self.Header()
             do throws(Failure) {
@@ -119,12 +125,20 @@
             addingCapacity: Tagged<E, Cardinal>,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            let required = header.count.add.saturating(addingCapacity)
+            try append(addingCapacity: S.Capacity(stopping: addingCapacity), initializingWith: initializer)
+        }
+
+        @inlinable
+        public mutating func append<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
+            addingCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity,
+            initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            let required = header.count.add.saturating(addingCapacity.count)
             if required > storage.capacity {
                 _growTo(required)
             }
 
-            try unsafe storage.append(count: &header.count, addingCapacity: addingCapacity) {
+            try unsafe storage.append(count: &header.count, addingCapacity: addingCapacity.count) {
                 (output: inout Span<E>.Output) throws(Failure) in
                 try initializer(&output)
             }
@@ -136,14 +150,23 @@
             upTo newCount: Tagged<E, Cardinal>,
             initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            try replace(range: range, upTo: S.Capacity(stopping: newCount), initializingWith: body)
+        }
+
+        @inlinable
+        public mutating func replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
+            range: Swift.Range<Index<E>>,
+            upTo newCount: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity,
+            initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
             guard range.upperBound <= header.count.map(Ordinal.init) else { return false }
             let following = S.linearFollowing(range.upperBound, count: header.count)
             _makeRoom(
                 for: Tagged<E, Cardinal>(_unchecked: Cardinal(range.lowerBound.ordinal))
-                    .add.saturating(newCount)
+                    .add.saturating(newCount.count)
                     .add.saturating(following)
             )
-            return try Self._replace(range: range, upTo: newCount, count: &header.count, storage: &storage, initializingWith: body)
+            return try Self._replace(range: range, upTo: newCount.count, count: &header.count, storage: &storage, initializingWith: body)
         }
     }
 
@@ -173,9 +196,7 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
-                minimumCapacity: header.count
-            )
+            var newStorage = S(minimumCapacity: S.Capacity(clamping: header.count))
             unsafe storage.copy(to: &newStorage, count: header.count)
             var newHeader = Self.Header()
             newHeader.count = header.count
@@ -185,9 +206,13 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var newStorage = Storage<Memory.Allocator<Resource>>.Contiguous<E>.allocated(
-                minimumCapacity: Swift.max(capacity, header.count)
-            )
+            clone(capacity: S.Capacity(stopping: capacity))
+        }
+
+        @inlinable
+        public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity) -> Self
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
+            var newStorage = S(minimumCapacity: S.Capacity(clamping: Swift.max(capacity.count, header.count)))
             unsafe storage.copy(to: &newStorage, count: header.count)
             var newHeader = Self.Header()
             newHeader.count = header.count
@@ -212,9 +237,16 @@
 
         @inlinable
         public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            _growTo(Swift.max(newCapacity.count, header.count))
+        }
+
+        @inlinable
+        public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<E, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            _growTo(Swift.max(newCapacity, header.count))
+            reallocate(capacity: S.Capacity(stopping: newCapacity))
         }
     }
 
@@ -227,8 +259,8 @@
             var source = consume self
             let prefixCount = maximum < source.header.count ? maximum : source.header.count
             let remainderCount = source.header.count.subtract.saturating(prefixCount)
-            var prefixStorage = S.allocated(minimumCapacity: prefixCount)
-            var remainderStorage = S.allocated(minimumCapacity: remainderCount)
+            var prefixStorage = S(minimumCapacity: S.Capacity(clamping: prefixCount))
+            var remainderStorage = S(minimumCapacity: S.Capacity(clamping: remainderCount))
 
             var sourceSlot: Index<Element> = .zero
             let prefixEnd = prefixCount.map(Ordinal.init)

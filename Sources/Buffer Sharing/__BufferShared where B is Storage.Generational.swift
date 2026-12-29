@@ -1,5 +1,4 @@
 #if Sharing
-    public import Buffer_Storage
     import Buffer
     public import Cardinal
     import Carrier
@@ -68,10 +67,10 @@
         }
 
         @inlinable
-        public mutating func grow(to slotCapacity: Tagged<Element, Cardinal>)
+        public mutating func reserve(minimum slotCapacity: Tagged<Element, Cardinal>) throws(Memory.Pool.Error)
         where B == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Element> {
             unshare()
-            unsafe box.unguarded.grow(to: slotCapacity)
+            try unsafe box.unguarded.reserve(minimum: slotCapacity)
         }
     }
 

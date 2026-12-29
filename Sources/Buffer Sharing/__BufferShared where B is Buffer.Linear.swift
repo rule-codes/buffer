@@ -1,6 +1,7 @@
 #if Sharing
     public import Buffer
     public import Buffer_Linear
+    public import Buffer_Storage
     public import Cardinal
     import Carrier
     import Index
@@ -65,7 +66,9 @@
         }
 
         @inlinable
-        public mutating func reserve<Resource: Memory.Growable & ~Copyable>(minimum minimumCapacity: Tagged<Element, Cardinal>)
+        public mutating func reserve<Resource: Memory.Growable & ~Copyable>(
+            minimum minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        )
         where
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
@@ -75,13 +78,33 @@
         }
 
         @inlinable
-        public mutating func reallocate<Resource: Memory.Growable & ~Copyable>(capacity newCapacity: Tagged<Element, Cardinal>)
+        public mutating func reserve<Resource: Memory.Growable & ~Copyable>(minimum minimumCapacity: Tagged<Element, Cardinal>)
+        where
+            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
+            Element: Copyable
+        {
+            reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity(stopping: minimumCapacity))
+        }
+
+        @inlinable
+        public mutating func reallocate<Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        )
         where
             B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
             Element: Copyable
         {
             unshare()
             unsafe box.unguarded.reallocate(capacity: newCapacity)
+        }
+
+        @inlinable
+        public mutating func reallocate<Resource: Memory.Growable & ~Copyable>(capacity newCapacity: Tagged<Element, Cardinal>)
+        where
+            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
+            Element: Copyable
+        {
+            reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity(stopping: newCapacity))
         }
     }
 
@@ -101,7 +124,7 @@
 
         @usableFromInline
         internal static func clone(_ value: borrowing Value) -> Value {
-            value.clone(capacity: value.capacity)
+            value.clone(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity(clamping: value.capacity))
         }
     }
 #endif

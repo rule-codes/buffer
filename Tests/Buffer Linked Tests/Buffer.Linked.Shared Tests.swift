@@ -17,7 +17,7 @@
 
         @Test
         func `insert, forEach, remove on the Shared column`() throws {
-            var list: DoublyLinkedShared<Int> = .init(minimumCapacity: 4)
+            var list: DoublyLinkedShared<Int> = try .init(minimumCapacity: 4)
             try list.insert(1, at: .back)
             try list.insert(2, at: .back)
             try list.insert(0, at: .front)
@@ -62,12 +62,12 @@
 
         @Test
         func `growth preserves order and value semantics`() throws {
-            var a: DoublyLinkedShared<Int> = .init(minimumCapacity: 2)
+            var a: DoublyLinkedShared<Int> = try .init(minimumCapacity: 2)
             try a.insert(1, at: .back)
             try a.insert(2, at: .back)
             #expect(a.isFull)
             var b = a
-            b.reserve(minimum: 8)
+            try b.reserve(minimum: 8)
             try b.insert(3, at: .back)
             #expect(collect(a) == [1, 2])
             #expect(collect(b) == [1, 2, 3])
@@ -100,7 +100,7 @@
             let list: DoublyLinkedShared<Int> = try .init([10, 20, 30], minimumCapacity: 8)
             #expect(list.first() == 10)
             #expect(list.last() == 30)
-            let empty: DoublyLinkedShared<Int> = .init(minimumCapacity: 4)
+            let empty: DoublyLinkedShared<Int> = try .init(minimumCapacity: 4)
             #expect(empty.first() == Int?.none)
             #expect(empty.last() == Int?.none)
         }
@@ -115,8 +115,8 @@
         }
 
         @Test
-        func `push grows past capacity and leaves a copy untouched`() {
-            var a: DoublyLinkedShared<Int> = .init(minimumCapacity: 1)
+        func `push grows past capacity and leaves a copy untouched`() throws {
+            var a: DoublyLinkedShared<Int> = try .init(minimumCapacity: 1)
             a.push(1, to: .back)
             let b = a
             a.push(0, to: .front)

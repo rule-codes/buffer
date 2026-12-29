@@ -18,19 +18,21 @@
         @inlinable
         public init<E>(_ elements: [E], minimumCapacity: Index<E>.Count) throws(Self.Error)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>> {
-            self.init(minimumCapacity: .max(minimumCapacity, Index<E>.Count(UInt(Swift::max(elements.count, 1)))))
+            var list = try Self(minimumCapacity: .max(minimumCapacity, Index<E>.Count(UInt(Swift::max(elements.count, 1)))))
             for element in elements {
-                try insert(element, at: .back)
+                try list.insert(element, at: .back)
             }
+            self = list
         }
 
         @inlinable
         public init<E>(_ elements: [E], minimumCapacity: Index<E>.Count) throws(Self.Error)
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<E>.Node<N>>>.Shared {
-            self.init(minimumCapacity: .max(minimumCapacity, Index<E>.Count(UInt(Swift::max(elements.count, 1)))))
+            var list = try Self(minimumCapacity: .max(minimumCapacity, Index<E>.Count(UInt(Swift::max(elements.count, 1)))))
             for element in elements {
-                try insert(element, at: .back)
+                try list.insert(element, at: .back)
             }
+            self = list
         }
     }
 #endif

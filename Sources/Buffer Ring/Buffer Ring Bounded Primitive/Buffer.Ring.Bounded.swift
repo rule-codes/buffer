@@ -1,5 +1,6 @@
 #if Ring
     public import Buffer
+    public import Buffer_Storage
     public import Cardinal
     import Carrier
     import Cyclic
@@ -41,18 +42,27 @@
 
         @inlinable
         public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimumCapacity: Tagged<E, Cardinal>,
+            minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity,
             @Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring.Builder _ builder: () ->
                 Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
         ) throws(Self.Error) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
             var dynamic = builder()
-            guard dynamic.count <= minimumCapacity else {
+            guard dynamic.count <= minimumCapacity.count else {
                 throw .capacityExceeded
             }
             self.init(minimumCapacity: minimumCapacity)
             while let element = dynamic.pop(from: .front) {
                 _ = self.push(element, to: .back)
             }
+        }
+
+        @inlinable
+        public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Tagged<E, Cardinal>,
+            @Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring.Builder _ builder: () ->
+                Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
+        ) throws(Self.Error) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
+            try self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity), builder)
         }
     }
 
@@ -73,14 +83,29 @@
 
         @inlinable
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimumCapacity: Tagged<Element, Cardinal>
+            minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             self.init(ring: Buffer.Ring(minimumCapacity: minimumCapacity))
         }
 
         @inlinable
+        public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Tagged<Element, Cardinal>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
+        }
+
+        @inlinable
         public init?<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Tagged<Element, Cardinal>,
+            head: Index<Element>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity), head: head)
+        }
+
+        @inlinable
+        public init?<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity,
             head: Index<Element>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             self.init(minimumCapacity: minimumCapacity)
@@ -90,9 +115,16 @@
 
         @inlinable
         public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            capacity newCapacity: Tagged<Element, Cardinal>
+            capacity newCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             ring.reallocate(capacity: newCapacity)
+        }
+
+        @inlinable
+        public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Tagged<Element, Cardinal>
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            reallocate(capacity: S.Capacity(stopping: newCapacity))
         }
 
         @inlinable
@@ -225,9 +257,13 @@
             capacity: UInt
         ) throws(Self.Error) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             guard UInt(bitPattern: elements.count) <= capacity else { throw .capacityExceeded }
-            var buffer = Self(
-                minimumCapacity: Tagged<Element, Cardinal>(_unchecked: Cardinal(capacity))
-            )
+            let checked: S.Capacity
+            do throws(S.Error) {
+                checked = try S.Capacity(Tagged<Element, Cardinal>(capacity))
+            } catch {
+                throw .overflow
+            }
+            var buffer = Self(minimumCapacity: checked)
             for element in elements {
                 _ = buffer.push(element, to: .back)
             }

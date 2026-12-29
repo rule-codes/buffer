@@ -8,6 +8,8 @@
         public enum Error: Swift.Error, Sendable, Equatable {
 
             case bounds
+
+            case overflow
         }
     }
 #endif

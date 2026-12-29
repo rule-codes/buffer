@@ -52,8 +52,8 @@
         }
 
         @Test(arguments: [Buffer<Int>.Position.front, .back])
-        func `both directions agree after an element leaves either end`(position: Buffer<Int>.Position) {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+        func `both directions agree after an element leaves either end`(position: Buffer<Int>.Position) throws {
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             for element in 1...4 { list.push(element, to: .back) }
             _ = list.remove(from: position == .front ? .front : .back) as Int?
             let left = position == .front ? [2, 3, 4] : [1, 2, 3]
@@ -62,8 +62,8 @@
         }
 
         @Test
-        func `elements pushed to the front are read from the back in the order they came`() {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+        func `elements pushed to the front are read from the back in the order they came`() throws {
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             for element in 1...4 { list.push(element, to: .front) }
             #expect(backward(list) == [1, 2, 3, 4])
             #expect(forward(list) == [4, 3, 2, 1])
@@ -71,12 +71,12 @@
 
         @Test
         func `a node without links leaves room for one element and hands the next back`() throws {
-            var list = Unlinked(minimumCapacity: 8)
+            var list = try Unlinked(minimumCapacity: 8)
             #expect(list.capacity == 1)
             #expect(list.push(1, to: .back) == nil)
             #expect(list.push(2, to: .back) == 2)
             #expect(list.push(3, to: .front) == 3)
-            list.reserve(minimum: 8)
+            try list.reserve(minimum: 8)
             #expect(list.capacity == 1)
             var refusal: Unlinked.Error?
             do throws(Unlinked.Error) { try list.insert(4, at: .back) } catch { refusal = error }
@@ -89,8 +89,8 @@
         }
 
         @Test
-        func `a shared list whose nodes have no links hands the second element back`() {
-            var list = UnlinkedShared(minimumCapacity: 8)
+        func `a shared list whose nodes have no links hands the second element back`() throws {
+            var list = try UnlinkedShared(minimumCapacity: 8)
             #expect(list.push(1, to: .back) == nil)
             #expect(list.push(2, to: .back) == 2)
             #expect(list.first() == 1)

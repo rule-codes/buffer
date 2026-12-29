@@ -103,5 +103,16 @@
         func `a bounded slab of more slots than memory has throws`() {
             #expect(throws: Slab.Error.overflow) { _ = try Slab.Bounded([1], capacity: .max) }
         }
+
+        @Test
+        func `a slab, bounded or not, has the slots of its checked capacity`() throws {
+            typealias Dense = Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>
+            let slab = Buffer<Dense>.Slab(minimumCapacity: try Dense.Capacity(3))
+            var bounded = Buffer<Dense>.Slab.Bounded(minimumCapacity: try Dense.Capacity(5))
+            #expect(slab.capacity == 3)
+            try bounded.insert(1, at: 4)
+            #expect(bounded.count == 1)
+            #expect(throws: Buffer<Dense>.Slab.Error.bounds) { try bounded.insert(1, at: 5) }
+        }
     }
 #endif

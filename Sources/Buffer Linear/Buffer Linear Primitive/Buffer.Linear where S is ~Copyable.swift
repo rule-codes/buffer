@@ -16,16 +16,22 @@
 
         @inlinable
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            self.init(header: Self.Header(), storage: S(minimumCapacity: minimumCapacity))
+        }
+
+        @inlinable
+        public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Tagged<Element, Cardinal>
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let storage = S.allocated(minimumCapacity: minimumCapacity)
-            self.init(header: Self.Header(), storage: storage)
+            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>()
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            self.init(minimumCapacity: Tagged<Element, Cardinal>.zero)
+            self.init(minimumCapacity: S.Capacity(clamping: .zero))
         }
 
         @inlinable
@@ -130,7 +136,17 @@
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             removeAll()
             if retention == .released {
-                self = Buffer.Linear(minimumCapacity: Tagged<Element, Cardinal>.zero)
+                self = Buffer.Linear()
+            }
+        }
+
+        @inlinable
+        public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimum minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            if minimumCapacity.count > capacity {
+                _growTo(minimumCapacity.count)
             }
         }
 
@@ -139,9 +155,7 @@
             minimum minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if minimumCapacity > capacity {
-                _growTo(minimumCapacity)
-            }
+            reserve(minimum: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable
@@ -159,7 +173,7 @@
             _ minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            var newStorage = S.allocated(minimumCapacity: minimumCapacity)
+            var newStorage = S(minimumCapacity: S.Capacity(clamping: minimumCapacity))
             let oldCount = header.count
 
             unsafe storage.move(to: &newStorage, count: oldCount)

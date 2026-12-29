@@ -340,7 +340,15 @@
             minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            let storage = S.allocated(minimumCapacity: minimumCapacity)
+            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
+        }
+
+        @inlinable
+        public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            let storage = S(minimumCapacity: minimumCapacity)
             self.init(
                 header: Self.Header(capacity: storage.capacity),
                 storage: storage
@@ -350,7 +358,7 @@
         @inlinable
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>()
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            self.init(minimumCapacity: Tagged<Element, Cardinal>.zero)
+            self.init(minimumCapacity: S.Capacity(clamping: .zero))
         }
 
         @inlinable
@@ -370,12 +378,20 @@
 
         @inlinable
         public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            minimum minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            if minimumCapacity.count > header.capacity {
+                _growTo(minimumCapacity.count)
+            }
+        }
+
+        @inlinable
+        public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimum minimumCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            if minimumCapacity > header.capacity {
-                _growTo(minimumCapacity)
-            }
+            reserve(minimum: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable
@@ -403,7 +419,7 @@
             storage: inout S
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            var newStorage = S.allocated(minimumCapacity: minimumCapacity)
+            var newStorage = S(minimumCapacity: S.Capacity(clamping: minimumCapacity))
 
             let newCapacity = newStorage.capacity
             let oldCount = header.count
@@ -481,10 +497,18 @@
 
         @inlinable
         public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+            capacity newCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        )
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            _growTo(Swift.max(newCapacity.count, header.count))
+        }
+
+        @inlinable
+        public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Tagged<Element, Cardinal>
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            _growTo(Swift.max(newCapacity, header.count))
+            reallocate(capacity: S.Capacity(stopping: newCapacity))
         }
 
         @inlinable
@@ -596,7 +620,7 @@
         @inlinable
         public func clone<Element, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            clone(capacity: header.capacity)
+            clone(capacity: S.Capacity(clamping: header.capacity))
         }
 
         @inlinable
@@ -604,7 +628,15 @@
             capacity: Tagged<Element, Cardinal>
         ) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            var fresh = S.allocated(minimumCapacity: Swift.max(capacity, header.count))
+            clone(capacity: S.Capacity(stopping: capacity))
+        }
+
+        @inlinable
+        public func clone<Element, Resource: Memory.Growable & ~Copyable>(
+            capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
+        ) -> Self
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
+            var fresh = S(minimumCapacity: S.Capacity(clamping: Swift.max(capacity.count, header.count)))
             Self.linearize(header: header, source: storage, to: &fresh)
             var copy = Self(header: Header(capacity: fresh.capacity), storage: fresh)
             copy.header.count = header.count
@@ -827,12 +859,21 @@
             upTo newCount: Tagged<Element, Cardinal>,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            try replace(range: range, upTo: S.Capacity(stopping: newCount), initializingWith: body)
+        }
+
+        @inlinable
+        public mutating func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            range: Swift.Range<Index<Element>>,
+            upTo newCount: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             guard range.upperBound <= header.count.map(Ordinal.init) else { return false }
             let removed = Buffer.Ring._width(of: range)
-            if newCount > removed {
-                _makeRoom(for: newCount.subtract.saturating(removed))
+            if newCount.count > removed {
+                _makeRoom(for: newCount.count.subtract.saturating(removed))
             }
-            return try Buffer.Ring.replace(range: range, upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+            return try Buffer.Ring.replace(range: range, upTo: newCount.count, header: &header, storage: &storage, initializingWith: body)
         }
 
         @inlinable
@@ -840,8 +881,16 @@
             upTo newCount: Tagged<Element, Cardinal>,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            _makeRoom(for: newCount)
-            try Self.append(upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+            try append(upTo: S.Capacity(stopping: newCount), initializingWith: body)
+        }
+
+        @inlinable
+        public mutating func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            _makeRoom(for: newCount.count)
+            try Self.append(upTo: newCount.count, header: &header, storage: &storage, initializingWith: body)
         }
 
         @inlinable
@@ -849,8 +898,16 @@
             upTo newCount: Tagged<Element, Cardinal>,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            _makeRoom(for: newCount)
-            try Self.prepend(upTo: newCount, header: &header, storage: &storage, initializingWith: body)
+            try prepend(upTo: S.Capacity(stopping: newCount), initializingWith: body)
+        }
+
+        @inlinable
+        public mutating func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
+            upTo newCount: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity,
+            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
+        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
+            _makeRoom(for: newCount.count)
+            try Self.prepend(upTo: newCount.count, header: &header, storage: &storage, initializingWith: body)
         }
 
         @inlinable

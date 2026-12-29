@@ -1,5 +1,4 @@
 #if Slots
-    public import Buffer_Storage
     import Affine
     public import Buffer
     import Cardinal
@@ -208,26 +207,23 @@
         public init<M: BitwiseCopyable, E: ~Copyable>(
             capacity: Tagged<E, Cardinal>,
             metadataInitial: M
-        )
+        ) throws(Self.Error)
         where
             S == Store.Split<
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>,
                 Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
             >
         {
-            var lanes = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>.allocated(
-                minimumCapacity: capacity.retag(M.self)
-            )
+            let slots: (lanes: __StorageContiguousCapacity<M>, elements: __StorageContiguousCapacity<E>)
+            do throws(__StorageContiguousError) {
+                slots = (try .init(capacity.retag(M.self)), try .init(capacity))
+            } catch {
+                throw .overflow
+            }
+            var lanes = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<M>(minimumCapacity: slots.lanes)
+            let elements = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>(minimumCapacity: slots.elements)
             lanes.fill(with: metadataInitial)
-            self.init(
-                header: Header(capacity: capacity),
-                storage: Store.Split(
-                    lanes: lanes,
-                    elements: Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>.allocated(
-                        minimumCapacity: capacity
-                    )
-                )
-            )
+            self.init(header: Header(capacity: capacity), storage: Store.Split(lanes: lanes, elements: elements))
         }
 
         @inlinable

@@ -23,7 +23,7 @@
 
         @Test
         func `insertFront and removeFront`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             try list.insert(1, at: .front)
             try list.insert(2, at: .front)
             try list.insert(3, at: .front)
@@ -39,7 +39,7 @@
 
         @Test
         func `insertBack and removeBack`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             try list.insert(1, at: .back)
             try list.insert(2, at: .back)
             try list.insert(3, at: .back)
@@ -51,7 +51,7 @@
 
         @Test
         func `insertFront and removeBack`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             try list.insert(1, at: .front)
             try list.insert(2, at: .front)
             try list.insert(3, at: .front)
@@ -62,7 +62,7 @@
 
         @Test
         func `insertBack and removeFront`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             try list.insert(1, at: .back)
             try list.insert(2, at: .back)
             try list.insert(3, at: .back)
@@ -73,7 +73,7 @@
 
         @Test
         func `singly-linked removeBack walks`() throws {
-            var list: SinglyLinked<Int> = .init(minimumCapacity: 4)
+            var list: SinglyLinked<Int> = try .init(minimumCapacity: 4)
             try list.insert(1, at: .back)
             try list.insert(2, at: .back)
             try list.insert(3, at: .back)
@@ -114,12 +114,12 @@
 
         @Test
         func `growth preserves elements and order`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 2)
             try list.insert(1, at: .back)
             try list.insert(2, at: .back)
             let full = list.isFull
             #expect(full)
-            list.reserve(minimum: 8)
+            try list.reserve(minimum: 8)
             let cap = list.capacity
             #expect(cap >= 8)
             try list.insert(3, at: .back)
@@ -132,9 +132,9 @@
 
         @Test
         func `reserveAdditionalCapacity grows relative to count`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 2)
             try list.insert(1, at: .back)
-            list.reserve(additional: 7)
+            try list.reserve(additional: 7)
             let cap = list.capacity
             #expect(cap >= 8)
             let c = list.count
@@ -143,7 +143,7 @@
 
         @Test
         func `insert past capacity throws capacityExceeded`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 2)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 2)
             try list.insert(1, at: .back)
             try list.insert(2, at: .back)
             var didThrow = false
@@ -171,7 +171,7 @@
 
         @Test
         func `count tracks inserts and removes`() throws {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 4)
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 4)
             let c0 = list.count
             #expect(c0 == 0)
             try list.insert(1, at: .front)
@@ -192,7 +192,7 @@
         func `teardown destroys every live element exactly once`() throws {
             let tally = Tally()
             do {
-                var list: DoublyLinked<Item> = .init(minimumCapacity: 4)
+                var list: DoublyLinked<Item> = try .init(minimumCapacity: 4)
                 try list.insert(Item(id: 1, value: 10, tally: tally), at: .back)
                 try list.insert(Item(id: 2, value: 20, tally: tally), at: .back)
                 try list.insert(Item(id: 3, value: 30, tally: tally), at: .front)
@@ -207,7 +207,7 @@
         func `removed element is destroyed by the caller, not the oracle`() throws {
             let tally = Tally()
             do {
-                var list: DoublyLinked<Item> = .init(minimumCapacity: 4)
+                var list: DoublyLinked<Item> = try .init(minimumCapacity: 4)
                 try list.insert(Item(id: 7, value: 70, tally: tally), at: .back)
                 try list.insert(Item(id: 8, value: 80, tally: tally), at: .back)
                 guard let taken = list.remove(from: .front) as Item? else {
@@ -230,7 +230,7 @@
         func `move-only elements flow through insert, peek, remove`() throws {
             let tally = Tally()
             do {
-                var list: SinglyLinked<Item> = .init(minimumCapacity: 2)
+                var list: SinglyLinked<Item> = try .init(minimumCapacity: 2)
                 try list.insert(Item(id: 4, value: 40, tally: tally), at: .front)
                 let v = list.peek(at: .front) { (e: borrowing Item) in e.value }
                 #expect(v == 40)
@@ -247,8 +247,8 @@
         }
 
         @Test
-        func `push grows past capacity at both ends`() {
-            var list: DoublyLinked<Int> = .init(minimumCapacity: 1)
+        func `push grows past capacity at both ends`() throws {
+            var list: DoublyLinked<Int> = try .init(minimumCapacity: 1)
             list.push(2, to: .back)
             list.push(1, to: .front)
             list.push(3, to: .back)

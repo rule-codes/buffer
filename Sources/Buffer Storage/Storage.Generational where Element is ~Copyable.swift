@@ -1,5 +1,4 @@
 #if Storage
-    public import Index
     public import Memory
     public import Storage
 
@@ -7,20 +6,11 @@
     where Allocation == Memory.Allocator<Memory.Heap>.Pool, Element: ~Copyable {
 
         @inlinable
-        package static func allocated(slotCapacity: Index<Element>.Count) -> Self {
+        package static func opening(single: Bool) -> Self {
             do throws(Memory.Pool.Error) {
-                return try Self(slotCapacity: slotCapacity)
+                return try Self(slotCapacity: single ? 1 : 4)
             } catch {
-                preconditionFailure("the capacity is zero or does not fit in the address space")
-            }
-        }
-
-        @inlinable
-        package mutating func grow(to slotCapacity: Index<Element>.Count) {
-            do throws(Memory.Pool.Error) {
-                try reserve(minimum: slotCapacity)
-            } catch {
-                preconditionFailure("the capacity does not fit in the address space")
+                preconditionFailure("four slots fit in the address space")
             }
         }
     }

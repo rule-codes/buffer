@@ -96,11 +96,24 @@
         }
 
         @Test
-        func `a shared generational store that grows past the address space is refused`() async {
-            await #expect(processExitsWith: .failure) {
-                var shared = try Buffer<Pool.Generational<Int>>.Shared(Pool.Generational<Int>(slotCapacity: 2))
-                shared.grow(to: Tagged<Int, Cardinal>(UInt(Int.max)))
+        func `a shared generational store that grows past the address space throws`() throws {
+            var shared = try Buffer<Pool.Generational<Int>>.Shared(Pool.Generational<Int>(slotCapacity: 2))
+            #expect(throws: Memory.Pool.Error.invalidCapacity) {
+                try shared.reserve(minimum: Tagged<Int, Cardinal>(UInt(Int.max)))
             }
+        }
+
+        @Test
+        func `a shared linear buffer reserves and reallocates a checked capacity`() throws {
+            typealias Dense = Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>
+            var shared = Buffer<Buffer<Dense>.Linear>.Shared(Buffer<Dense>.Linear())
+            shared.append(1)
+            let copy = shared
+            shared.reserve(minimum: try Dense.Capacity(6))
+            #expect(shared.capacity == 6)
+            #expect(copy.capacity == 1)
+            shared.reallocate(capacity: try Dense.Capacity(2))
+            #expect(shared.capacity == 2)
         }
     }
 #endif

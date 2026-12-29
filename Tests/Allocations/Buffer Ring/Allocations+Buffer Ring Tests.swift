@@ -36,8 +36,15 @@
 
         @Test
         func `Ring init minimum capacity by hand`() {
-            Self.record("Buffer.Ring.init(minimumCapacity:)", expected: 1) {
+            Self.record("Buffer.Ring.init(minimumCapacity: Tagged<Element, Cardinal>)", expected: 1) {
                 Benchmark.consume(Ring(minimumCapacity: 4).capacity)
+            }
+        }
+
+        @Test
+        func `Ring init minimum capacity by hand with a checked capacity`() {
+            Self.record("Buffer.Ring.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+                Benchmark.consume(Ring(minimumCapacity: .init(clamping: 4)).capacity)
             }
         }
 
@@ -231,7 +238,13 @@
         @Test
         func `Ring reserve by hand`() {
             var scratch = Ring(minimumCapacity: 4)
-            Self.record("Buffer.Ring.reserve(minimum:)", expected: 0) { scratch.reserve(minimum: 2) }
+            Self.record("Buffer.Ring.reserve(minimum: Tagged<Element, Cardinal>)", expected: 0) { scratch.reserve(minimum: 2) }
+        }
+
+        @Test
+        func `Ring reserve by hand with a checked capacity`() {
+            var scratch = Ring(minimumCapacity: 4)
+            Self.record("Buffer.Ring.reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 0) { scratch.reserve(minimum: .init(clamping: 2)) }
         }
 
         @Test
@@ -263,8 +276,17 @@
         @Test
         func `Ring clone capacity by hand`() {
             let ring = Self.filled()
-            Self.record("Buffer.Ring.clone(capacity:)", expected: 1) {
+            Self.record("Buffer.Ring.clone(capacity: Tagged<Element, Cardinal>)", expected: 1) {
                 let copy = ring.clone(capacity: 4)
+                Benchmark.consume(copy.count)
+            }
+        }
+
+        @Test
+        func `Ring clone capacity by hand with a checked capacity`() {
+            let ring = Self.filled()
+            Self.record("Buffer.Ring.clone(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+                let copy = ring.clone(capacity: .init(clamping: 4))
                 Benchmark.consume(copy.count)
             }
         }
@@ -272,16 +294,36 @@
         @Test
         func `Ring reallocate by hand`() {
             var ring = Self.filled()
-            Self.record("Buffer.Ring.reallocate(capacity:)", expected: 1) {
+            Self.record("Buffer.Ring.reallocate(capacity: Tagged<Element, Cardinal>)", expected: 1) {
                 ring.reallocate(capacity: 4)
+            }
+        }
+
+        @Test
+        func `Ring reallocate by hand with a checked capacity`() {
+            var ring = Self.filled()
+            Self.record("Buffer.Ring.reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+                ring.reallocate(capacity: .init(clamping: 4))
             }
         }
 
         @Test
         func `Ring replace by hand`() {
             var ring = Self.filled()
-            Self.record("Buffer.Ring.replace(range:upTo:initializingWith:)", expected: 0) {
+            Self.record("Buffer.Ring.replace(range: Swift.Range<Index<Element>>, upTo: Tagged<Element, Cardinal>, initializingWith: (inout Span<Element>.Output) throws(Failure) -> Void)", expected: 0)
+            {
                 Benchmark.consume(ring.replace(range: 0..<1, upTo: 1) { $0.append(3) })
+            }
+        }
+
+        @Test
+        func `Ring replace by hand with a checked capacity`() {
+            var ring = Self.filled()
+            Self.record(
+                "Buffer.Ring.replace(range: Swift.Range<Index<Element>>, upTo: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity, initializingWith: (inout Span<Element>.Output) throws(Failure) -> Void)",
+                expected: 0
+            ) {
+                Benchmark.consume(ring.replace(range: 0..<1, upTo: .init(clamping: 1)) { $0.append(3) })
             }
         }
 
@@ -361,16 +403,36 @@
 
         @Test
         func `Ring bounded init minimum capacity by hand`() {
-            Self.record("Buffer.Ring.Bounded.init(minimumCapacity:)", expected: 1) {
+            Self.record("Buffer.Ring.Bounded.init(minimumCapacity: Tagged<Element, Cardinal>)", expected: 1) {
                 Benchmark.consume(Bounded(minimumCapacity: 4).capacity)
             }
         }
 
         @Test
+        func `Ring bounded init minimum capacity by hand with a checked capacity`() {
+            Self.record("Buffer.Ring.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+                Benchmark.consume(Bounded(minimumCapacity: .init(clamping: 4)).capacity)
+            }
+        }
+
+        @Test
         func `Ring bounded init builder by hand`() {
-            Self.record("Buffer.Ring.Bounded.init(minimumCapacity:_:)", expected: 2) {
+            Self.record("Buffer.Ring.Bounded.init(minimumCapacity: Tagged<E, Cardinal>, _: () ->\n                Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring)", expected: 2) {
                 do {
                     let made = try Bounded(minimumCapacity: 4) { 1 }
+                    Benchmark.consume(made.count)
+                } catch {}
+            }
+        }
+
+        @Test
+        func `Ring bounded init builder by hand with a checked capacity`() {
+            Self.record(
+                "Buffer.Ring.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, _: () ->\n                Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring)",
+                expected: 2
+            ) {
+                do {
+                    let made = try Bounded(minimumCapacity: .init(clamping: 4)) { 1 }
                     Benchmark.consume(made.count)
                 } catch {}
             }
@@ -617,6 +679,78 @@
             Self.record("Buffer.Ring.Builder.buildPartialBlock(first: Void)", expected: 0) {
                 let made: Ring = Ring.Builder.buildPartialBlock(first: ())
                 Benchmark.consume(made.count)
+            }
+        }
+
+        @Test
+        func `Ring bounded init head by hand`() {
+            Self.record("Buffer.Ring.Bounded.init(minimumCapacity: Tagged<Element, Cardinal>, head: Index<Element>)", expected: 1) {
+                if let made = Bounded(minimumCapacity: 4, head: 1) { Benchmark.consume(made.capacity) }
+            }
+        }
+
+        @Test
+        func `Ring bounded reallocate by hand`() {
+            var bounded = Self.filledBounded()
+            Self.record("Buffer.Ring.Bounded.reallocate(capacity: Tagged<Element, Cardinal>)", expected: 1) {
+                bounded.reallocate(capacity: 4)
+            }
+        }
+
+        @Test
+        func `Ring append up to by hand`() {
+            var scratch = Ring(minimumCapacity: 4)
+            Self.record("Buffer.Ring.append(upTo: Tagged<Element, Cardinal>, initializingWith: (inout Span<Element>.Output) throws(Failure) -> Void)", expected: 0) {
+                scratch.append(upTo: 1) { $0.append(3) }
+                Benchmark.consume(scratch.pop(from: .back))
+            }
+        }
+
+        @Test
+        func `Ring prepend up to by hand`() {
+            var scratch = Ring(minimumCapacity: 4)
+            Self.record("Buffer.Ring.prepend(upTo: Tagged<Element, Cardinal>, initializingWith: (inout Span<Element>.Output) throws(Failure) -> Void)", expected: 0) {
+                scratch.prepend(upTo: 1) { $0.append(3) }
+                Benchmark.consume(scratch.pop(from: .front))
+            }
+        }
+
+        @Test
+        func `Ring bounded init head by hand with a checked capacity`() {
+            Self.record("Buffer.Ring.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity, head: Index<Element>)", expected: 1) {
+                if let made = Bounded(minimumCapacity: .init(clamping: 4), head: 1) { Benchmark.consume(made.capacity) }
+            }
+        }
+
+        @Test
+        func `Ring bounded reallocate by hand with a checked capacity`() {
+            var bounded = Self.filledBounded()
+            Self.record("Buffer.Ring.Bounded.reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+                bounded.reallocate(capacity: .init(clamping: 4))
+            }
+        }
+
+        @Test
+        func `Ring append up to by hand with a checked capacity`() {
+            var scratch = Ring(minimumCapacity: 4)
+            Self.record(
+                "Buffer.Ring.append(upTo: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity, initializingWith: (inout Span<Element>.Output) throws(Failure) -> Void)",
+                expected: 0
+            ) {
+                scratch.append(upTo: .init(clamping: 1)) { $0.append(3) }
+                Benchmark.consume(scratch.pop(from: .back))
+            }
+        }
+
+        @Test
+        func `Ring prepend up to by hand with a checked capacity`() {
+            var scratch = Ring(minimumCapacity: 4)
+            Self.record(
+                "Buffer.Ring.prepend(upTo: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity, initializingWith: (inout Span<Element>.Output) throws(Failure) -> Void)",
+                expected: 0
+            ) {
+                scratch.prepend(upTo: .init(clamping: 1)) { $0.append(3) }
+                Benchmark.consume(scratch.pop(from: .front))
             }
         }
     }

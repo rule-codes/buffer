@@ -17,6 +17,8 @@
         public enum Error: Swift::Error, Sendable, Equatable {
 
             case capacityExceeded
+
+            case overflow
         }
     }
 #endif

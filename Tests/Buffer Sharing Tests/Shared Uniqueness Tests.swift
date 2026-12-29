@@ -106,7 +106,7 @@
             #expect(written[handle] == 5)
 
             var grown = kept
-            grown.grow(to: 8)
+            try grown.reserve(minimum: 8)
             #expect(kept.capacity == 2)
             #expect(grown.capacity == 8)
         }

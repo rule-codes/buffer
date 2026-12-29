@@ -15,16 +15,16 @@
     struct `Buffer.Linked Reserve Tests` {
 
         @Test
-        func `reserving additional room grows past the initial capacity`() {
-            var list = SinglyLinkedShared<Int>(minimumCapacity: 1)
+        func `reserving additional room grows past the initial capacity`() throws {
+            var list = try SinglyLinkedShared<Int>(minimumCapacity: 1)
             list.push(1, to: .back)
-            list.reserve(additional: 7)
+            try list.reserve(additional: 7)
             #expect(list.capacity >= 8)
         }
 
         @Test
-        func `a shared list takes noncopyable elements`() {
-            var list = Buffer<
+        func `a shared list takes noncopyable elements`() throws {
+            var list = try Buffer<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Unique>.Node<1>>>.Shared
             >.Linked<1>(minimumCapacity: 1)
             list.push(Unique(value: 1), to: .back)
@@ -32,10 +32,33 @@
         }
 
         @Test
-        func `a list whose capacity does not fit in the address space is refused`() async {
-            await #expect(processExitsWith: .failure) {
-                _ = SinglyLinkedShared<Int>(minimumCapacity: Index<Int>.Count(UInt(Int.max))).count
+        func `a list whose capacity does not fit in the address space throws and keeps its elements`() throws {
+            let most = Index<Int>.Count(UInt(Int.max))
+            #expect(throws: SinglyLinked<Int>.Error.overflow) { _ = try SinglyLinked<Int>(minimumCapacity: most).count }
+            #expect(throws: SinglyLinkedShared<Int>.Error.overflow) {
+                _ = try SinglyLinkedShared<Int>(minimumCapacity: most).count
             }
+            var list = SinglyLinked<Int>()
+            var shared = SinglyLinkedShared<Int>()
+            list.push(1, to: .back)
+            shared.push(1, to: .back)
+            #expect(throws: SinglyLinked<Int>.Error.overflow) { try list.reserve(minimum: most) }
+            #expect(throws: SinglyLinked<Int>.Error.overflow) { try list.reserve(additional: most) }
+            #expect(throws: SinglyLinkedShared<Int>.Error.overflow) { try shared.reserve(minimum: most) }
+            #expect(throws: SinglyLinkedShared<Int>.Error.overflow) { try shared.reserve(additional: most) }
+            #expect(list.first() == 1)
+            #expect(shared.first() == 1)
+        }
+
+        @Test
+        func `an empty list opens with four slots, and one without links with a single slot`() {
+            typealias Pool = Storage<Memory.Allocator<Memory.Heap>.Pool>
+            let list = SinglyLinked<Int>()
+            let shared = SinglyLinkedShared<Int>()
+            let unlinked = Buffer<Pool.Generational<Buffer<Int>.Node<0>>>.Linked<0>()
+            #expect(list.capacity == 4)
+            #expect(shared.capacity == 4)
+            #expect(unlinked.capacity == 1)
         }
     }
 #endif

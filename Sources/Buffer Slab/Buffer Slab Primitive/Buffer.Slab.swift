@@ -1,5 +1,4 @@
 #if Slab
-    public import Buffer_Storage
     import Affine
     public import Bit_Vector
     public import Index
@@ -105,7 +104,7 @@
         @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            var fresh = S.allocated(minimumCapacity: storage.capacity)
+            var fresh = S(minimumCapacity: S.Capacity(clamping: storage.capacity))
             occupied.forEach { slot in
                 fresh.initialize(at: slot.retag(E.self), to: storage[slot.retag(E.self)])
             }
