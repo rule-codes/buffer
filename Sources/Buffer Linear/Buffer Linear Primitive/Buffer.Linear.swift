@@ -152,10 +152,10 @@
         @inlinable
         public subscript(_ index: Index<S.Element>) -> S.Element {
             _read {
-                yield storage[index]
+                yield unsafe storage[index, below: header.count]
             }
             _modify {
-                yield &storage[index]
+                yield unsafe &storage[index, below: header.count]
             }
         }
     }

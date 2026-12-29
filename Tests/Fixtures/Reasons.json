@@ -36,427 +36,427 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift insert call",
-    "digest": "02d26643d5d923fd-cb3040f64783f405",
+    "digest": "02d26643d5d923fd-1b6735500c04e1e3",
     "claim": "precondition",
     "reason": "Store.Generational.Protocol fixes the signature, and __BufferShared answers it for a list, so the function can neither throw nor return nothing. The store has room while its count is below its capacity, and grow(to:) makes more; the exit test inserting into a full store holds the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift subscript call",
-    "digest": "651c6151d01d2e1c-8824ff4d0fbdba02",
+    "digest": "651c6151d01d2e1c-84c37b72beee0285",
     "claim": "precondition",
     "reason": "Store.Generational.Protocol fixes the signature, and __BufferShared answers it for a list, so the function can neither throw nor return nothing. contains(_:) says whether a handle still has its element, and remove(_:) answers nil; the exit tests reading and writing with a handle whose element is gone hold the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift subscript call",
-    "digest": "2b277ab50c39da0b-8824ff4d0fbdba02",
+    "digest": "2b277ab50c39da0b-84c37b72beee0285",
     "claim": "precondition",
     "reason": "Store.Generational.Protocol fixes the signature, and __BufferShared answers it for a list, so the function can neither throw nor return nothing. contains(_:) says whether a handle still has its element, and remove(_:) answers nil; the exit tests reading and writing with a handle whose element is gone hold the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is Store.Contiguous.Protocol, S is ~Copyable.swift span call",
-    "digest": "73e5458ca7482069-69a525584e11c34b",
+    "digest": "73e5458ca7482069-201a4e243330d4e3",
     "claim": "safe",
     "reason": "The span needs a count of at most the capacity, and it gets header.count. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is Store.Contiguous.Protocol, S is ~Copyable.swift mutableSpan call",
-    "digest": "fb0ff09103e48173-5f43418bb2a75013",
+    "digest": "fb0ff09103e48173-ce337b8b9ff8cf31",
     "claim": "safe",
     "reason": "The span needs a count of at most the capacity, and it gets header.count. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is ~Copyable, S.Element is Copyable.swift replace call",
-    "digest": "25b16e54b8163021-12544ccaef6e85b8",
+    "digest": "25b16e54b8163021-4924e6a37d75d1f7",
     "claim": "safe",
     "reason": "linearReplace tests index < count first and returns nil otherwise, so the slot it swaps holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is ~Copyable, S.Element is Copyable.swift swap call",
-    "digest": "a0f8cdc54ca3fda8-664398589372e71c",
+    "digest": "a0f8cdc54ca3fda8-bd987eb727eb5b18",
     "claim": "safe",
     "reason": "linearSwap(at:with:count:storage:) returns false unless both indices are below count, so each names a filled slot, which is all that swapAt of a store needs.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is ~Copyable, S.Element is Copyable.swift peek call",
-    "digest": "67ade64a32115737-775c37ea9288e8a3",
+    "digest": "67ade64a32115737-46064826a943bd10",
     "claim": "safe",
     "reason": "The first guard of peek returns nil for a count of zero, so slot zero holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is ~Copyable, S.Element is Copyable.swift peek call",
-    "digest": "729221fa8d5482f8-775c37ea9288e8a3",
+    "digest": "729221fa8d5482f8-46064826a943bd10",
     "claim": "safe",
     "reason": "The first guard of peek returns nil for a count of zero, so the slot at header.count - 1 holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is ~Copyable, S.Element is Copyable.swift init call",
-    "digest": "ecc46385cfa9d1bb-2f419a667bd5089a",
+    "digest": "ecc46385cfa9d1bb-415f035bebe9b27c",
     "claim": "safe",
     "reason": "append needs room for addingCapacity slots after the count. The storage is made with minimumCapacity on the lines above, and the count of a new Header is zero.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift initialize precondition",
-    "digest": "890df542bd22ef4d-b99b6a33804b75cf",
+    "digest": "890df542bd22ef4d-2c72379a3aaac28b",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. A contiguous buffer can only begin the slot at its count; any other slot would leave a gap that the count calls filled.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift move precondition",
-    "digest": "973f0809f22b4914-b99b6a33804b75cf",
+    "digest": "973f0809f22b4914-2c72379a3aaac28b",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the last filled slot can be moved out; any other would leave a gap below the count, and an empty buffer has no element to give.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift _drain call",
-    "digest": "126de27176a47226-3e9e1fad93ec06d1",
+    "digest": "126de27176a47226-34a89a664b43acc1",
     "claim": "safe",
     "reason": "The loop moves the slot at position only while position < end, and end is header.count; position goes up by one, so each filled slot is moved once. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift init call",
-    "digest": "27facef51816caab-de5b348b9b99e7fa",
+    "digest": "27facef51816caab-361db0ed0f166c50",
     "claim": "safe",
     "reason": "append needs room for addingCapacity slots after the count. The storage is made with this capacity on the lines above, and the count of a new Header is zero.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift edit call",
-    "digest": "4a2f2822be229714-46ee5666b1c388c7",
+    "digest": "4a2f2822be229714-9810d1fb9111abe3",
     "claim": "safe",
     "reason": "edit(count:) needs a count of at most the capacity. header.count is written only where a slot was filled: by initialize, by append after the test of the room, by edit itself, which hands back what the span holds, and by the removals, which lower it. So it never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift append call",
-    "digest": "8dbfc7a69761fc22-162f618f849c3c36",
+    "digest": "8dbfc7a69761fc22-b8d2e7124af12240",
     "claim": "safe",
     "reason": "append needs room for addingCapacity slots after the count. The guard on the line above returns false unless addingCapacity is at most the capacity less header.count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift reallocate call",
-    "digest": "718521f6499259d2-8dd6d33da0c07deb",
+    "digest": "718521f6499259d2-9729ec69f091b7a7",
     "claim": "safe",
     "reason": "Both storages must hold header.count slots. newStorage is made with at least header.count on the line above, and this one holds it already. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift clone call",
-    "digest": "c7a01d27c56fe034-ef9f286c865c98b4",
+    "digest": "c7a01d27c56fe034-d95f93c1370b79f4",
     "claim": "safe",
     "reason": "Both storages must hold header.count slots. newStorage is made with at least header.count on the line above, and this one holds it already. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded.swift forEach call",
-    "digest": "80a21c0d8cee7cbe-6dc10a3b181b619a",
+    "digest": "80a21c0d8cee7cbe-07d08a4fd873401d",
     "claim": "safe",
     "reason": "The loop reads slot only while slot < end, and end is header.count, so each slot read holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded/Buffer.Linear.Bounded.Scalar.swift next call",
-    "digest": "acc7921a1f847ff0-a9397d4a83dcc330",
+    "digest": "8b5ebd9f84ceda7f-63f4d05654caaf1f",
     "claim": "safe",
     "reason": "The guard above returns nil unless position < base.count, so the slot holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is Store.Contiguous.Protocol, S is ~Copyable.swift span call",
-    "digest": "eb468141fee01673-2f69cea1059bc0fe",
+    "digest": "eb468141fee01673-de79109650dd51c3",
     "claim": "safe",
     "reason": "The span needs a count of at most the capacity, and it gets header.count. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is Store.Contiguous.Protocol, S is ~Copyable.swift mutableSpan call",
-    "digest": "33c804fc73cc3335-f632ff3d8ad13572",
+    "digest": "33c804fc73cc3335-bcaf358de1e2d41a",
     "claim": "safe",
     "reason": "The span needs a count of at most the capacity, and it gets header.count. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append unseen",
-    "digest": "62e2ba8fa70d1a28-ddfeddbbc88ce033",
+    "digest": "62e2ba8fa70d1a28-e66e1c7dfdead4e1",
     "claim": "safe",
     "reason": "initialize(from:) needs room for underestimatedCount elements. The call of _makeRoom on the first line of append(contentsOf:) gives it: it asks for count + max(0, underestimatedCount) slots, and free is every slot from initialized, which is count, to the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append arithmetic",
-    "digest": "4cc682e95879d37f-ddfeddbbc88ce033",
+    "digest": "4cc682e95879d37f-e66e1c7dfdead4e1",
     "claim": "safe",
     "reason": "written is at most free.count, and free is buffer[initialized...] on the line above, so initialized + written is at most buffer.count, which is an Int.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift append precondition",
-    "digest": "9af9439ec469d562-ddfeddbbc88ce033",
+    "digest": "9af9439ec469d562-e66e1c7dfdead4e1",
     "claim": "safe",
     "reason": "The library checks that initialized is between 0 and buffer.count when the closure returns. free is buffer[initialized...] and written counts only elements put in free, so the sum stays within buffer.count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift replace call",
-    "digest": "d2ada8ea112b9f91-0e7f0000e4fb7365",
+    "digest": "d2ada8ea112b9f91-9b8920c190f86dc8",
     "claim": "safe",
     "reason": "linearReplace tests index < count first and returns nil otherwise, so the slot it swaps holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift swap call",
-    "digest": "dc541a0cb4fa8ab2-8b07c0d9aa811263",
+    "digest": "dc541a0cb4fa8ab2-e854670ed9709a9b",
     "claim": "safe",
     "reason": "linearSwap(at:with:count:storage:) returns false unless both indices are below count, so each names a filled slot, which is all that swapAt of a store needs.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift _growTo call",
-    "digest": "64e621931fb4c60e-49c38f7ad3bd78cf",
+    "digest": "64e621931fb4c60e-41f7a3ce01781199",
     "claim": "safe",
     "reason": "Both storages must hold header.count slots. newStorage has minimumCapacity slots, and every caller of _growTo asks for at least header.count: reserve and _makeRoom ask for more than the capacity, append(addingCapacity:) for the count and more, and reallocate for the larger of the two. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift peek call",
-    "digest": "22d578aad0fdd1c5-64db8fdaeff66fe1",
+    "digest": "22d578aad0fdd1c5-45ef2356a39db598",
     "claim": "safe",
     "reason": "The first guard of peek returns nil for a count of zero, so slot zero holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift peek call",
-    "digest": "1d8519207753f571-64db8fdaeff66fe1",
+    "digest": "1d8519207753f571-45ef2356a39db598",
     "claim": "safe",
     "reason": "The first guard of peek returns nil for a count of zero, so the slot at header.count - 1 holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Ledgered.Protocol.swift initialization precondition",
-    "digest": "0ad5dc3f2d5f8e89-be00a9851787f121",
+    "digest": "0ad5dc3f2d5f8e89-22bf876c721ad1fd",
     "claim": "precondition",
     "reason": "Store.Ledgered.Protocol fixes a settable property, whose setter cannot report a failure. The buffer keeps one count, so it has no way to hold a set of filled slots that does not start at the first.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Ledgered.Protocol.swift initialization precondition",
-    "digest": "925744d1ae2d2c60-be00a9851787f121",
+    "digest": "925744d1ae2d2c60-22bf876c721ad1fd",
     "claim": "precondition",
     "reason": "Store.Ledgered.Protocol fixes a settable property, whose setter cannot report a failure. A buffer cannot hold more elements than it has slots; the exit test an initialization past the capacity traps holds the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift initialize precondition",
-    "digest": "c05a4b3009c7d777-e84359ea2d36c382",
+    "digest": "c05a4b3009c7d777-b209a4936b6762fc",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. A contiguous buffer can only begin the slot at its count; any other slot would leave a gap that the count calls filled.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift move precondition",
-    "digest": "530990d86da25270-e84359ea2d36c382",
+    "digest": "530990d86da25270-b209a4936b6762fc",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Only the last filled slot can be moved out; any other would leave a gap below the count, and an empty buffer has no element to give.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift _drain call",
-    "digest": "b1a9021efaa69fe9-5c97602475ca3212",
+    "digest": "b1a9021efaa69fe9-0980004b376582b7",
     "claim": "safe",
     "reason": "The loop moves the slot at position only while position < end, and end is header.count; position goes up by one, so each filled slot is moved once. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift _replace call",
-    "digest": "ce89edd9f5b4d207-ff62fa6e420e9e83",
+    "digest": "ce89edd9f5b4d207-ce38bb8ce10d9df1",
     "claim": "safe",
     "reason": "The range must lie within the capacity. The guards of _replace give range.upperBound <= count and newCount <= capacity less the elements kept, so lowerBound + newCount + following is at most the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift _replace call",
-    "digest": "104509fdb4ad3467-ff62fa6e420e9e83",
+    "digest": "104509fdb4ad3467-ce38bb8ce10d9df1",
     "claim": "safe",
     "reason": "Both runs of following slots must lie within the capacity: the one from range.upperBound ends at count, the one from opened at lowerBound + newCount + following. The guards of _replace give range.upperBound <= count and newCount <= capacity less the elements kept, so lowerBound + newCount + following is at most the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift _replace call",
-    "digest": "8ba59b477a850b75-ff62fa6e420e9e83",
+    "digest": "8ba59b477a850b75-ce38bb8ce10d9df1",
     "claim": "safe",
     "reason": "Both runs of following slots must lie within the capacity: the one from opened ends at lowerBound + newCount + following, and filled is at most opened, since append fills no more than newCount slots. The guards of _replace give range.upperBound <= count and newCount <= capacity less the elements kept, so lowerBound + newCount + following is at most the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift _replace call",
-    "digest": "c67e12e77eafbcce-ff62fa6e420e9e83",
+    "digest": "c67e12e77eafbcce-ce38bb8ce10d9df1",
     "claim": "safe",
     "reason": "append needs room for newCount slots after filled, which is range.lowerBound here. The guards of _replace give range.upperBound <= count and newCount <= capacity less the elements kept, so lowerBound + newCount + following is at most the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift init call",
-    "digest": "2618dc0462b0c620-5dcfe6358bb20395",
+    "digest": "2618dc0462b0c620-98fcc573656ddb43",
     "claim": "safe",
     "reason": "edit(count:) needs a count of at most the capacity. header is made on the line above by Header(), whose count is zero.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift edit call",
-    "digest": "720b93952d0f5897-ecc95558281a31d4",
+    "digest": "720b93952d0f5897-5d19007f8e47554a",
     "claim": "safe",
     "reason": "edit(count:) needs a count of at most the capacity. header.count is written only where a slot was filled: by initialize, by append after _makeRoom or the test of the room, by edit itself, which hands back what the span holds, by the removals, which lower it, and by the setter of initialization, which tests it against the capacity. So it never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift append call",
-    "digest": "4338d597ba63d5e1-a059fe90361e4e90",
+    "digest": "4338d597ba63d5e1-c95583026a21331a",
     "claim": "safe",
     "reason": "append needs room for addingCapacity slots after the count. The test above grows the storage to header.count + addingCapacity where it is smaller.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift clone call",
-    "digest": "c6748072e95ea875-8a982963592f78ab",
+    "digest": "c6748072e95ea875-5306ee518c844459",
     "claim": "safe",
     "reason": "Both storages must hold header.count slots. newStorage is made with header.count on the lines above, and this one holds it already. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift clone call",
-    "digest": "7b7cc4a809203b1f-e201da2a580d4f8c",
+    "digest": "7b7cc4a809203b1f-4fd4b6c9fc297ffe",
     "claim": "safe",
     "reason": "Both storages must hold header.count slots. newStorage is made with at least header.count on the lines above, and this one holds it already. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift forEach call",
-    "digest": "be8d273a0a164131-636adb83f184eef6",
+    "digest": "be8d273a0a164131-334a5f601eac9ed1",
     "claim": "safe",
     "reason": "The loop reads slot only while slot < end, and end is header.count, so each slot read holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift split call",
-    "digest": "21d8370a23899b87-8c9f76e520ca39c3",
+    "digest": "21d8370a23899b87-e6d9dbb2ff019c81",
     "claim": "safe",
     "reason": "The loop runs while sourceSlot < prefixEnd. prefixCount is at most the count of the source, and prefixStorage is made with prefixCount slots, so the slot lies within both. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift split call",
-    "digest": "8bb8bf2fb22d794f-8c9f76e520ca39c3",
+    "digest": "8bb8bf2fb22d794f-e6d9dbb2ff019c81",
     "claim": "safe",
     "reason": "The loop runs while sourceSlot < prefixEnd. prefixCount is at most the count of the source, and prefixStorage is made with prefixCount slots, so the slot lies within both. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift split call",
-    "digest": "3b0713757c6d37a2-8c9f76e520ca39c3",
+    "digest": "3b0713757c6d37a2-e6d9dbb2ff019c81",
     "claim": "safe",
     "reason": "remainderSlot starts at zero and goes up with sourceSlot, from prefixCount to the count of the source, so it stays below remainderCount, the capacity that remainderStorage is made with.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift split call",
-    "digest": "ad99a0983dae7686-8c9f76e520ca39c3",
+    "digest": "ad99a0983dae7686-e6d9dbb2ff019c81",
     "claim": "safe",
     "reason": "The loop runs while sourceSlot < sourceEnd, which is the count of the source, so the slot lies within its storage. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearAppend call",
-    "digest": "916a13715b1de660-49790e29db102b09",
+    "digest": "916a13715b1de660-3e515334fa733fcd",
     "claim": "safe",
     "reason": "The slot at count must be free and below the capacity. Every caller tests it first: append calls _makeRoom, and append of the Bounded form returns where isFull.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearRemoveFirst call",
-    "digest": "39a036e05403eb46-4c880d441a01f8f9",
+    "digest": "39a036e05403eb46-681e49953a2c6a0d",
     "claim": "safe",
     "reason": "The guard above returns nil for a count of zero, so slot zero holds an element. Every caller is a method of Buffer.Linear or its Bounded form, which hands over its own header.count; that never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearRemoveFirst call",
-    "digest": "0b921f7ae73f3d25-164dc66a01d3c510",
+    "digest": "0b921f7ae73f3d25-451ae8f40e0c8394",
     "claim": "safe",
     "reason": "The run goes from slot one to count, and it is moved to slot zero, so both runs end at or below count. Every caller is a method of Buffer.Linear or its Bounded form, which hands over its own header.count; that never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearRemove call",
-    "digest": "e08e37f241671858-164dc66a01d3c510",
+    "digest": "e08e37f241671858-451ae8f40e0c8394",
     "claim": "safe",
     "reason": "The run goes from nextSlot to count, and it is moved one slot down, so both runs end at or below count. The guard gives index < count. Every caller is a method of Buffer.Linear or its Bounded form, which hands over its own header.count; that never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearInsert call",
-    "digest": "1857f7c2c577f6f9-a408d1df4f76e6c7",
+    "digest": "1857f7c2c577f6f9-78c6111249cac7e5",
     "claim": "safe",
     "reason": "The run goes from index to count, and it is moved one slot up, so it ends at count + 1. Every caller makes room for one more element first: insert calls _makeRoom, and insert of the Bounded form returns where isFull.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearInsert call",
-    "digest": "a61114202e4ad518-8a2f417c274c9734",
+    "digest": "a61114202e4ad518-3438e8c81490f83a",
     "claim": "safe",
     "reason": "The guard gives index <= count, and every caller makes room for one more element first: insert calls _makeRoom, and insert of the Bounded form returns where isFull. The line above has moved the element at index away.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearClose call",
-    "digest": "0dda8fce1687e86f-a408d1df4f76e6c7",
+    "digest": "0dda8fce1687e86f-78c6111249cac7e5",
     "claim": "safe",
     "reason": "The run goes from range.upperBound to count, and it is moved down to range.lowerBound, so both runs end at or below count. The guard gives range.upperBound <= count. Every caller is a method of Buffer.Linear or its Bounded form, which hands over its own header.count; that never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearConsumeBack call",
-    "digest": "25d338b4d1e7af70-4c880d441a01f8f9",
+    "digest": "25d338b4d1e7af70-681e49953a2c6a0d",
     "claim": "safe",
     "reason": "The guard above returns nil for a count of zero, so the slot at count - 1 holds an element. Every caller is a method of Buffer.Linear or its Bounded form, which hands over its own header.count; that never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/__StoreProtocol.swift linearTruncate call",
-    "digest": "025cc7ca76968af2-8721874960f67424",
+    "digest": "025cc7ca76968af2-263779182872fdb3",
     "claim": "safe",
     "reason": "The range goes from newCount to count, and the guard above returns unless start < end. Every caller is a method of Buffer.Linear or its Bounded form, which hands over its own header.count; that never passes the capacity.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear/Buffer.Linear.Scalar.swift next call",
-    "digest": "897a98711fe1de4d-010592f8c8273586",
+    "digest": "94756a43f354c41e-bab04cddef8313c8",
     "claim": "safe",
     "reason": "The guard above returns nil unless position < base.count, so the slot holds an element. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "e48d0c548243379a-967f244be98a472c",
+    "digest": "e48d0c548243379a-a1fb676f07ec5d4e",
     "claim": "safe",
     "reason": "The store must have a free slot. Every caller of _link tests it: insert guards _count < _capacity, and push grows a full list or hands the element back. _capacity is the number of slots the store was made with or grown to.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "cdbfb3716eb0a277-a12029e23145865b",
+    "digest": "cdbfb3716eb0a277-b576e5d21224ebd0",
     "claim": "safe",
     "reason": "old is the head before this call. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
@@ -610,42 +610,42 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Linear.Bounded.swift init call",
-    "digest": "4d55054a72ab5587-cf086699b5c19aaa",
+    "digest": "4d55054a72ab5587-0b5e49a3b2df17b0",
     "claim": "precondition",
     "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedLinearBounded is an Ownership.Clone, which the box finds at run time; the test a bounded linear buffer made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
     "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Linear.swift init call",
-    "digest": "3f00b15b6a047e1a-4afd86056f2ca177",
+    "digest": "3f00b15b6a047e1a-3b40560d61de9177",
     "claim": "precondition",
     "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedLinear is an Ownership.Clone, which the box finds at run time; the test a linear buffer made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
     "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Ring.swift init call",
-    "digest": "775e50a2d8be5c3f-85767abdb9d99e82",
+    "digest": "775e50a2d8be5c3f-45b4549696144562",
     "claim": "precondition",
     "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedRing is an Ownership.Clone, which the box finds at run time; the test a ring made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
     "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Ring.swift init call",
-    "digest": "5069133def306653-94b47a1891ca6271",
+    "digest": "5069133def306653-b6d0109f1b641abf",
     "claim": "precondition",
     "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedRingBounded is an Ownership.Clone, which the box finds at run time; the test a bounded ring made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
     "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift init call",
-    "digest": "35cd2e4c4b7e611a-7df3a71dfaed8901",
+    "digest": "35cd2e4c4b7e611a-f4679312ca42c221",
     "claim": "precondition",
     "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedGenerational is an Ownership.Clone, which the box finds at run time; the test a generational store made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
     "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift swapAt call",
-    "digest": "c04f650b0de93736-02215e1be35d180a",
+    "digest": "c04f650b0de93736-93d040b82c6144bf",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Both slots must hold an element of the buffer in the box; the exit test swapping past the capacity holds the boundary.",
     "writer": 10004
@@ -799,98 +799,98 @@
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded where S is ~Copyable, S.Element is Copyable.swift remove call",
-    "digest": "3a743df52834ee6f-c07f2be69f5301f0",
+    "digest": "3a743df52834ee6f-d8d67a7142b630a3",
     "claim": "safe",
     "reason": "linearRemove tests index < count first and returns nil otherwise. It moves out that slot, and then the count - 1 - index elements behind it one slot down, which stays below count. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, and edit hands back what its span holds. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear where S is ~Copyable.swift remove call",
-    "digest": "c418678b6e23c2c2-9cd7353bac04f848",
+    "digest": "c418678b6e23c2c2-a81e32de307d772f",
     "claim": "safe",
     "reason": "linearRemove tests index < count first and returns nil otherwise. It moves out that slot, and then the count - 1 - index elements behind it one slot down, which stays below count. header.count never passes the capacity: only initialize, append, insert and replace raise it, each after a test of the room, edit hands back what its span holds, and the setter of initialization tests it. S is always Storage.Contiguous: the only initializers other packages can call name it, and init(header:storage:) is for this package.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "e6a65e940cbbe210-967f244be98a472c",
+    "digest": "e6a65e940cbbe210-a1fb676f07ec5d4e",
     "claim": "safe",
     "reason": "The store must have a free slot. Every caller of _link tests it: insert guards _count < _capacity, and push grows a full list or hands the element back. _capacity is the number of slots the store was made with or grown to.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "da6d15b8ccc7cd81-a12029e23145865b",
+    "digest": "da6d15b8ccc7cd81-b576e5d21224ebd0",
     "claim": "safe",
     "reason": "old is the tail before this call. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _removeFront call",
-    "digest": "0a497986e0527b8f-ef75a77c8a3b2c29",
+    "digest": "0a497986e0527b8f-4e6f2f31b8727337",
     "claim": "safe",
     "reason": "first is the node behind the removed one. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _removeBack call",
-    "digest": "11c87a24a3b0f601-ef75a77c8a3b2c29",
+    "digest": "11c87a24a3b0f601-4e6f2f31b8727337",
     "claim": "safe",
     "reason": "last is the node before the removed one: its previous link, or the node _walk(before:) found. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _walk call",
-    "digest": "bac2816262e5105c-c67cc52d95ea1355",
+    "digest": "bac2816262e5105c-cdca3a601ef6f441",
     "claim": "safe",
     "reason": "current is a node on the way from head, and the loop stops at handle, the removed node, before it reads it. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "93fb605e217989b6-8bc04b16374c7d0c",
+    "digest": "93fb605e217989b6-56bb58ce4e8dc66d",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "08cd53f424165c84-8bc04b16374c7d0c",
+    "digest": "08cd53f424165c84-56bb58ce4e8dc66d",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "8ce85caf72c05b7a-94882d8969d499a2",
+    "digest": "8ce85caf72c05b7a-4bf2c45d31fd8adf",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "17d3b43b03bdb2c7-94882d8969d499a2",
+    "digest": "17d3b43b03bdb2c7-4bf2c45d31fd8adf",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift _forEachWalkingBack call",
-    "digest": "02f16b7e6dae24a2-8bc04b16374c7d0c",
+    "digest": "02f16b7e6dae24a2-56bb58ce4e8dc66d",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift _forEachWalkingBack call",
-    "digest": "964343264713287c-8bc04b16374c7d0c",
+    "digest": "964343264713287c-56bb58ce4e8dc66d",
     "claim": "safe",
     "reason": "The handles are those the loop above has read, and the list is borrowed in between. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift peek call",
-    "digest": "2a32a20d1af6dcee-c30123acbf027904",
+    "digest": "2a32a20d1af6dcee-d8a53573ff39db8c",
     "claim": "safe",
     "reason": "handle is head or tail, and the guard above returns nil for an empty list. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
@@ -932,28 +932,28 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where Element is Equatable, B is ~Copyable.swift == call",
-    "digest": "2e474e5fec5f64a2-3b81849dbbf76ae9",
+    "digest": "2e474e5fec5f64a2-e272e547ead33f52",
     "claim": "safe",
     "reason": "The loop runs left = count times, so an element is still to come, and occupied(from:) gives its slot. The guard compares the slot of rhs first, so both sides hold an element there. In the buffers without a gap, occupied(from:) gives the slot itself, which is below the count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where Element is Equatable, B is ~Copyable.swift == call",
-    "digest": "b6a548de79815fa8-3b81849dbbf76ae9",
+    "digest": "b6a548de79815fa8-e272e547ead33f52",
     "claim": "safe",
     "reason": "The loop runs left = count times, so an element is still to come, and occupied(from:) gives its slot. The guard compares the slot of rhs first, so both sides hold an element there. In the buffers without a gap, occupied(from:) gives the slot itself, which is below the count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where Element is Equatable, B is ~Copyable.swift hash call",
-    "digest": "ff01a5aec95f88b7-9c2d6946c1cd0f35",
+    "digest": "ff01a5aec95f88b7-601f897bcc625510",
     "claim": "safe",
     "reason": "The loop runs left = count times, so an element is still to come, and occupied(from:) gives its slot. In the buffers without a gap, occupied(from:) gives the slot itself, which is below the count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift subscript call",
-    "digest": "e3deabd1ea6e4889-7973a25de80367c0",
+    "digest": "e3deabd1ea6e4889-281eb783eb17ca22",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The slot must hold an element of the buffer in the box; the exit tests reading and writing at the count of a ring hold the boundary.",
     "writer": 10004
@@ -1002,7 +1002,7 @@
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked.swift init call",
-    "digest": "75c111a38c479aa5-a0e70172eb1b4e73",
+    "digest": "75c111a38c479aa5-6fbc7a9bbaf36cd3",
     "claim": "precondition",
     "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which __BufferShared.init(_:) calls for elements that need not be copyable: a copy of the box is written to only where the strategy can clone. A list of elements that are not copyable cannot be copied, and for copyable ones _SharedGenerational is an Ownership.Clone, which the box finds at run time. Embedded Swift has no such lookup, so there a copy made in code generic over E: ~Copyable still stops at its first write.",
     "writer": 10532
@@ -1079,14 +1079,14 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift initialize call",
-    "digest": "10532c28f2fea10e-c79b56be8e967bf9",
+    "digest": "10532c28f2fea10e-d79eb96e46758f42",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The buffer in the box says which slot is next; the exit test initialize past the count holds the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift move call",
-    "digest": "65f1da0e33b60714-c369c794ff87a5cf",
+    "digest": "65f1da0e33b60714-f17dce9aadf0aed4",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The buffer in the box says which slot can be moved out, and an empty one has none; the exit test move from an empty buffer holds the boundary.",
     "writer": 10004
@@ -1097,5 +1097,47 @@
     "claim": "safe",
     "reason": "The subscript of a bit vector needs an index below its count, and isOccupied(at:) tests slot < bitmap.count before this line.",
     "writer": 10004
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift subscript call",
+    "digest": "a6d2723b5eff84aa-6c535a73cb41dfb5",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:), a get and a set that can neither fail nor return nothing. The index must be below count; the exit tests an index at the count is refused for a read and for a write hold the boundary. header.count never passes the capacity, which the storage asks of the count it is given: only initialize, append, insert, replace, edit and the setter of initialization raise it, each within the capacity.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift subscript call",
+    "digest": "666859b38926a0e9-6c535a73cb41dfb5",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:), a get and a set that can neither fail nor return nothing. The index must be below count; the exit tests an index at the count is refused for a read and for a write hold the boundary. header.count never passes the capacity, which the storage asks of the count it is given: only initialize, append, insert, replace, edit and the setter of initialization raise it, each within the capacity.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Bounded Primitive/Buffer.Linear.Bounded+Store.Protocol.swift swapAt call",
+    "digest": "5c9f2a46aa97801e-0d30be53d4b4844b",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of swapAt(_:_:), which can neither throw nor return nothing. Both indices must be below count; the exit test swapAt refuses an index at the count on either side holds the boundary. header.count never passes the capacity, which the storage asks of the count it is given: only initialize, append, insert, replace, edit and the setter of initialization raise it, each within the capacity.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear+Store.Protocol.swift swapAt call",
+    "digest": "01aaf26977eb0b5f-feb5ad253a2460ab",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of swapAt(_:_:), which can neither throw nor return nothing. Both indices must be below count; the exit test swapAt refuses an index at the count on either side holds the boundary. header.count never passes the capacity, which the storage asks of the count it is given: only initialize, append, insert, replace, edit and the setter of initialization raise it, each within the capacity.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift subscript call",
+    "digest": "296ad565596286b3-aad39ed086f2a415",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:), a get and a set that can neither fail nor return nothing. The index must be below count; the exit tests an index at the count is refused for a read and for a write hold the boundary. header.count never passes the capacity, which the storage asks of the count it is given: only initialize, append, insert, replace, edit and the setter of initialization raise it, each within the capacity.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Buffer Linear/Buffer Linear Primitive/Buffer.Linear.swift subscript call",
+    "digest": "54ac3776761e53d0-aad39ed086f2a415",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:), a get and a set that can neither fail nor return nothing. The index must be below count; the exit tests an index at the count is refused for a read and for a write hold the boundary. header.count never passes the capacity, which the storage asks of the count it is given: only initialize, append, insert, replace, edit and the setter of initialization raise it, each within the capacity.",
+    "writer": 10554
   }
 ]

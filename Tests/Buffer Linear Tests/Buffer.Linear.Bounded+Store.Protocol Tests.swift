@@ -6,6 +6,7 @@
     import Memory
     import Memory_Small
     import Ordinal
+    import Standard_Library_Extensions_Test_Support
     import Storage
     import Store
     import Tagged
@@ -60,6 +61,54 @@
 
             #expect(buffer[Index<Int>(_unchecked: Ordinal(0))] == 10)
             #expect(buffer[Index<Int>(_unchecked: Ordinal(1))] == 20)
+        }
+
+        @Test(.hang)
+        func `an index at the count is refused for a read, though the capacity holds it`() async {
+            await #expect(processExitsWith: .failure) {
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+                _ = buffer.append(10)
+                _ = buffer.append(20)
+                _ = buffer[2]
+            }
+        }
+
+        @Test(.hang)
+        func `an index at the count is refused for a write, though the capacity holds it`() async {
+            await #expect(processExitsWith: .failure) {
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+                _ = buffer.append(10)
+                _ = buffer.append(20)
+                buffer[2] = 7
+            }
+        }
+
+        @Test(.hang)
+        func `swapAt refuses an index at the count on either side`() async {
+            await #expect(processExitsWith: .failure) {
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+                _ = buffer.append(10)
+                _ = buffer.append(20)
+                buffer.swapAt(0, 2)
+            }
+            await #expect(processExitsWith: .failure) {
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+                _ = buffer.append(10)
+                _ = buffer.append(20)
+                buffer.swapAt(2, 0)
+            }
+        }
+
+        @Test
+        func `the last element below the count is read, written and swapped`() {
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+            _ = buffer.append(10)
+            _ = buffer.append(20)
+            buffer[1] += 1
+            #expect(buffer[1] == 21)
+            buffer.swapAt(1, 0)
+            #expect(buffer[0] == 21)
+            #expect(buffer[1] == 10)
         }
     }
 #endif

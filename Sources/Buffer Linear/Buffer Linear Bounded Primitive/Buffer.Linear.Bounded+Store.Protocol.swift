@@ -12,8 +12,8 @@
 
         @inlinable
         public subscript(slot: Index<S.Element>) -> S.Element {
-            _read { yield storage[slot] }
-            _modify { yield &storage[slot] }
+            _read { yield unsafe storage[slot, below: header.count] }
+            _modify { yield unsafe &storage[slot, below: header.count] }
         }
 
         @inlinable
@@ -40,7 +40,7 @@
 
         @inlinable
         public mutating func swapAt(_ i: Index<S.Element>, _ j: Index<S.Element>) {
-            storage.swapAt(i, j)
+            unsafe storage.swapAt(i, j, below: header.count)
         }
     }
 #endif

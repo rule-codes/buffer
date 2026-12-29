@@ -34,7 +34,7 @@
 
         @inlinable
         public mutating func swapAt(_ i: Index<S.Element>, _ j: Index<S.Element>) {
-            storage.swapAt(i, j)
+            unsafe storage.swapAt(i, j, below: header.count)
         }
     }
 #endif

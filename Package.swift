@@ -132,6 +132,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Memory Small", package: "memory"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Buffer Linear Tests"
         ),
