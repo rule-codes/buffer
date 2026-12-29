@@ -36,21 +36,21 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift insert call",
-    "digest": "02d26643d5d923fd-1de81c5b914bcc02",
+    "digest": "02d26643d5d923fd-cb3040f64783f405",
     "claim": "precondition",
     "reason": "Store.Generational.Protocol fixes the signature, and __BufferShared answers it for a list, so the function can neither throw nor return nothing. The store has room while its count is below its capacity, and grow(to:) makes more; the exit test inserting into a full store holds the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift subscript call",
-    "digest": "651c6151d01d2e1c-c49899d07220777b",
+    "digest": "651c6151d01d2e1c-8824ff4d0fbdba02",
     "claim": "precondition",
     "reason": "Store.Generational.Protocol fixes the signature, and __BufferShared answers it for a list, so the function can neither throw nor return nothing. contains(_:) says whether a handle still has its element, and remove(_:) answers nil; the exit tests reading and writing with a handle whose element is gone hold the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift subscript call",
-    "digest": "2b277ab50c39da0b-c49899d07220777b",
+    "digest": "2b277ab50c39da0b-8824ff4d0fbdba02",
     "claim": "precondition",
     "reason": "Store.Generational.Protocol fixes the signature, and __BufferShared answers it for a list, so the function can neither throw nor return nothing. contains(_:) says whether a handle still has its element, and remove(_:) answers nil; the exit tests reading and writing with a handle whose element is gone hold the boundary.",
     "writer": 10004
@@ -449,14 +449,14 @@
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "e48d0c548243379a-4e1336e2ec6f692f",
+    "digest": "e48d0c548243379a-967f244be98a472c",
     "claim": "safe",
     "reason": "The store must have a free slot. Every caller of _link tests it: insert guards _count < _capacity, and push grows a full list or hands the element back. _capacity is the number of slots the store was made with or grown to.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "cdbfb3716eb0a277-57757594dbd1d022",
+    "digest": "cdbfb3716eb0a277-a12029e23145865b",
     "claim": "safe",
     "reason": "old is the head before this call. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
@@ -610,42 +610,42 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Linear.Bounded.swift init call",
-    "digest": "4d55054a72ab5587-cc31c6f21a2339eb",
+    "digest": "4d55054a72ab5587-cf086699b5c19aaa",
     "claim": "precondition",
-    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): no copy of the box is written to while it is shared. An element that need not be copyable has no clone to give, and a shared buffer of one that is not copyable cannot be copied. Only a function generic over Element: ~Copyable that is then called with a copyable element breaks it; the exit test writing to a copy of a buffer made for elements that need not be copyable holds that.",
-    "writer": 10004
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedLinearBounded is an Ownership.Clone, which the box finds at run time; the test a bounded linear buffer made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
+    "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Linear.swift init call",
-    "digest": "3f00b15b6a047e1a-e0b177d4129dc1ea",
+    "digest": "3f00b15b6a047e1a-4afd86056f2ca177",
     "claim": "precondition",
-    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): no copy of the box is written to while it is shared. An element that need not be copyable has no clone to give, and a shared buffer of one that is not copyable cannot be copied. Only a function generic over Element: ~Copyable that is then called with a copyable element breaks it; the exit test writing to a copy of a buffer made for elements that need not be copyable holds that.",
-    "writer": 10004
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedLinear is an Ownership.Clone, which the box finds at run time; the test a linear buffer made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
+    "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Ring.swift init call",
-    "digest": "775e50a2d8be5c3f-6ddec68eee6bbb73",
+    "digest": "775e50a2d8be5c3f-85767abdb9d99e82",
     "claim": "precondition",
-    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): no copy of the box is written to while it is shared. An element that need not be copyable has no clone to give, and a shared buffer of one that is not copyable cannot be copied. Only a function generic over Element: ~Copyable that is then called with a copyable element breaks it; the exit test writing to a copy of a buffer made for elements that need not be copyable holds that.",
-    "writer": 10004
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedRing is an Ownership.Clone, which the box finds at run time; the test a ring made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
+    "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Buffer.Ring.swift init call",
-    "digest": "5069133def306653-4857408093c62a80",
+    "digest": "5069133def306653-94b47a1891ca6271",
     "claim": "precondition",
-    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): no copy of the box is written to while it is shared. An element that need not be copyable has no clone to give, and a shared buffer of one that is not copyable cannot be copied. Only a function generic over Element: ~Copyable that is then called with a copyable element breaks it; the exit test writing to a copy of a buffer made for elements that need not be copyable holds that.",
-    "writer": 10004
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedRingBounded is an Ownership.Clone, which the box finds at run time; the test a bounded ring made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
+    "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where B is Storage.Generational.swift init call",
-    "digest": "35cd2e4c4b7e611a-2d2859a2eb523794",
+    "digest": "35cd2e4c4b7e611a-7df3a71dfaed8901",
     "claim": "precondition",
-    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): no copy of the box is written to while it is shared. An element that need not be copyable has no clone to give, and a shared buffer of one that is not copyable cannot be copied. Only a function generic over Element: ~Copyable that is then called with a copyable element breaks it; the exit test writing to a copy of a buffer made for elements that need not be copyable holds that.",
-    "writer": 10004
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:): a copy of the box is written to only where the strategy can clone. A shared buffer of elements that are not copyable cannot be copied, and for copyable ones _SharedGenerational is an Ownership.Clone, which the box finds at run time; the test a generational store made for elements that need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over Element: ~Copyable still stops at its first write.",
+    "writer": 10532
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift swapAt call",
-    "digest": "c04f650b0de93736-b6dd3475ada8f4c5",
+    "digest": "c04f650b0de93736-02215e1be35d180a",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. Both slots must hold an element of the buffer in the box; the exit test swapping past the capacity holds the boundary.",
     "writer": 10004
@@ -813,84 +813,84 @@
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "e6a65e940cbbe210-4e1336e2ec6f692f",
+    "digest": "e6a65e940cbbe210-967f244be98a472c",
     "claim": "safe",
     "reason": "The store must have a free slot. Every caller of _link tests it: insert guards _count < _capacity, and push grows a full list or hands the element back. _capacity is the number of slots the store was made with or grown to.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _link call",
-    "digest": "da6d15b8ccc7cd81-57757594dbd1d022",
+    "digest": "da6d15b8ccc7cd81-a12029e23145865b",
     "claim": "safe",
     "reason": "old is the tail before this call. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _removeFront call",
-    "digest": "0a497986e0527b8f-6ee8bc972d599c69",
+    "digest": "0a497986e0527b8f-ef75a77c8a3b2c29",
     "claim": "safe",
     "reason": "first is the node behind the removed one. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _removeBack call",
-    "digest": "11c87a24a3b0f601-6ee8bc972d599c69",
+    "digest": "11c87a24a3b0f601-ef75a77c8a3b2c29",
     "claim": "safe",
     "reason": "last is the node before the removed one: its previous link, or the node _walk(before:) found. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is Store.Generational.Protocol, S is ~Copyable.swift _walk call",
-    "digest": "bac2816262e5105c-68c2b7195181bcc0",
+    "digest": "bac2816262e5105c-c67cc52d95ea1355",
     "claim": "safe",
     "reason": "current is a node on the way from head, and the loop stops at handle, the removed node, before it reads it. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "93fb605e217989b6-e56df2e5a941b079",
+    "digest": "93fb605e217989b6-8bc04b16374c7d0c",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "08cd53f424165c84-e56df2e5a941b079",
+    "digest": "08cd53f424165c84-8bc04b16374c7d0c",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "8ce85caf72c05b7a-a9402db838569449",
+    "digest": "8ce85caf72c05b7a-94882d8969d499a2",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift forEach call",
-    "digest": "17d3b43b03bdb2c7-a9402db838569449",
+    "digest": "17d3b43b03bdb2c7-94882d8969d499a2",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift _forEachWalkingBack call",
-    "digest": "02f16b7e6dae24a2-e56df2e5a941b079",
+    "digest": "02f16b7e6dae24a2-8bc04b16374c7d0c",
     "claim": "safe",
     "reason": "handle is head, tail or a link of a node that was read, and the list is borrowed while the loop runs. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift _forEachWalkingBack call",
-    "digest": "964343264713287c-e56df2e5a941b079",
+    "digest": "964343264713287c-8bc04b16374c7d0c",
     "claim": "safe",
     "reason": "The handles are those the loop above has read, and the list is borrowed in between. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked where S is ~Copyable, S is Store.Generational.Protocol.swift peek call",
-    "digest": "2a32a20d1af6dcee-130974a7d81ad43f",
+    "digest": "2a32a20d1af6dcee-c30123acbf027904",
     "claim": "safe",
     "reason": "handle is head or tail, and the guard above returns nil for an empty list. head, tail and the links of a node name only nodes in the store: _link writes the handle that insert has just given, and _removeFront and _removeBack, the only callers of remove, take the handle of the removed node out of head, tail and its neighbour.",
     "writer": 10004
@@ -932,28 +932,28 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where Element is Equatable, B is ~Copyable.swift == call",
-    "digest": "2e474e5fec5f64a2-28cb512b9b90d202",
+    "digest": "2e474e5fec5f64a2-3b81849dbbf76ae9",
     "claim": "safe",
     "reason": "The loop runs left = count times, so an element is still to come, and occupied(from:) gives its slot. The guard compares the slot of rhs first, so both sides hold an element there. In the buffers without a gap, occupied(from:) gives the slot itself, which is below the count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where Element is Equatable, B is ~Copyable.swift == call",
-    "digest": "b6a548de79815fa8-28cb512b9b90d202",
+    "digest": "b6a548de79815fa8-3b81849dbbf76ae9",
     "claim": "safe",
     "reason": "The loop runs left = count times, so an element is still to come, and occupied(from:) gives its slot. The guard compares the slot of rhs first, so both sides hold an element there. In the buffers without a gap, occupied(from:) gives the slot itself, which is below the count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared where Element is Equatable, B is ~Copyable.swift hash call",
-    "digest": "ff01a5aec95f88b7-db83c63a3c81ee53",
+    "digest": "ff01a5aec95f88b7-9c2d6946c1cd0f35",
     "claim": "safe",
     "reason": "The loop runs left = count times, so an element is still to come, and occupied(from:) gives its slot. In the buffers without a gap, occupied(from:) gives the slot itself, which is below the count.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift subscript call",
-    "digest": "e3deabd1ea6e4889-b4061c29884fd401",
+    "digest": "e3deabd1ea6e4889-7973a25de80367c0",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The slot must hold an element of the buffer in the box; the exit tests reading and writing at the count of a ring hold the boundary.",
     "writer": 10004
@@ -1002,10 +1002,10 @@
   },
   {
     "place": "Sources/Buffer Linked/Buffer Linked Primitive/Buffer.Linked.swift init call",
-    "digest": "75c111a38c479aa5-0ce082b2f1a20296",
+    "digest": "75c111a38c479aa5-a0e70172eb1b4e73",
     "claim": "precondition",
-    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which __BufferShared.init(_:) calls for elements that need not be copyable: no copy of the box is written to while it is shared. A list of elements that are not copyable cannot be copied, and for the others the init above takes a clone.",
-    "writer": 10004
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which __BufferShared.init(_:) calls for elements that need not be copyable: a copy of the box is written to only where the strategy can clone. A list of elements that are not copyable cannot be copied, and for copyable ones _SharedGenerational is an Ownership.Clone, which the box finds at run time. Embedded Swift has no such lookup, so there a copy made in code generic over E: ~Copyable still stops at its first write.",
+    "writer": 10532
   },
   {
     "place": "Sources/Buffer Ring/Buffer Ring Bounded Primitive/Buffer.Ring.Bounded+Store.Protocol.swift initialize call",
@@ -1079,14 +1079,14 @@
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift initialize call",
-    "digest": "10532c28f2fea10e-4f67df74ae2718e8",
+    "digest": "10532c28f2fea10e-c79b56be8e967bf9",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The buffer in the box says which slot is next; the exit test initialize past the count holds the boundary.",
     "writer": 10004
   },
   {
     "place": "Sources/Buffer Sharing/__BufferShared+Store.Protocol.swift move call",
-    "digest": "65f1da0e33b60714-7a66bbaf3ae8939a",
+    "digest": "65f1da0e33b60714-c369c794ff87a5cf",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. The buffer in the box says which slot can be moved out, and an empty one has none; the exit test move from an empty buffer holds the boundary.",
     "writer": 10004

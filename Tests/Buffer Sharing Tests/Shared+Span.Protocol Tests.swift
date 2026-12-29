@@ -27,6 +27,17 @@
         return sum
     }
 
+    private struct Ticket: ~Copyable {
+        let number: Int
+    }
+
+    private func numbers<S: Span.`Protocol` & ~Copyable>(_ s: borrowing S) -> [Int] where S.Element == Ticket {
+        let span = s.span
+        var seen: [Int] = []
+        for i in span.indices { seen.append(span[i].number) }
+        return seen
+    }
+
     enum `Shared+Span.Protocol Tests` {}
 
     extension `Shared+Span.Protocol Tests` {
@@ -54,6 +65,15 @@
                 let span = s.span
                 #expect(span.count == 0)
                 #expect(total(s) == 0)
+            }
+
+            @Test
+            func `a shared buffer of elements that cannot be copied gives its span`() {
+                var column = HeapColumn<Ticket>(minimumCapacity: Tagged<Ticket, Cardinal>(4))
+                column.append(Ticket(number: 7))
+                column.append(Ticket(number: 8))
+                let shared = SharedColumn<Ticket>(column)
+                #expect(numbers(shared) == [7, 8])
             }
 
             @Test

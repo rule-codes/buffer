@@ -19,7 +19,7 @@
         }
     }
 
-    extension __BufferShared: Span.`Protocol` where B: Span.`Protocol`, B: ~Copyable {
+    extension __BufferShared: Span.`Protocol` where Element: ~Copyable, B: Span.`Protocol` & ~Copyable {
 
         @inlinable
         public var span: Swift::Span<Element> {
