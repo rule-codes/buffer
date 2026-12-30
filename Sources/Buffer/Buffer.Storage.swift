@@ -16,3 +16,6 @@ extension Buffer where S: ~Copyable {
         }
     }
 }
+
+extension Buffer.Storage: Swift.Sendable where S: Swift.Sendable & ~Copyable, Base: Swift.Sendable & ~Copyable {}
+extension Buffer.Storage: Swift.Equatable where S: Swift.Equatable, Base: Swift.Equatable {}
