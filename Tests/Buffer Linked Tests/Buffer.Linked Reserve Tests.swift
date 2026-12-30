@@ -32,6 +32,16 @@
         }
 
         @Test
+        func `an empty shared list of noncopyable elements opens with four slots`() {
+            var list = Buffer<
+                Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Unique>.Node<1>>>.Shared
+            >.Linked<1>()
+            #expect(list.capacity == 4)
+            list.push(Unique(value: 1), to: .back)
+            #expect(list.count == 1)
+        }
+
+        @Test
         func `a list whose capacity does not fit in the address space throws and keeps its elements`() throws {
             let most = Index<Int>.Count(UInt(Int.max))
             #expect(throws: SinglyLinked<Int>.Error.overflow) { _ = try SinglyLinked<Int>(minimumCapacity: most).count }
