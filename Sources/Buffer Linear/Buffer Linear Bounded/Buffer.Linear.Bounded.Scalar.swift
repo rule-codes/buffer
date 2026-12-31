@@ -48,4 +48,6 @@
             return base[position]
         }
     }
+
+    extension Buffer.Linear.Bounded.Scalar: Swift.Sendable where S: Swift.Sendable {}
 #endif

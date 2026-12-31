@@ -51,4 +51,6 @@
             return base._storage[physical]
         }
     }
+
+    extension Buffer.Ring.Scalar: Swift.Sendable where S: Swift.Sendable {}
 #endif

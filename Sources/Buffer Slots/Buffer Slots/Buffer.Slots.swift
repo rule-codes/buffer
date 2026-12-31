@@ -229,4 +229,7 @@
         @inlinable
         public var capacity: Tagged<S.Element, Cardinal> { header.capacity }
     }
+
+    extension Buffer.Slots: Swift.Equatable where S: Swift.Equatable {}
+    extension Buffer.Slots: Swift.Hashable where S: Swift.Hashable {}
 #endif

@@ -50,4 +50,6 @@
     extension Buffer.Linear.Bounded where S: Store.Contiguous.`Protocol`, S: Copyable, S.Element: Copyable {
 
     }
+
+    extension Buffer.Linear.Scalar: Swift.Sendable where S: Swift.Sendable {}
 #endif
