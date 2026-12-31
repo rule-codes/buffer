@@ -267,4 +267,7 @@
             peek(at: .back) { (element: borrowing E) in copy element }
         }
     }
+
+    extension Buffer.Linked: Swift.Equatable where S: Swift.Equatable {}
+    extension Buffer.Linked: Swift.Hashable where S: Swift.Hashable {}
 #endif

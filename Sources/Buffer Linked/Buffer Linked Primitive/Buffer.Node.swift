@@ -21,6 +21,8 @@
 
     extension Buffer.Node: Copyable where S: Copyable {}
 
+    extension Buffer.Node: Swift.Sendable where S: Swift.Sendable {}
+
     extension Buffer.Node where S: ~Copyable {
 
         @inlinable
