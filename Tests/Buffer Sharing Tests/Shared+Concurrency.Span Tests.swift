@@ -27,25 +27,21 @@
         SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
     }
 
-    private enum Ledger {}
-
-    extension Ledger {
-        static let created = Atomic<Int>(0)
-        static let destroyed = Atomic<Int>(0)
-        static func reset() {
-            created.store(0, ordering: .sequentiallyConsistent)
-            destroyed.store(0, ordering: .sequentiallyConsistent)
-        }
+    private final class Ledger: Sendable {
+        let created = Atomic<Int>(0)
+        let destroyed = Atomic<Int>(0)
     }
 
     private struct Item: ~Copyable {
         let id: Int
-        init(_ id: Int) {
+        let ledger: Ledger
+        init(_ id: Int, _ ledger: Ledger) {
             self.id = id
-            _ = Ledger.created.wrappingAdd(1, ordering: .relaxed)
+            self.ledger = ledger
+            _ = ledger.created.wrappingAdd(1, ordering: .relaxed)
         }
         deinit {
-            _ = Ledger.destroyed.wrappingAdd(1, ordering: .relaxed)
+            _ = ledger.destroyed.wrappingAdd(1, ordering: .relaxed)
         }
     }
 
@@ -154,20 +150,20 @@
     }
 
     extension `Shared+Concurrency.Span Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Concurrency Move Only Tests` {
 
             @Test(.hang)
             func `concurrent task-local move-only columns: no-op gates and exact teardown`() async {
-                Ledger.reset()
+                let ledger = Ledger()
                 let outcomes = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
                     for t in 0..<12 {
                         group.addTask {
                             var column: SharedColumn<Item> = makeSharedMoveOnly(capacity: 8)
-                            column.append(Item(t &* 10))
-                            column.append(Item(t &* 10 &+ 1))
+                            column.append(Item(t &* 10, ledger))
+                            column.append(Item(t &* 10 &+ 1, ledger))
                             column.modify { buffer in
-                                buffer.append(Item(t &* 10 &+ 2))
+                                buffer.append(Item(t &* 10 &+ 2, ledger))
                             }
                             guard let took = column.remove(from: .back) else { return false }
                             let tookID = took.id
@@ -183,8 +179,8 @@
                 #expect(outcomes.count == 12)
                 #expect(outcomes.allSatisfy { $0 })
 
-                let created = Ledger.created.load(ordering: .sequentiallyConsistent)
-                let destroyed = Ledger.destroyed.load(ordering: .sequentiallyConsistent)
+                let created = ledger.created.load(ordering: .sequentiallyConsistent)
+                let destroyed = ledger.destroyed.load(ordering: .sequentiallyConsistent)
                 #expect(created == 36)
                 #expect(destroyed == created)
             }

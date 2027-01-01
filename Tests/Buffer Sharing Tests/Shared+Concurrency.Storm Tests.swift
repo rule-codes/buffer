@@ -23,25 +23,21 @@
         SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
     }
 
-    private enum Ledger {}
-
-    extension Ledger {
-        static let created = Atomic<Int>(0)
-        static let destroyed = Atomic<Int>(0)
-        static func reset() {
-            created.store(0, ordering: .sequentiallyConsistent)
-            destroyed.store(0, ordering: .sequentiallyConsistent)
-        }
+    private final class Ledger: Sendable {
+        let created = Atomic<Int>(0)
+        let destroyed = Atomic<Int>(0)
     }
 
     private final class Payload: Sendable {
         let value: Int
-        init(_ value: Int) {
+        let ledger: Ledger
+        init(_ value: Int, _ ledger: Ledger) {
             self.value = value
-            _ = Ledger.created.wrappingAdd(1, ordering: .relaxed)
+            self.ledger = ledger
+            _ = ledger.created.wrappingAdd(1, ordering: .relaxed)
         }
         deinit {
-            _ = Ledger.destroyed.wrappingAdd(1, ordering: .relaxed)
+            _ = ledger.destroyed.wrappingAdd(1, ordering: .relaxed)
         }
     }
 
@@ -153,15 +149,15 @@
     }
 
     extension `Shared+Concurrency.Storm Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Concurrency Storm Teardown Tests` {
 
             @Test(.hang)
             func `refcounted storm: readers, writers, and exact teardown`() async {
-                Ledger.reset()
+                let ledger = Ledger()
                 do {
                     var proto: SharedColumn<Payload> = makeShared(capacity: 8)
-                    for i in 0..<4 { proto.append(Payload(i)) }
+                    for i in 0..<4 { proto.append(Payload(i, ledger)) }
                     let frozen = proto
                     let outcomes = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
 
@@ -185,10 +181,10 @@
                             group.addTask {
                                 var mine = frozen
                                 for k in 0..<20 {
-                                    mine.append(Payload(t &* 100 &+ k))
+                                    mine.append(Payload(t &* 100 &+ k, ledger))
                                 }
                                 mine.withMutableSpan { span in
-                                    for i in 0..<4 { span[i] = Payload(span[i].value &+ 50) }
+                                    for i in 0..<4 { span[i] = Payload(span[i].value &+ 50, ledger) }
                                 }
                                 let values = mine.withSpan { span in
                                     var out: [Int] = []
@@ -210,8 +206,8 @@
                     #expect(outcomes.allSatisfy { $0 })
                 }
 
-                let created = Ledger.created.load(ordering: .sequentiallyConsistent)
-                let destroyed = Ledger.destroyed.load(ordering: .sequentiallyConsistent)
+                let created = ledger.created.load(ordering: .sequentiallyConsistent)
+                let destroyed = ledger.destroyed.load(ordering: .sequentiallyConsistent)
                 #expect(created == 148)
                 #expect(destroyed == created)
             }

@@ -41,7 +41,7 @@
     enum `Shared+Span.Protocol Tests` {}
 
     extension `Shared+Span.Protocol Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Shared Span Protocol Tests` {
 
             @Test
