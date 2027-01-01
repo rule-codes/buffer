@@ -5,6 +5,7 @@
     import Memory
     import Memory_Small
     import Storage
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias Slab = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab
@@ -16,7 +17,7 @@
         @Suite
         struct `Buffer.Slab.Small - Bounds Safety` {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func
                 `insert at slot equal to inlineCapacity with vacancies forces a spill instead of an out-of-bounds write`()
                 async throws
@@ -40,7 +41,7 @@
 
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `insert at slot equal to 2 times inlineCapacity sizes the heap spill to cover it`() async throws {
                 await #expect(processExitsWith: .success) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<
@@ -54,7 +55,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `isOccupied at an out-of-inline-range slot reads vacant instead of trapping`() async {
                 await #expect(processExitsWith: .success) {
                     let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<
@@ -78,7 +79,7 @@
                 #expect(buffer.isEmpty == true)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `heap-mode insert past the heap capacity grows instead of writing out of bounds`() async throws {
                 await #expect(processExitsWith: .success) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Small<

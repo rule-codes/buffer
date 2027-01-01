@@ -9,6 +9,7 @@
     import Storage
     import Store
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias Bounded = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded
@@ -56,7 +57,7 @@
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `writing at the count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = Bounded(minimumCapacity: 4)
@@ -65,7 +66,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `initialize past the count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = Bounded(minimumCapacity: 4)
@@ -73,7 +74,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `initialize on a full ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = Bounded(minimumCapacity: 1)
@@ -82,7 +83,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move from an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = Bounded(minimumCapacity: 1)
@@ -90,7 +91,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move between the front and the back traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = Bounded(minimumCapacity: 3)

@@ -9,6 +9,7 @@
     import Storage
     import Store
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -229,7 +230,7 @@
     extension `Buffer.Linear.Bounded Tests`.`Edge Case` {
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `initialize at an off-discipline slot traps instead of silently desyncing header count`()
                 async
             {
@@ -244,7 +245,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move at an off-discipline slot traps instead of silently desyncing header count`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
@@ -259,7 +260,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move at the first slot of an empty buffer traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)

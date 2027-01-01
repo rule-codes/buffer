@@ -178,6 +178,7 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory"),
                 .target(name: "Buffer"),
                 .product(name: "Span", package: "span"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Buffer Ring Tests"
         ),
@@ -212,6 +213,7 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Slab"])),
                 .product(name: "Storage", package: "storage", condition: .when(traits: ["Slab"])),
                 .target(name: "Buffer"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Buffer Slab Tests"
         ),
@@ -321,6 +323,7 @@ let package = Package(
                 .product(name: "Property", package: "property"),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Store", package: "store"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Buffer Sharing Tests"
         ),

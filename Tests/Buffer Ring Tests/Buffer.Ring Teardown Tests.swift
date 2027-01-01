@@ -12,6 +12,7 @@
     import Storage
     import Store
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private final class Tally {
@@ -279,7 +280,7 @@
                 #expect(ring.count == 1)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntRing(minimumCapacity: 4)
@@ -288,7 +289,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `writing through the subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntRing(minimumCapacity: 4)
@@ -297,7 +298,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `bounded subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = IntBoundedRing(minimumCapacity: 4)

@@ -11,6 +11,7 @@
     import Storage
     import Store
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -24,7 +25,7 @@
 
     extension `Buffer.Ring.Header Tests`.`Edge Case` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a ring without slots has no position`() async {
             typealias Ring = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring
             await #expect(processExitsWith: .failure) {

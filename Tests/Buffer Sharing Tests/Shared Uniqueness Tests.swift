@@ -11,6 +11,7 @@
     import Storage
     import Store
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias Column<E: ~Copyable> = Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E>
@@ -183,7 +184,7 @@
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `reading at the count of a ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: 2))
@@ -192,7 +193,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `writing at the count of a ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: 2))
@@ -201,7 +202,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `initialize past the count traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = linear(1)
@@ -209,7 +210,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move from an empty buffer traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = linear()
@@ -217,7 +218,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `swapping past the capacity traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = linear(1)
@@ -225,7 +226,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `reading with a handle whose element is gone traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = try pool()
@@ -235,7 +236,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `writing with a handle whose element is gone traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = try pool()
@@ -245,7 +246,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `inserting into a full store traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var shared = try pool()

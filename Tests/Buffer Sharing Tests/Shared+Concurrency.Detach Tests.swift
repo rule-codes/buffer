@@ -12,6 +12,7 @@
     import Storage
     import Synchronization
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias HeapColumn<E: ~Copyable> =
@@ -53,7 +54,7 @@
         @Suite
         struct `Shared Concurrency Detach Trivial Tests` {
 
-            @Test(.timeLimit(.minutes(1)), arguments: [2, 8, 32])
+            @Test(.hang, arguments: [2, 8, 32])
             func `concurrent mutate-detach: every sibling matches its forked model`(width: Int) async {
                 var proto: SharedColumn<Int> = makeShared(capacity: 16)
                 for i in 0..<8 { proto.append(i) }
@@ -97,7 +98,7 @@
                 #expect(source == Array(0..<8))
             }
 
-            @Test(.timeLimit(.minutes(1)), arguments: [2, 8])
+            @Test(.hang, arguments: [2, 8])
             func `bounded column: concurrent detach preserves capacity exactly`(width: Int) async {
                 var proto = SharedBounded<Int>(BoundedColumn<Int>(minimumCapacity: Tagged<Int, Cardinal>(8)))
                 proto.initialize(at: 0, to: 10)
@@ -131,7 +132,7 @@
         @Suite(.serialized)
         struct `Shared Concurrency Detach Teardown Tests` {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `refcounted elements: exact teardown after a concurrent detach storm`() async {
                 Ledger.reset()
                 do {

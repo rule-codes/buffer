@@ -11,6 +11,7 @@
     import Storage
     import Store
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias HeapStorage<E: ~Copyable> =
@@ -162,7 +163,7 @@
         @Suite
         struct `Seam Preconditions` {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `initialize at any slot but the one past the back traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = GrowableRing<Int>(minimumCapacity: 4)
@@ -171,7 +172,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `initialize on a full ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = GrowableRing<Int>(minimumCapacity: 1)
@@ -180,7 +181,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move on an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = GrowableRing<Int>(minimumCapacity: 4)
@@ -188,7 +189,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `move between the front and the back traps`() async {
                 await #expect(processExitsWith: .failure) {
                     var ring = GrowableRing<Int>(minimumCapacity: 4)
