@@ -220,12 +220,20 @@
         @inlinable
         public func clone<Element, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            clone(capacity: capacity)
+            clone(capacity: S.Capacity(clamping: capacity))
         }
 
         @inlinable
         public func clone<Element, Resource: Memory.Growable & ~Copyable>(
             capacity: Tagged<Element, Cardinal>
+        ) -> Self
+        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
+            clone(capacity: S.Capacity(stopping: capacity))
+        }
+
+        @inlinable
+        public func clone<Element, Resource: Memory.Growable & ~Copyable>(
+            capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
         ) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
             Self(ring: ring.clone(capacity: capacity))
@@ -312,7 +320,7 @@
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             guard newCount <= capacity.subtract.saturating(count) else { return false }
-            try ring.append(upTo: newCount, initializingWith: body)
+            try ring.append(upTo: S.Capacity(clamping: newCount), initializingWith: body)
             return true
         }
 
@@ -322,7 +330,7 @@
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             guard newCount <= capacity.subtract.saturating(count) else { return false }
-            try ring.prepend(upTo: newCount, initializingWith: body)
+            try ring.prepend(upTo: S.Capacity(clamping: newCount), initializingWith: body)
             return true
         }
     }

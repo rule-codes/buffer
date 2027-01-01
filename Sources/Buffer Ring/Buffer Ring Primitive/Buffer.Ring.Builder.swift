@@ -26,7 +26,7 @@
             ) -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
             where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
                 var result = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
-                    minimumCapacity: .one
+                    minimumCapacity: .init(clamping: .one)
                 )
                 result.push(consume expression, to: .back)
                 return result
@@ -47,7 +47,7 @@
             ) -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
             where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
                 var result = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
-                    minimumCapacity: .zero
+                    minimumCapacity: .init(clamping: .zero)
                 )
                 if let value = consume expression {
                     result.push(consume value, to: .back)
@@ -69,7 +69,7 @@
             ) -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
             where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
                 Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
-                    minimumCapacity: .zero
+                    minimumCapacity: .init(clamping: .zero)
                 )
             }
 
@@ -93,7 +93,7 @@
                 -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
             where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
                 Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
-                    minimumCapacity: .zero
+                    minimumCapacity: .init(clamping: .zero)
                 )
             }
 
@@ -107,7 +107,7 @@
                     return consume result
                 }
                 return Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
-                    minimumCapacity: .zero
+                    minimumCapacity: .init(clamping: .zero)
                 )
             }
 
@@ -154,7 +154,7 @@
         ) -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable, Seq.Element == E {
             var result = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring(
-                minimumCapacity: .zero
+                minimumCapacity: .init(clamping: .zero)
             )
             for value in expression {
                 result.push(value, to: .back)

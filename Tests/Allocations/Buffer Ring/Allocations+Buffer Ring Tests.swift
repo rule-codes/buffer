@@ -529,6 +529,22 @@
         }
 
         @Test
+        func `Ring bounded clone to a capacity by hand`() {
+            let bounded = Self.filledBounded()
+            Self.record("Buffer.Ring.Bounded.clone(capacity: Tagged<Element, Cardinal>)", expected: 1) {
+                Benchmark.consume(bounded.clone(capacity: 4).count)
+            }
+        }
+
+        @Test
+        func `Ring bounded clone to a checked capacity by hand`() {
+            let bounded = Self.filledBounded()
+            Self.record("Buffer.Ring.Bounded.clone(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+                Benchmark.consume(bounded.clone(capacity: .init(clamping: 4)).count)
+            }
+        }
+
+        @Test
         func `Ring bounded push by hand`() {
             var boundedScratch = Bounded(minimumCapacity: 4)
             Self.record("Buffer.Ring.Bounded.push(_:to:)", expected: 0) {

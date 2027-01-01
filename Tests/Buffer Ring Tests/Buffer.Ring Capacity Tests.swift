@@ -56,6 +56,14 @@
         }
 
         @Test
+        func `a clone of a bounded ring has the checked capacity, and never fewer slots than elements`() throws {
+            let ring = try Ring.Bounded([1, 2], capacity: 3)
+            #expect(ring.clone(capacity: try Dense.Capacity(5)).capacity == 5)
+            #expect(ring.clone(capacity: try Dense.Capacity(1)).capacity == 2)
+            #expect(ring.clone().capacity == 3)
+        }
+
+        @Test
         func `a checked count of new elements goes to either end or in place of others`() throws {
             var ring = Ring()
             ring.append(upTo: try Dense.Capacity(2)) { output in
