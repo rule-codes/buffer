@@ -213,7 +213,7 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory", condition: .when(traits: ["Slab"])),
                 .product(name: "Storage", package: "storage", condition: .when(traits: ["Slab"])),
                 .target(name: "Buffer"),
-                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Slab"])),
             ],
             path: "Tests/Buffer Slab Tests"
         ),
