@@ -29,7 +29,7 @@
 
         @Test
         func `a copy makes the box shared until the copy is dropped`() {
-            var first = SharedLinear(Linear(minimumCapacity: 2))
+            var first = SharedLinear(Linear(minimumCapacity: .init(clamping: 2)))
             let alone = first.isUnique
             #expect(alone)
             do {
@@ -42,7 +42,7 @@
 
         @Test
         func `swapping through a copy leaves the original in order`() {
-            var linear = Linear(minimumCapacity: 2)
+            var linear = Linear(minimumCapacity: .init(clamping: 2))
             linear.append(1)
             linear.append(2)
             var first = SharedLinear(linear)
@@ -54,13 +54,13 @@
 
         @Test
         func `an empty shared column has an empty span`() {
-            let shared = SharedLinear(Linear(minimumCapacity: .zero))
+            let shared = SharedLinear(Linear(minimumCapacity: .init(clamping: .zero)))
             #expect(shared.span.count == 0)
         }
 
         @Test
         func `writing a shared bounded ring clones it first`() {
-            var ring = Buffer<Column>.Ring.Bounded(minimumCapacity: Tagged<Int, Cardinal>(2))
+            var ring = Buffer<Column>.Ring.Bounded(minimumCapacity: .init(clamping: 2))
             _ = ring.push(1, to: .back)
             var first = SharedRing(ring)
             let second = first
@@ -90,7 +90,7 @@
             await #expect(processExitsWith: .failure) {
                 _ =
                     Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(
-                        minimumCapacity: Tagged<Int, Cardinal>(UInt(Int.max))
+                        minimumCapacity: .init(clamping: Tagged<Int, Cardinal>(UInt(Int.max)))
                     ).count
             }
         }

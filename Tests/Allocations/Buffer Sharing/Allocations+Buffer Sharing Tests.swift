@@ -26,13 +26,13 @@
 
     private struct Maker<Element>: Making {
         func count() -> Int {
-            let column = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear(minimumCapacity: .zero)
+            let column = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear(minimumCapacity: .init(clamping: .zero))
             return Int(bitPattern: Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear>.Shared(column).count)
         }
     }
 
     private func filled() -> Shared {
-        var made = Shared(Linear(minimumCapacity: 4))
+        var made = Shared(Linear(minimumCapacity: .init(clamping: 4)))
         made.append(1)
         made.append(2)
         return made
@@ -110,7 +110,7 @@
 
         @Test
         func `Shared modify consuming by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
             Self.record("__BufferShared.modify(consuming:_:)", expected: 0) {
                 scratch.modify(consuming: 3) { buffer, value in buffer.append(value) }
                 Benchmark.consume(scratch.remove(from: .back))
@@ -160,7 +160,7 @@
 
         @Test
         func `Shared append by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
             Self.record("__BufferShared.append(_:)", expected: 0) {
                 scratch.append(4)
                 Benchmark.consume(scratch.remove(from: .back))
@@ -169,7 +169,7 @@
 
         @Test
         func `Shared remove from by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
             Self.record("__BufferShared.remove(from:)", expected: 0) {
                 scratch.append(6)
                 Benchmark.consume(scratch.remove(from: .front))
@@ -178,7 +178,7 @@
 
         @Test
         func `Shared initialize by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
             Self.record("__BufferShared.initialize(at:to:)", expected: 0) {
                 scratch.initialize(at: 0, to: 8)
                 Benchmark.consume(scratch.move(at: 0))
@@ -187,7 +187,7 @@
 
         @Test
         func `Shared move by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
             Self.record("__BufferShared.move(at:)", expected: 0) {
                 scratch.initialize(at: 0, to: 9)
                 Benchmark.consume(scratch.move(at: 0))
@@ -196,29 +196,14 @@
 
         @Test
         func `Shared reserve by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
-            Self.record(
-                "__BufferShared.reserve(minimum: Tagged<Element, Cardinal>) where B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear, Element: Copyable, Resource: Memory.Growable",
-                expected: 0
-            ) { scratch.reserve(minimum: 2) }
-        }
-
-        @Test
-        func `Shared reserve by hand with a checked capacity`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
             Self.record("__BufferShared.reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 0) { scratch.reserve(minimum: .init(clamping: 2)) }
         }
 
         @Test
         func `Shared reallocate by hand`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
-            Self.record("__BufferShared.reallocate(capacity: Tagged<Element, Cardinal>)", expected: 1) { scratch.reallocate(capacity: 4) }
-        }
-
-        @Test
-        func `Shared reallocate by hand with a checked capacity`() {
-            var scratch = Shared(Linear(minimumCapacity: 4))
-            Self.record("__BufferShared.reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) { scratch.reallocate(capacity: .init(clamping: 4)) }
+            var scratch = Shared(Linear(minimumCapacity: .init(clamping: 4)))
+            Self.record("__BufferShared.reallocate(capacity:)", expected: 1) { scratch.reallocate(capacity: .init(clamping: 4)) }
         }
 
         @Test
@@ -274,7 +259,7 @@
                 "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear)",
                 expected: 2
             ) {
-                Benchmark.consume(Shared(Linear(minimumCapacity: 4)).count)
+                Benchmark.consume(Shared(Linear(minimumCapacity: .init(clamping: 4))).count)
             }
         }
 
@@ -284,7 +269,7 @@
                 "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear.Bounded)",
                 expected: 2
             ) {
-                Benchmark.consume(Buffer<Linear.Bounded>.Shared(Linear.Bounded(minimumCapacity: 4)).count)
+                Benchmark.consume(Buffer<Linear.Bounded>.Shared(Linear.Bounded(minimumCapacity: .init(clamping: 4))).count)
             }
         }
 
@@ -294,7 +279,7 @@
                 "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring)",
                 expected: 2
             ) {
-                Benchmark.consume(Buffer<Ring>.Shared(Ring(minimumCapacity: 4)).count)
+                Benchmark.consume(Buffer<Ring>.Shared(Ring(minimumCapacity: .init(clamping: 4))).count)
             }
         }
 
@@ -304,7 +289,7 @@
                 "__BufferShared.init(_: Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Ring.Bounded)",
                 expected: 2
             ) {
-                Benchmark.consume(Buffer<Ring.Bounded>.Shared(Ring.Bounded(minimumCapacity: 4)).count)
+                Benchmark.consume(Buffer<Ring.Bounded>.Shared(Ring.Bounded(minimumCapacity: .init(clamping: 4))).count)
             }
         }
 

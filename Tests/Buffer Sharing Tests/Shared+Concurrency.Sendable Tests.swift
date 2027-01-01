@@ -21,11 +21,11 @@
     private typealias SharedBounded<E: ~Copyable> = Buffer<BoundedColumn<E>>.Shared
 
     private func makeShared<E>(capacity: UInt) -> SharedColumn<E> {
-        SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
+        SharedColumn<E>(HeapColumn<E>(minimumCapacity: .init(clamping: Tagged<E, Cardinal>(capacity))))
     }
 
     private func makeSharedMoveOnly(capacity: UInt) -> SharedColumn<Item> {
-        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
+        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: .init(clamping: Tagged<Item, Cardinal>(capacity))))
     }
 
     private struct Item: ~Copyable, Sendable {
@@ -43,7 +43,7 @@
             func `sendable composes across columns and rungs`() {
                 let heap: SharedColumn<Int> = makeShared(capacity: 1)
                 requireSendable(heap)
-                let bounded = SharedBounded<Int>(BoundedColumn<Int>(minimumCapacity: Tagged<Int, Cardinal>(1)))
+                let bounded = SharedBounded<Int>(BoundedColumn<Int>(minimumCapacity: .init(clamping: 1)))
                 requireSendable(bounded)
 
                 let moveOnly: SharedColumn<Item> = makeSharedMoveOnly(capacity: 1)

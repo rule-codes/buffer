@@ -42,7 +42,7 @@
         @Test
         func `init with capacity and full population`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                capacity: .init(_unchecked: Cardinal(4))
+                capacity: .init(clamping: 4)
             ) { span in
                 span.append(10)
                 span.append(20)
@@ -55,7 +55,7 @@
         @Test
         func `init with partial population leaves correct count`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                capacity: .init(_unchecked: Cardinal(8))
+                capacity: .init(clamping: 8)
             ) { span in
                 span.append(1)
                 span.append(2)
@@ -67,7 +67,7 @@
         @Test
         func `init with empty closure`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                capacity: .init(_unchecked: Cardinal(4))
+                capacity: .init(clamping: 4)
             ) { _ in }
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
@@ -76,7 +76,7 @@
         @Test
         func `init with zero capacity`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                capacity: .zero
+                capacity: .init(clamping: .zero)
             ) { _ in }
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
@@ -89,12 +89,12 @@
         @Test
         func `append adds to existing buffer`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(2))
+                minimumCapacity: .init(clamping: 2)
             )
             buffer.append(1)
             buffer.append(2)
 
-            buffer.append(addingCapacity: .init(_unchecked: Cardinal(3))) { span in
+            buffer.append(addingCapacity: .init(clamping: 3)) { span in
                 span.append(10)
                 span.append(20)
                 span.append(30)
@@ -105,13 +105,13 @@
         @Test
         func `append triggers growth when required exceeds capacity`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(2))
+                minimumCapacity: .init(clamping: 2)
             )
             buffer.append(1)
             buffer.append(2)
             let capacityBefore = buffer.capacity
 
-            buffer.append(addingCapacity: .init(_unchecked: Cardinal(10))) { span in
+            buffer.append(addingCapacity: .init(clamping: 10)) { span in
                 for i in 0..<10 {
                     span.append(100 + i)
                 }
@@ -124,11 +124,11 @@
         @Test
         func `append with partial population commits what was added`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(1)
 
-            buffer.append(addingCapacity: .init(_unchecked: Cardinal(5))) { span in
+            buffer.append(addingCapacity: .init(clamping: 5)) { span in
                 span.append(10)
                 span.append(20)
 
@@ -139,14 +139,14 @@
         @Test
         func `append with zero addingCapacity is a noop`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(1)
             buffer.append(2)
 
             var capturedCapacity = -1
             var capturedIsFull = false
-            buffer.append(addingCapacity: .zero) { span in
+            buffer.append(addingCapacity: .init(clamping: .zero)) { span in
                 capturedCapacity = span.capacity
                 capturedIsFull = span.isFull
             }
@@ -163,7 +163,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
                 1, 2, 3,
             ])
-            buffer.reserve(minimum: .init(_unchecked: Cardinal(10)))
+            buffer.reserve(minimum: .init(clamping: 10))
 
             buffer.edit { span in
                 span.append(4)
@@ -202,7 +202,7 @@
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear([
                 10, 20, 30,
             ])
-            buffer.reserve(minimum: .init(_unchecked: Cardinal(10)))
+            buffer.reserve(minimum: .init(clamping: 10))
 
             do throws(FixtureError) {
                 try buffer.edit { span throws(FixtureError) in
@@ -224,7 +224,7 @@
         @Test
         func `init with noncopyable elements`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<MoveOnly>>.Linear(
-                capacity: .init(_unchecked: Cardinal(3))
+                capacity: .init(clamping: 3)
             ) { span in
                 span.append(MoveOnly(1))
                 span.append(MoveOnly(2))
@@ -236,10 +236,10 @@
         @Test
         func `append with noncopyable elements, triggering growth`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<MoveOnly>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(2))
+                minimumCapacity: .init(clamping: 2)
             )
             buffer.append(MoveOnly(1))
-            buffer.append(addingCapacity: .init(_unchecked: Cardinal(4))) { span in
+            buffer.append(addingCapacity: .init(clamping: 4)) { span in
                 span.append(MoveOnly(10))
                 span.append(MoveOnly(20))
                 span.append(MoveOnly(30))
@@ -255,7 +255,7 @@
         func `init throw destroys partial state and propagates error`() {
             #expect(throws: FixtureError.deliberate) {
                 _ = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                    capacity: .init(_unchecked: Cardinal(4))
+                    capacity: .init(clamping: 4)
                 ) { span throws(FixtureError) in
                     span.append(1)
                     span.append(2)
@@ -267,12 +267,12 @@
         @Test
         func `append throw preserves already-initialized elements`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(2))
+                minimumCapacity: .init(clamping: 2)
             )
             buffer.append(100)
 
             do throws(FixtureError) {
-                try buffer.append(addingCapacity: .init(_unchecked: Cardinal(5))) { span throws(FixtureError) in
+                try buffer.append(addingCapacity: .init(clamping: 5)) { span throws(FixtureError) in
                     span.append(1)
                     span.append(2)
                     throw FixtureError.deliberate
@@ -289,7 +289,7 @@
         func `init throw with noncopyable elements propagates`() {
             #expect(throws: FixtureError.deliberate) {
                 _ = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<MoveOnly>>.Linear(
-                    capacity: .init(_unchecked: Cardinal(3))
+                    capacity: .init(clamping: 3)
                 ) { span throws(FixtureError) in
                     span.append(MoveOnly(1))
                     throw FixtureError.deliberate

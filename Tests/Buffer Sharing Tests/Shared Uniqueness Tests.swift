@@ -21,7 +21,7 @@
     private typealias SharedPool = Buffer<Pool>.Shared
 
     private func linear(_ elements: Int...) -> SharedLinear<Int> {
-        var shared = SharedLinear<Int>(Buffer<Column<Int>>.Linear(minimumCapacity: 4))
+        var shared = SharedLinear<Int>(Buffer<Column<Int>>.Linear(minimumCapacity: .init(clamping: 4)))
         for element in elements { shared.append(element) }
         return shared
     }
@@ -29,19 +29,19 @@
     private func pool() throws(Memory.Pool.Error) -> SharedPool { SharedPool(try Pool(slotCapacity: 2)) }
 
     private func generic<E: ~Copyable>(linearOf _: E.Type) -> SharedLinear<E> {
-        SharedLinear<E>(Buffer<Column<E>>.Linear(minimumCapacity: 1))
+        SharedLinear<E>(Buffer<Column<E>>.Linear(minimumCapacity: .init(clamping: 1)))
     }
 
     private func generic<E: ~Copyable>(boundedLinearOf _: E.Type) -> Buffer<Buffer<Column<E>>.Linear.Bounded>.Shared {
-        .init(Buffer<Column<E>>.Linear.Bounded(minimumCapacity: 1))
+        .init(Buffer<Column<E>>.Linear.Bounded(minimumCapacity: .init(clamping: 1)))
     }
 
     private func generic<E: ~Copyable>(ringOf _: E.Type) -> Buffer<Buffer<Column<E>>.Ring>.Shared {
-        .init(Buffer<Column<E>>.Ring(minimumCapacity: 1))
+        .init(Buffer<Column<E>>.Ring(minimumCapacity: .init(clamping: 1)))
     }
 
     private func generic<E: ~Copyable>(boundedRingOf _: E.Type) -> Buffer<Buffer<Column<E>>.Ring.Bounded>.Shared {
-        .init(Buffer<Column<E>>.Ring.Bounded(minimumCapacity: 1))
+        .init(Buffer<Column<E>>.Ring.Bounded(minimumCapacity: .init(clamping: 1)))
     }
 
     private func generic<E: ~Copyable>(
@@ -77,9 +77,9 @@
             let kept = linear(1, 2)
             let capacity = kept.capacity
             var reserved = kept
-            reserved.reserve(minimum: 64)
+            reserved.reserve(minimum: .init(clamping: 64))
             var moved = kept
-            moved.reallocate(capacity: 32)
+            moved.reallocate(capacity: .init(clamping: 32))
             #expect(kept.capacity == capacity)
             #expect(reserved.capacity >= 64)
             #expect(moved.capacity >= 32)
@@ -187,7 +187,7 @@
             @Test(.hang)
             func `reading at the count of a ring traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: 2))
+                    var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: .init(clamping: 2)))
                     shared.initialize(at: 0, to: 1)
                     _ = shared[1]
                 }
@@ -196,7 +196,7 @@
             @Test(.hang)
             func `writing at the count of a ring traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: 2))
+                    var shared = SharedRing(Buffer<Column<Int>>.Ring(minimumCapacity: .init(clamping: 2)))
                     shared.initialize(at: 0, to: 1)
                     shared[1] = 2
                 }

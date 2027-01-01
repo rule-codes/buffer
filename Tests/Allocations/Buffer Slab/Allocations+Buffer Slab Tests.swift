@@ -18,13 +18,13 @@
 
     extension Allocations {
         private static func slab() throws -> Slab {
-            var made = Slab(minimumCapacity: 4)
+            var made = Slab(minimumCapacity: .init(clamping: 4))
             try made.insert(1, at: 0)
             return made
         }
 
         private static func bounded() throws -> Bounded {
-            var made = Bounded(minimumCapacity: 4)
+            var made = Bounded(minimumCapacity: .init(clamping: 4))
             try made.insert(1, at: 0)
             return made
         }
@@ -439,14 +439,7 @@
 
         @Test
         func `Slab init by hand`() {
-            Self.record("Buffer.Slab.init(minimumCapacity: Tagged<E, Cardinal>)", expected: 2) {
-                Benchmark.consume(Slab(minimumCapacity: 4).count)
-            }
-        }
-
-        @Test
-        func `Slab init by hand with a checked capacity`() {
-            Self.record("Buffer.Slab.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 2) {
+            Self.record("Buffer.Slab.init(minimumCapacity:)", expected: 2) {
                 Benchmark.consume(Slab(minimumCapacity: .init(clamping: 4)).count)
             }
         }
@@ -501,14 +494,7 @@
 
         @Test
         func `Bounded init by hand`() {
-            Self.record("Buffer.Slab.Bounded.init(minimumCapacity: Tagged<E, Cardinal>)", expected: 2) {
-                Benchmark.consume(Bounded(minimumCapacity: 4).count)
-            }
-        }
-
-        @Test
-        func `Bounded init by hand with a checked capacity`() {
-            Self.record("Buffer.Slab.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 2) {
+            Self.record("Buffer.Slab.Bounded.init(minimumCapacity:)", expected: 2) {
                 Benchmark.consume(Bounded(minimumCapacity: .init(clamping: 4)).count)
             }
         }

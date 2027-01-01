@@ -1,5 +1,4 @@
 #if Ring
-    public import Buffer_Storage
     public import Cardinal
     import Carrier
     public import Cyclic
@@ -337,14 +336,6 @@
 
         @inlinable
         public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimumCapacity: Tagged<Element, Cardinal>
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
-        }
-
-        @inlinable
-        public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
             minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
         )
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
@@ -384,14 +375,6 @@
             if minimumCapacity.count > header.capacity {
                 _growTo(minimumCapacity.count)
             }
-        }
-
-        @inlinable
-        public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimum minimumCapacity: Tagged<Element, Cardinal>
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            reserve(minimum: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable
@@ -504,14 +487,6 @@
         }
 
         @inlinable
-        public mutating func reallocate<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            capacity newCapacity: Tagged<Element, Cardinal>
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            reallocate(capacity: S.Capacity(stopping: newCapacity))
-        }
-
-        @inlinable
         public mutating func compact<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>()
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             guard header.count < header.capacity else { return }
@@ -621,14 +596,6 @@
         public func clone<Element, Resource: Memory.Growable & ~Copyable>() -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
             clone(capacity: S.Capacity(clamping: header.capacity))
-        }
-
-        @inlinable
-        public func clone<Element, Resource: Memory.Growable & ~Copyable>(
-            capacity: Tagged<Element, Cardinal>
-        ) -> Self
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element>, Element: Copyable {
-            clone(capacity: S.Capacity(stopping: capacity))
         }
 
         @inlinable
@@ -856,15 +823,6 @@
         @inlinable
         public mutating func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
             range: Swift.Range<Index<Element>>,
-            upTo newCount: Tagged<Element, Cardinal>,
-            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
-        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            try replace(range: range, upTo: S.Capacity(stopping: newCount), initializingWith: body)
-        }
-
-        @inlinable
-        public mutating func replace<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
-            range: Swift.Range<Index<Element>>,
             upTo newCount: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
@@ -878,27 +836,11 @@
 
         @inlinable
         public mutating func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
-            upTo newCount: Tagged<Element, Cardinal>,
-            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            try append(upTo: S.Capacity(stopping: newCount), initializingWith: body)
-        }
-
-        @inlinable
-        public mutating func append<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
             upTo newCount: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity,
             initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             _makeRoom(for: newCount.count)
             try Self.append(upTo: newCount.count, header: &header, storage: &storage, initializingWith: body)
-        }
-
-        @inlinable
-        public mutating func prepend<Element: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift.Error>(
-            upTo newCount: Tagged<Element, Cardinal>,
-            initializingWith body: (inout Span<Element>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            try prepend(upTo: S.Capacity(stopping: newCount), initializingWith: body)
         }
 
         @inlinable

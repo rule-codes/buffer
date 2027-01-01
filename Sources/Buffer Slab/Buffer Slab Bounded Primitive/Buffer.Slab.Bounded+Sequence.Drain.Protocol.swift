@@ -1,5 +1,4 @@
 #if Slab
-    public import Buffer_Storage
     import Affine
     import Bit_Vector
     public import Cardinal
@@ -16,13 +15,6 @@
             minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
             self.init(slab: Buffer.Slab(minimumCapacity: minimumCapacity))
-        }
-
-        @inlinable
-        public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimumCapacity: Tagged<E, Cardinal>
-        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable

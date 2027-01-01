@@ -40,7 +40,7 @@
         @Test
         func `swapAt exchanges two interior elements through the generic Store Protocol seam`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(10)
             buffer.append(20)
@@ -57,7 +57,7 @@
         @Test
         func `swapAt with equal indices is a no-op`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(10)
             buffer.append(20)
@@ -71,7 +71,7 @@
         @Test
         func `swapAt at the trailing slot still works through the seam`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(10)
             buffer.append(20)
@@ -87,7 +87,7 @@
         @Test
         func `ledgered conformance exposes the linear prefix to generic consumers`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(10)
             buffer.append(20)
@@ -98,7 +98,7 @@
         @Test(.hang)
         func `an index at the count is refused for a read, though the capacity holds it`() async {
             await #expect(processExitsWith: .failure) {
-                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
                 buffer.append(10)
                 buffer.append(20)
                 _ = buffer[2]
@@ -108,7 +108,7 @@
         @Test(.hang)
         func `an index at the count is refused for a write, though the capacity holds it`() async {
             await #expect(processExitsWith: .failure) {
-                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
                 buffer.append(10)
                 buffer.append(20)
                 buffer[2] = 7
@@ -118,13 +118,13 @@
         @Test(.hang)
         func `swapAt refuses an index at the count on either side`() async {
             await #expect(processExitsWith: .failure) {
-                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
                 buffer.append(10)
                 buffer.append(20)
                 buffer.swapAt(0, 2)
             }
             await #expect(processExitsWith: .failure) {
-                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
                 buffer.append(10)
                 buffer.append(20)
                 buffer.swapAt(2, 0)
@@ -133,7 +133,7 @@
 
         @Test
         func `the last element below the count is read, written and swapped`() {
-            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
             buffer.append(10)
             buffer.append(20)
             buffer[1] += 1

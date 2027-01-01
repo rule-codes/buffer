@@ -18,7 +18,7 @@
             @Test
             func `construct, insert, remove, and occupancy-walk a Memory.Small<64> column`() throws {
 
-                var buffer = Buffer<SmallColumn>.Slab(minimumCapacity: 8)
+                var buffer = Buffer<SmallColumn>.Slab(minimumCapacity: .init(clamping: 8))
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 2)
                 try buffer.insert(30, at: 5)
@@ -41,7 +41,7 @@
             @Test
             func `clone a Memory.Small<64> column`() throws {
 
-                var original = Buffer<SmallColumn>.Slab(minimumCapacity: 8)
+                var original = Buffer<SmallColumn>.Slab(minimumCapacity: .init(clamping: 8))
                 try original.insert(10, at: 0)
                 try original.insert(20, at: 3)
 

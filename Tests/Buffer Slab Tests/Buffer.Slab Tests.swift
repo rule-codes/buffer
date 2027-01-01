@@ -16,7 +16,7 @@
             @Test
             func `init creates empty growable slab`() {
                 let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 #expect(buffer.isEmpty == true)
                 #expect(buffer.occupancy == .zero)
@@ -26,7 +26,7 @@
             @Test
             func `insert and remove at specific slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 let slot: Index::Index<Bit::Bit> = 3
                 try buffer.insert(42, at: slot)
@@ -40,7 +40,7 @@
             @Test
             func `sparse occupancy — non-contiguous slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 3)
@@ -52,7 +52,7 @@
             @Test
             func `firstVacant returns correct slot`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 4
+                    minimumCapacity: .init(clamping: 4)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 1)
@@ -64,7 +64,7 @@
             @Test
             func `slot reuse after removal`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 4
+                    minimumCapacity: .init(clamping: 4)
                 )
                 let slot: Index::Index<Bit::Bit> = 1
                 try buffer.insert(10, at: slot)
@@ -76,7 +76,7 @@
             @Test
             func `multiple insert and remove`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 1)
@@ -95,7 +95,7 @@
             @Test
             func `update replaces element`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
 
@@ -107,7 +107,7 @@
             @Test
             func `drain removes all elements`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 3)
@@ -122,7 +122,7 @@
             @Test
             func `removeAll clears buffer`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 1)
@@ -137,7 +137,7 @@
             func `deinit cleans up occupied slots`() throws {
                 var buffer: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab? = Buffer<
                     Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>
-                >.Slab(minimumCapacity: 4)
+                >.Slab(minimumCapacity: .init(clamping: 4))
                 try buffer!.insert(10, at: 0)
                 try buffer!.insert(20, at: 2)
                 buffer = nil

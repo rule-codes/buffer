@@ -31,7 +31,7 @@
         func `every empty buffer of an element type has the same first slot`() {
             let first = Linear()
             let second = Linear()
-            let bounded = Bounded(minimumCapacity: .zero)
+            let bounded = Bounded(minimumCapacity: .init(clamping: .zero))
             #expect(firstSlot(of: first.span) != 0)
             #expect(firstSlot(of: first.span) == firstSlot(of: second.span))
             #expect(firstSlot(of: first.span) == firstSlot(of: bounded.span))
@@ -40,8 +40,8 @@
         @Test(arguments: [0, 1, 3, 100] as [UInt])
         func `a requested capacity is given exactly`(requested: UInt) {
             let capacity = Tagged<Int, Cardinal>(requested)
-            let linear = Linear(minimumCapacity: capacity)
-            let bounded = Bounded(minimumCapacity: capacity)
+            let linear = Linear(minimumCapacity: .init(clamping: capacity))
+            let bounded = Bounded(minimumCapacity: .init(clamping: capacity))
             #expect(linear.capacity == capacity)
             #expect(bounded.capacity == capacity)
         }
@@ -49,9 +49,9 @@
         @Test
         func `a capacity of zero shares the empty first slot and leaves it on growth`() {
             let empty = Linear()
-            var buffer = Linear(minimumCapacity: Tagged<Int, Cardinal>(UInt(4)))
+            var buffer = Linear(minimumCapacity: .init(clamping: 4))
             #expect(firstSlot(of: buffer.span) != firstSlot(of: empty.span))
-            buffer.reallocate(capacity: .zero)
+            buffer.reallocate(capacity: .init(clamping: .zero))
             #expect(buffer.capacity == .zero)
             #expect(firstSlot(of: buffer.span) == firstSlot(of: empty.span))
             buffer.append(1)

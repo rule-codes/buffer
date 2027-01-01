@@ -29,7 +29,7 @@
         func `an empty ring at a given head wraps its elements from that slot`() {
             guard
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                    minimumCapacity: 5,
+                    minimumCapacity: .init(clamping: 5),
                     head: Index<Int>(_unchecked: Ordinal(3))
                 )
             else {
@@ -61,7 +61,7 @@
             for start in 0..<capacity {
                 guard
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                        minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(capacity)),
+                        minimumCapacity: .init(clamping: Tagged<Int, Cardinal>(_unchecked: Cardinal(capacity))),
                         head: Index<Int>(_unchecked: Ordinal(start))
                     )
                 else {
@@ -81,7 +81,7 @@
         @Test
         func `full rejection — push to the back returns element when full`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 2
+                minimumCapacity: .init(clamping: 2)
             )
             let cap = buffer.capacity.underlying.rawValue
 
@@ -101,7 +101,7 @@
         @Test
         func `full rejection — pushFront returns element when full`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 2
+                minimumCapacity: .init(clamping: 2)
             )
             let cap = buffer.capacity.underlying.rawValue
 
@@ -165,7 +165,7 @@
         @Test
         func `capacity-of-1 ring`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 1
+                minimumCapacity: .init(clamping: 1)
             )
             let rejected = buffer.push(42, to: .back)
             #expect(rejected == nil)
@@ -181,7 +181,7 @@
         @Test
         func `full buffer pushFront evicts nothing — returns element`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 2
+                minimumCapacity: .init(clamping: 2)
             )
             let cap = buffer.capacity.underlying.rawValue
             var i: UInt = 0
@@ -200,7 +200,7 @@
         @Test
         func `restore after wrapping`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             _ = buffer.push(1, to: .back)
             _ = buffer.push(2, to: .back)
@@ -222,7 +222,7 @@
         @Test
         func `interleaved push/pop cycles`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 3
+                minimumCapacity: .init(clamping: 3)
             )
             _ = buffer.push(1, to: .back)
             _ = buffer.push(2, to: .back)
@@ -239,7 +239,7 @@
         @Test
         func `fill/drain cycle`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             let cap = Int(buffer.capacity.underlying.rawValue)
 
@@ -265,7 +265,7 @@
             `peek front and back return stable values across repeated reads (finding #12 regression guard)`()
         {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             _ = buffer.push(10, to: .back)
             _ = buffer.push(20, to: .back)

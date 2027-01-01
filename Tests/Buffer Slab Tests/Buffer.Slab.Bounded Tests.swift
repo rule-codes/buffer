@@ -16,7 +16,7 @@
             @Test
             func `insert and remove at specific slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 let slot: Index::Index<Bit::Bit> = 3
                 try buffer.insert(42, at: slot)
@@ -32,7 +32,7 @@
             @Test
             func `sparse occupancy — non-contiguous slots`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 3)
@@ -48,7 +48,7 @@
             @Test
             func `slot reuse after removal`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                    minimumCapacity: 4
+                    minimumCapacity: .init(clamping: 4)
                 )
                 let slot: Index::Index<Bit::Bit> = 1
                 try buffer.insert(10, at: slot)
@@ -60,7 +60,7 @@
             @Test
             func `firstVacant finds available slot`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                    minimumCapacity: 4
+                    minimumCapacity: .init(clamping: 4)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 1)
@@ -91,7 +91,7 @@
             @Test
             func `peek reads without removing (Copyable)`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 let slot: Index::Index<Bit::Bit> = 5
                 try buffer.insert(42, at: slot)
@@ -104,7 +104,7 @@
 
                 var buffer: Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded? =
                     Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                        minimumCapacity: 4
+                        minimumCapacity: .init(clamping: 4)
                     )
                 try buffer!.insert(10, at: 0)
                 try buffer!.insert(20, at: 2)

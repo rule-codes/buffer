@@ -17,13 +17,13 @@
     private typealias Bounded = Buffer<Column>.Linear.Bounded
 
     private func growable(_ elements: [Int]) -> Growable {
-        var buffer = Growable(minimumCapacity: 4)
+        var buffer = Growable(minimumCapacity: .init(clamping: 4))
         for element in elements { buffer.append(element) }
         return buffer
     }
 
     private func bounded(_ elements: [Int]) -> Bounded {
-        var buffer = Bounded(minimumCapacity: 4)
+        var buffer = Bounded(minimumCapacity: .init(clamping: 4))
         for element in elements { _ = buffer.append(element) }
         return buffer
     }

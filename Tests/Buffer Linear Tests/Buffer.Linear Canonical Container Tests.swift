@@ -16,7 +16,7 @@
         struct `Canonical Container` {
             @Test
             func `Heap spells the growable heap column for both element kinds`() {
-                var c = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(minimumCapacity: Tagged<Int, Cardinal>(Cardinal(UInt(2))))
+                var c = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 2))
                 c.append(1)
                 c.append(2)
                 c.append(3)
@@ -28,7 +28,7 @@
 
             @Test
             func `Bounded spells the fixed-capacity linear column`() {
-                let c = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: 4)
+                let c = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear.Bounded(minimumCapacity: .init(clamping: 4))
                 let empty = c.isEmpty
                 #expect(empty)
             }

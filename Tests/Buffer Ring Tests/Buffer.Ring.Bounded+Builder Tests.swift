@@ -35,7 +35,7 @@
         @Test
         func `Constructs within capacity`() throws {
             let ring = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                minimumCapacity: .init(_unchecked: Cardinal(UInt(8)))
+                minimumCapacity: .init(clamping: 8)
             ) {
                 1
                 2
@@ -51,7 +51,7 @@
         func `Throws on overflow`() {
             do throws(Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded.Error) {
                 _ = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring.Bounded(
-                    minimumCapacity: .init(_unchecked: Cardinal(UInt(2)))
+                    minimumCapacity: .init(clamping: 2)
                 ) {
                     1
                     2
@@ -69,7 +69,7 @@
         @Test
         func `Constructs noncopyable bounded ring`() throws {
             let ring = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Move>>.Ring.Bounded(
-                minimumCapacity: .init(_unchecked: Cardinal(UInt(4)))
+                minimumCapacity: .init(clamping: 4)
             ) {
                 Move(1)
                 Move(2)

@@ -26,7 +26,7 @@
         @Test(arguments: [0, 1, 2, 7, 64], [0, 1, 3, 64, 100])
         func `appending a sequence adds each element in order, whatever count it claims`(size: Int, claimed: Int) {
             let added = Array(100..<100 + size)
-            var buffer = Linear(minimumCapacity: 2)
+            var buffer = Linear(minimumCapacity: .init(clamping: 2))
             buffer.append(1)
             buffer.append(contentsOf: Claiming(elements: added, underestimatedCount: min(claimed, size)))
             buffer.append(contentsOf: added)

@@ -17,7 +17,7 @@
     private typealias Bounded = Buffer<Column>.Ring.Bounded
 
     private func growable(_ elements: [Int]) -> Growable {
-        var buffer = Growable(minimumCapacity: Tagged<Int, Cardinal>(4))
+        var buffer = Growable(minimumCapacity: .init(clamping: 4))
         for element in elements { buffer.push(element, to: .back) }
         return buffer
     }
@@ -41,7 +41,7 @@
 
         @Test
         func `bounded ring pops from the back and reads both ends`() {
-            var buffer = Bounded(minimumCapacity: Tagged<Int, Cardinal>(4))
+            var buffer = Bounded(minimumCapacity: .init(clamping: 4))
             _ = buffer.push(1, to: .back)
             _ = buffer.push(2, to: .back)
             _ = buffer.push(3, to: .back)

@@ -29,7 +29,7 @@
         @Test
         func `FIFO ordering`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.push(10, to: .back)
             buffer.push(20, to: .back)
@@ -47,7 +47,7 @@
         @Test
         func `wrap-around behavior`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
 
             let cap = buffer.capacity.underlying.rawValue
@@ -71,7 +71,7 @@
         @Test
         func `growth doubles capacity`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 2
+                minimumCapacity: .init(clamping: 2)
             )
             let originalCap = buffer.capacity
 
@@ -94,7 +94,7 @@
         @Test
         func `slotCapacity invariant — capacity from storage, not request`() {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 3
+                minimumCapacity: .init(clamping: 3)
             )
 
             #expect(buffer.capacity.underlying.rawValue >= 3)
@@ -124,9 +124,9 @@
         @Test
         func `reserveCapacity grows if needed`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 2
+                minimumCapacity: .init(clamping: 2)
             )
-            buffer.reserve(minimum: .init(_unchecked: Cardinal(UInt(100))))
+            buffer.reserve(minimum: .init(clamping: 100))
             #expect(buffer.capacity.underlying.rawValue >= 100)
         }
 
@@ -145,7 +145,7 @@
         @Test
         func `pushFront and popBack (deque behavior)`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.push(10, to: .front)
             buffer.push(20, to: .front)
@@ -168,7 +168,7 @@
         @Test
         func `single element`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 1
+                minimumCapacity: .init(clamping: 1)
             )
             buffer.push(42, to: .back)
             #expect(buffer.count.underlying.rawValue == 1)
@@ -219,7 +219,7 @@
         @Test
         func `compact reclaims unused capacity`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 100
+                minimumCapacity: .init(clamping: 100)
             )
             buffer.push(1, to: .back)
             buffer.push(2, to: .back)
@@ -243,7 +243,7 @@
         @Test
         func `empty buffer operations`() {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
@@ -255,7 +255,7 @@
         @Test
         func `push to the back on empty, then pop from the front`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.push(42, to: .back)
             #expect(buffer.pop(from: .front) == 42)
@@ -266,7 +266,7 @@
         @Test
         func `checkpoint on empty buffer`() {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             let cp = buffer.checkpoint
             #expect(cp.count.underlying.rawValue == 0)
@@ -275,10 +275,10 @@
         @Test
         func `reserveCapacity with zero is no-op`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             let originalCap = buffer.capacity
-            buffer.reserve(minimum: .zero)
+            buffer.reserve(minimum: .init(clamping: .zero))
             #expect(buffer.capacity == originalCap)
         }
 
@@ -299,7 +299,7 @@
         @Test
         func `interleaved push/pop maintains order`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 4
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.push(1, to: .back)
             buffer.push(2, to: .back)
@@ -314,7 +314,7 @@
         @Test
         func `checkpoint restore skips intermediate elements`() throws {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 8
+                minimumCapacity: .init(clamping: 8)
             )
             buffer.push(10, to: .back)
             buffer.push(20, to: .back)
@@ -361,7 +361,7 @@
         @Test
         func `consuming scalar over wrapped ring is FIFO`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 8
+                minimumCapacity: .init(clamping: 8)
             )
             for i in 0..<8 { buffer.push(i, to: .back) }
             for _ in 0..<5 { _ = buffer.pop(from: .front) }
@@ -375,7 +375,7 @@
         @Test
         func `consuming scalar with head offset, no wrap, is FIFO`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Ring(
-                minimumCapacity: 8
+                minimumCapacity: .init(clamping: 8)
             )
             for i in 0..<4 { buffer.push(i, to: .back) }
             for _ in 0..<2 { _ = buffer.pop(from: .front) }
@@ -421,7 +421,7 @@
     }
 
     private func ring(capacity: Int, head: Int, count: Int) -> Bounded {
-        var ring = Bounded(minimumCapacity: total(capacity))
+        var ring = Bounded(minimumCapacity: .init(clamping: total(capacity)))
         for _ in 0..<head {
             _ = ring.push(0, to: .back)
             _ = ring.pop(from: .front)
@@ -448,7 +448,7 @@
     }
 
     private func grown(capacity: Int, head: Int, count: Int) -> Ring {
-        var ring = Ring(minimumCapacity: total(capacity))
+        var ring = Ring(minimumCapacity: .init(clamping: total(capacity)))
         for _ in 0..<head {
             ring.push(0, to: .back)
             _ = ring.pop(from: .front)
@@ -477,7 +477,7 @@
 
         @Test
         func `the head of a growing ring advances with the front and wraps`() {
-            var subject = Ring(minimumCapacity: total(3))
+            var subject = Ring(minimumCapacity: .init(clamping: total(3)))
             for step in 0..<7 {
                 #expect(subject.head == position(step % 3))
                 subject.push(step, to: .back)
@@ -560,7 +560,7 @@
             eachShape { capacity, head, count in
                 for newCapacity in count...(capacity + 2) {
                     var subject = grown(capacity: capacity, head: head, count: count)
-                    subject.reallocate(capacity: total(newCapacity))
+                    subject.reallocate(capacity: .init(clamping: total(newCapacity)))
                     #expect(number(subject.capacity) >= newCapacity)
                     #expect(elements(subject) == Array(0..<count))
                 }
@@ -643,7 +643,7 @@
         func `every element of a short prepend is released once`() throws {
             let living = Living()
             do {
-                var subject = TrackedRing.Bounded(minimumCapacity: Tagged(Cardinal(5)))
+                var subject = TrackedRing.Bounded(minimumCapacity: .init(clamping: 5))
                 _ = subject.push(Tracked(0, living), to: .back)
                 let isDone = subject.prepend(upTo: Tagged(Cardinal(4))) { (span: inout Span<Tracked>.Output) in
                     if span.freeCapacity >= 2 {
@@ -659,7 +659,7 @@
 
         @Test
         func `a growing ring makes room before it appends or prepends`() {
-            var subject = Ring(minimumCapacity: total(1))
+            var subject = Ring(minimumCapacity: .init(clamping: total(1)))
             var next = 0
             for round in 0..<20 {
                 let fill = { (span: inout Span<Int>.Output) in
@@ -669,9 +669,9 @@
                     }
                 }
                 if round.isMultiple(of: 2) {
-                    subject.append(upTo: total(3), initializingWith: fill)
+                    subject.append(upTo: .init(clamping: total(3)), initializingWith: fill)
                 } else {
-                    subject.prepend(upTo: total(3), initializingWith: fill)
+                    subject.prepend(upTo: .init(clamping: total(3)), initializingWith: fill)
                 }
             }
             #expect(number(subject.count) == 60)
@@ -757,7 +757,7 @@
             }
             let past = position(1)..<position(3)
             #expect(bounded.replace(range: past, upTo: total(1), initializingWith: untouched) == false)
-            #expect(growing.replace(range: past, upTo: total(9), initializingWith: untouched) == false)
+            #expect(growing.replace(range: past, upTo: .init(clamping: total(9)), initializingWith: untouched) == false)
             #expect(contents(bounded) == [0, 1])
             #expect(elements(growing) == [0, 1])
             #expect(number(growing.capacity) == number(bounded.capacity))
@@ -765,10 +765,10 @@
 
         @Test
         func `a growing ring makes room before it replaces`() throws {
-            var subject = Ring(minimumCapacity: total(2))
+            var subject = Ring(minimumCapacity: .init(clamping: total(2)))
             var next = 0
             for _ in 0..<5 {
-                let isDone = subject.replace(range: position(0)..<position(0), upTo: total(3)) { (span: inout Span<Int>.Output) in
+                let isDone = subject.replace(range: position(0)..<position(0), upTo: .init(clamping: total(3))) { (span: inout Span<Int>.Output) in
                     while !span.isFull {
                         span.append(next)
                         next += 1
@@ -784,7 +784,7 @@
         func `a clone of a growing ring to a new capacity holds the same elements`() throws {
             eachShape { capacity, head, count in
                 for newCapacity in count...(capacity + 2) {
-                    let copy = grown(capacity: capacity, head: head, count: count).clone(capacity: total(newCapacity))
+                    let copy = grown(capacity: capacity, head: head, count: count).clone(capacity: .init(clamping: total(newCapacity)))
                     #expect(number(copy.capacity) >= newCapacity)
                     #expect(elements(copy) == Array(0..<count))
                 }
@@ -827,8 +827,8 @@
         @Test
         func `elements that fit exactly do not make a growing ring grow`() {
             var subject = grown(capacity: 6, head: 2, count: 1)
-            subject.append(upTo: total(3)) { while !$0.isFull { $0.append(9) } }
-            subject.prepend(upTo: total(2)) { while !$0.isFull { $0.append(8) } }
+            subject.append(upTo: .init(clamping: total(3))) { while !$0.isFull { $0.append(9) } }
+            subject.prepend(upTo: .init(clamping: total(2))) { while !$0.isFull { $0.append(8) } }
             #expect(number(subject.capacity) == 6)
             #expect(elements(subject) == [8, 8, 0, 9, 9, 9])
         }
@@ -851,7 +851,7 @@
         func `a clone to a new capacity holds the same elements`() throws {
             eachShape { capacity, head, count in
                 for newCapacity in count...(capacity + 2) {
-                    let copy = ring(capacity: capacity, head: head, count: count).clone(capacity: total(newCapacity))
+                    let copy = ring(capacity: capacity, head: head, count: count).clone(capacity: .init(clamping: total(newCapacity)))
                     #expect(number(copy.capacity) >= newCapacity)
                     #expect(contents(copy) == Array(0..<count))
                 }
@@ -892,7 +892,7 @@
             eachShape { capacity, head, count in
                 for newCapacity in count...(capacity + 2) {
                     var subject = ring(capacity: capacity, head: head, count: count)
-                    subject.reallocate(capacity: total(newCapacity))
+                    subject.reallocate(capacity: .init(clamping: total(newCapacity)))
                     #expect(number(subject.capacity) >= newCapacity)
                     #expect(contents(subject) == Array(0..<count))
                 }
@@ -903,7 +903,7 @@
         func `every element of a short replace is released once`() throws {
             let living = Living()
             do {
-                var subject = TrackedRing.Bounded(minimumCapacity: Tagged(Cardinal(5)))
+                var subject = TrackedRing.Bounded(minimumCapacity: .init(clamping: 5))
                 for value in 0..<4 { _ = subject.push(Tracked(value, living), to: .back) }
                 let isDone = subject.replace(range: Tagged<Tracked, Ordinal>(_unchecked: Ordinal(1))..<Tagged<Tracked, Ordinal>(_unchecked: Ordinal(3)), upTo: Tagged(Cardinal(3))) {
                     (span: inout Span<Tracked>.Output) in

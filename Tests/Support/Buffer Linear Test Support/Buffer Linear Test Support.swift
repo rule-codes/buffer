@@ -4,10 +4,9 @@
     extension Buffer.Linear where S: ~Copyable {
 
         @inlinable
-        public init<E>(_ elements: [E], minimumCapacity: UInt = 0)
+        public init<E>(_ elements: [E])
         where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {
-            let cap: Tagged<E, Cardinal> = .init(Swift::max(UInt(elements.count), minimumCapacity))
-            var buffer = Self(minimumCapacity: cap)
+            var buffer = Self(minimumCapacity: .init(clamping: .init(UInt(elements.count))))
             for element in elements {
                 buffer.append(element)
             }

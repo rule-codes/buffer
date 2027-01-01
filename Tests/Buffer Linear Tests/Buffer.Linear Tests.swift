@@ -26,7 +26,7 @@
         @Test
         func `append and remove from the front`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(10)
             buffer.append(20)
@@ -42,7 +42,7 @@
         @Test
         func `append and remove from the back`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             buffer.append(10)
             buffer.append(20)
@@ -58,7 +58,7 @@
         @Test
         func `growth doubles capacity`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(2))
+                minimumCapacity: .init(clamping: 2)
             )
             let originalCap = buffer.capacity
 
@@ -123,7 +123,7 @@
         @Test
         func `single element`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .one
+                minimumCapacity: .init(clamping: .one)
             )
             buffer.append(42)
             #expect(buffer.count == .one)
@@ -135,9 +135,9 @@
         @Test
         func `reserve(minimum:) grows if needed`() {
             var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(2))
+                minimumCapacity: .init(clamping: 2)
             )
-            buffer.reserve(minimum: .init(_unchecked: Cardinal(100)))
+            buffer.reserve(minimum: .init(clamping: 100))
             #expect(buffer.capacity.underlying.rawValue >= 100)
         }
 
@@ -210,7 +210,7 @@
         @Test
         func `empty buffer properties`() {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                minimumCapacity: .init(_unchecked: Cardinal(4))
+                minimumCapacity: .init(clamping: 4)
             )
             let bufferIsEmpty = buffer.isEmpty
             #expect(bufferIsEmpty)
@@ -224,7 +224,7 @@
             {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                        minimumCapacity: .init(_unchecked: Cardinal(4))
+                        minimumCapacity: .init(clamping: 4)
                     )
                     buffer.append(1)
 
@@ -238,7 +238,7 @@
             func `move at an off-discipline slot traps instead of silently desyncing header count`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(
-                        minimumCapacity: .init(_unchecked: Cardinal(4))
+                        minimumCapacity: .init(clamping: 4)
                     )
                     buffer.append(1)
                     buffer.append(2)
@@ -253,7 +253,7 @@
             @Test(.hang)
             func `move at the first slot of an empty buffer traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
                     _ = buffer.move(at: 0)
                 }
             }
@@ -273,7 +273,7 @@
             @Test(.hang)
             func `an initialization past the capacity traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+                    var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
                     buffer.initialization = .linear(count: buffer.capacity.add.saturating(.one))
                 }
             }
@@ -281,14 +281,14 @@
 
         @Test
         func `an initialization up to the capacity fills the buffer`() {
-            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
             buffer.initialization = .linear(count: buffer.capacity)
             #expect(buffer.count == buffer.capacity)
         }
 
         @Test
         func `an empty buffer gives no element at either end`() {
-            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: 4)
+            var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear(minimumCapacity: .init(clamping: 4))
             #expect(buffer.peek(at: .front) == nil)
             #expect(buffer.peek(at: .back) == nil)
             #expect(buffer.front == nil)

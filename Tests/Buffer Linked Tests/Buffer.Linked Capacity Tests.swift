@@ -25,6 +25,18 @@
         }
 
         @Test
+        func `a shared list for more move-only elements than the address space holds throws`() {
+            var refusal: SharedUnique.Error?
+            do throws(SharedUnique.Error) {
+                let list = try SharedUnique(minimumCapacity: .init(UInt(Int.max)))
+                #expect(list.capacity == 0)
+            } catch {
+                refusal = error
+            }
+            #expect(refusal == .overflow)
+        }
+
+        @Test
         func `reserving what a list has changes nothing`() throws {
             var list: DoublyLinked<Int> = try .init(minimumCapacity: 6)
             try list.reserve(minimum: 6)

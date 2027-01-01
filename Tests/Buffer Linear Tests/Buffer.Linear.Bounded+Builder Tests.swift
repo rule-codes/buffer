@@ -34,7 +34,7 @@
         @Test
         func `Constructs within capacity`() throws {
             let buffer = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear
-                .Bounded(minimumCapacity: .init(_unchecked: Cardinal(8))) {
+                .Bounded(minimumCapacity: .init(clamping: 8)) {
                     1
                     2
                     3
@@ -49,7 +49,7 @@
         func `Throws on overflow`() {
             do {
                 _ = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                    minimumCapacity: .init(_unchecked: Cardinal(2))
+                    minimumCapacity: .init(clamping: 2)
                 ) {
                     1
                     2
@@ -67,7 +67,7 @@
         @Test
         func `Constructs noncopyable bounded buffer`() throws {
             let buffer = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Move>>.Linear
-                .Bounded(minimumCapacity: .init(_unchecked: Cardinal(4))) {
+                .Bounded(minimumCapacity: .init(clamping: 4)) {
                     Move(1)
                     Move(2)
                 }

@@ -31,7 +31,7 @@
             func `the shared bounded-linear column obeys the seam ledger laws`() {
                 let violations = Seam.Ledger.violations(
                     makeEmpty: {
-                        SharedBoundedLinear<Int>(BoundedLinear<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                        SharedBoundedLinear<Int>(BoundedLinear<Int>(minimumCapacity: .init(clamping: 4)))
                     },
                     element: { $0 }
                 )
@@ -46,7 +46,7 @@
 
             @Test
             func `copies share the box; a gated write detaches with capacity preserved exactly`() {
-                var s = SharedBoundedLinear<Int>(BoundedLinear<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                var s = SharedBoundedLinear<Int>(BoundedLinear<Int>(minimumCapacity: .init(clamping: 4)))
                 s.initialize(at: 0, to: 1)
                 s.initialize(at: 1, to: 2)
                 let capacityBefore = s.capacity
@@ -68,7 +68,7 @@
                 let tally = Tally()
                 do {
                     var s = SharedBoundedLinear<BoundedItem>(
-                        BoundedLinear<BoundedItem>(minimumCapacity: Tagged<BoundedItem, Cardinal>(2))
+                        BoundedLinear<BoundedItem>(minimumCapacity: .init(clamping: 2))
                     )
                     s.initialize(at: 0, to: BoundedItem(id: 7, tally: tally))
                     s.initialize(at: 1, to: BoundedItem(id: 8, tally: tally))

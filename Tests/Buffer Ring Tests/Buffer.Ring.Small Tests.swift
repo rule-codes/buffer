@@ -23,7 +23,7 @@
         @Test
         func `construct + enqueue (form-2, inline→heap spill) + drain via pop from the front (form-1)`() {
 
-            var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 4)
+            var ring = Buffer<SmallColumn>.Ring(minimumCapacity: .init(clamping: 4))
 
             for value in 1...16 {
                 ring.push(value, to: .back)
@@ -41,7 +41,7 @@
 
         @Test
         func `consuming .drain (form-1) over Memory.Small<64>`() {
-            var ring = Buffer<SmallColumn>.Ring(minimumCapacity: 2)
+            var ring = Buffer<SmallColumn>.Ring(minimumCapacity: .init(clamping: 2))
             ring.push(100, to: .back)
             ring.push(200, to: .back)
             ring.push(300, to: .back)

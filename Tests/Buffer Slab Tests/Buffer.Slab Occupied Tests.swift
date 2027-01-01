@@ -23,7 +23,7 @@
             try inline.insert(2, at: 2)
             #expect(walk(inline) == [0, 2, 2, 4])
 
-            var bounded = Slab.Bounded(minimumCapacity: 4)
+            var bounded = Slab.Bounded(minimumCapacity: .init(clamping: 4))
             try bounded.insert(1, at: 0)
             try bounded.insert(2, at: 2)
             #expect(walk(bounded) == [0, 2, 2, 4])

@@ -173,7 +173,7 @@
             let census = Model.Census()
             do {
                 var random = Model.Random(seed: seed)
-                var ring = Ring(minimumCapacity: .zero)
+                var ring = Ring(minimumCapacity: .init(clamping: .zero))
                 var model: [Int] = []
                 for step in 0..<Int(bitPattern: Model.operations(default: 2_000)) {
                     let count = model.count
@@ -209,7 +209,7 @@
             let census = Model.Census()
             do {
                 var random = Model.Random(seed: seed)
-                var ring = BoundedRing(minimumCapacity: 9)
+                var ring = BoundedRing(minimumCapacity: .init(clamping: 9))
                 let capacity = Int(ring.capacity.underlying.rawValue)
                 var model: [Int] = []
                 for step in 0..<Int(bitPattern: Model.operations(default: 2_000)) {
@@ -253,7 +253,7 @@
 
         @Test
         func `an index past the elements is refused and changes nothing`() {
-            var ring = IntRing(minimumCapacity: 4)
+            var ring = IntRing(minimumCapacity: .init(clamping: 4))
             ring.push(1, to: .back)
             ring.push(2, to: .back)
             #expect(ring.insert(3, at: index(3)) == 3)
@@ -267,7 +267,7 @@
 
         @Test
         func `an index past the elements of a bounded ring is refused and changes nothing`() {
-            var ring = IntRing.Bounded(minimumCapacity: 4)
+            var ring = IntRing.Bounded(minimumCapacity: .init(clamping: 4))
             ring.push(1, to: .back)
             ring.push(2, to: .back)
             #expect(ring.insert(3, at: index(3)) == 3)
@@ -281,7 +281,7 @@
 
         @Test
         func `no elements stand in the run past the back`() {
-            var ring = IntRing(minimumCapacity: 4)
+            var ring = IntRing(minimumCapacity: .init(clamping: 4))
             var lengths = [ring.span(from: index(0)).count]
             ring.push(1, to: .back)
             for start in 0...2 { lengths.append(ring.span(from: index(start)).count) }

@@ -40,7 +40,7 @@
         func `init fills the OutputSpan exactly`() throws {
 
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(4))
+                capacity: .init(clamping: 4)
             ) { span in
                 span.append(10)
                 span.append(20)
@@ -54,7 +54,7 @@
         @Test
         func `init with partial population leaves correct count`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(8))
+                capacity: .init(clamping: 8)
             ) { span in
                 span.append(1)
                 span.append(2)
@@ -68,7 +68,7 @@
         @Test
         func `init with empty closure yields empty buffer`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(4))
+                capacity: .init(clamping: 4)
             ) { _ in }
             #expect(buffer.isEmpty == true)
             #expect(buffer.count == .zero)
@@ -78,7 +78,7 @@
         @Test
         func `init with zero capacity`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .zero
+                capacity: .init(clamping: .zero)
             ) { _ in }
             #expect(buffer.isEmpty == true)
             #expect(buffer.count == .zero)
@@ -87,12 +87,12 @@
         @Test
         func `capacity is pinned to the exact requested capacity`() throws {
             let four = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(4))
+                capacity: .init(clamping: 4)
             ) { _ in }
             #expect(four.capacity == .init(_unchecked: Cardinal(4)))
 
             let nine = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(9))
+                capacity: .init(clamping: 9)
             ) { _ in }
             #expect(nine.capacity == .init(_unchecked: Cardinal(9)))
         }
@@ -104,7 +104,7 @@
         func `OutputSpan freeCapacity decreases with appends`() throws {
             var captured: [Int] = []
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(3))
+                capacity: .init(clamping: 3)
             ) { span in
                 captured.append(span.freeCapacity)
                 span.append(100)
@@ -120,7 +120,7 @@
         func `OutputSpan isFull reflects requested capacity`() throws {
             var fullAtEnd: Bool = false
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                capacity: .init(_unchecked: Cardinal(2))
+                capacity: .init(clamping: 2)
             ) { span in
                 span.append(1)
                 span.append(2)
@@ -136,7 +136,7 @@
         @Test
         func `init with noncopyable elements`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<MoveOnly>>.Linear
-                .Bounded(capacity: .init(_unchecked: Cardinal(3))) { span in
+                .Bounded(capacity: .init(clamping: 3)) { span in
                     span.append(MoveOnly(1))
                     span.append(MoveOnly(2))
                     span.append(MoveOnly(3))
@@ -147,7 +147,7 @@
         @Test
         func `init partial-populate with noncopyable elements`() throws {
             let buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<MoveOnly>>.Linear
-                .Bounded(capacity: .init(_unchecked: Cardinal(5))) { span in
+                .Bounded(capacity: .init(clamping: 5)) { span in
                     span.append(MoveOnly(42))
                 }
             #expect(buffer.count == .one)
@@ -161,7 +161,7 @@
         func `init throws propagates the error`() {
             #expect(throws: FixtureError.deliberate) {
                 _ = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Linear.Bounded(
-                    capacity: .init(_unchecked: Cardinal(4))
+                    capacity: .init(clamping: 4)
                 ) { span throws(FixtureError) in
                     span.append(1)
                     span.append(2)
@@ -175,7 +175,7 @@
 
             #expect(throws: FixtureError.deliberate) {
                 _ = try Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<MoveOnly>>.Linear
-                    .Bounded(capacity: .init(_unchecked: Cardinal(3))) { span throws(FixtureError) in
+                    .Bounded(capacity: .init(clamping: 3)) { span throws(FixtureError) in
                         span.append(MoveOnly(1))
                         span.append(MoveOnly(2))
                         throw FixtureError.deliberate

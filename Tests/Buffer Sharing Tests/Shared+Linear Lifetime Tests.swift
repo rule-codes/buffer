@@ -37,7 +37,7 @@
 
     private func shared(of ids: Swift::Range<Int>, capacity: Int, _ census: Census) -> SharedColumn<Member> {
         var column = SharedColumn<Member>(
-            Column<Member>(minimumCapacity: Tagged<Member, Cardinal>(_unchecked: Cardinal(UInt(capacity))))
+            Column<Member>(minimumCapacity: .init(clamping: Tagged<Member, Cardinal>(_unchecked: Cardinal(UInt(capacity)))))
         )
         ids.forEach { id in
             column.append(Member(id, census))
@@ -133,8 +133,8 @@
                 let census = Census()
                 do {
                     var column = shared(of: 0..<5, capacity: 8, census)
-                    column.reserve(minimum: Tagged<Member, Cardinal>(_unchecked: Cardinal(100)))
-                    column.reallocate(capacity: Tagged<Member, Cardinal>(_unchecked: Cardinal(16)))
+                    column.reserve(minimum: .init(clamping: 100))
+                    column.reallocate(capacity: .init(clamping: 16))
                     let alive = census.destroyed.isEmpty
                     #expect(alive)
                     _ = consume column
@@ -146,7 +146,7 @@
             func `elements that cannot be copied are destroyed once when the buffer is dropped`() {
                 let census = Census()
                 do {
-                    var column = SharedColumn<Token>(Column<Token>(minimumCapacity: .zero))
+                    var column = SharedColumn<Token>(Column<Token>(minimumCapacity: .init(clamping: .zero)))
                     for id in 0..<40 {
                         column.append(Token(id: id, census: census))
                     }

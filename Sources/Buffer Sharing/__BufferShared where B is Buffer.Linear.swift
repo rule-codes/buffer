@@ -1,8 +1,7 @@
 #if Sharing
     public import Buffer
     public import Buffer_Linear
-    public import Buffer_Storage
-    public import Cardinal
+    import Cardinal
     import Carrier
     import Index
     public import Memory
@@ -12,7 +11,7 @@
     import Property
     public import Storage
     import Store
-    public import Tagged
+    import Tagged
 
     extension __BufferShared where Element: ~Copyable, B: ~Copyable {
 
@@ -78,15 +77,6 @@
         }
 
         @inlinable
-        public mutating func reserve<Resource: Memory.Growable & ~Copyable>(minimum minimumCapacity: Tagged<Element, Cardinal>)
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity(stopping: minimumCapacity))
-        }
-
-        @inlinable
         public mutating func reallocate<Resource: Memory.Growable & ~Copyable>(
             capacity newCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
         )
@@ -96,15 +86,6 @@
         {
             unshare()
             unsafe box.unguarded.reallocate(capacity: newCapacity)
-        }
-
-        @inlinable
-        public mutating func reallocate<Resource: Memory.Growable & ~Copyable>(capacity newCapacity: Tagged<Element, Cardinal>)
-        where
-            B == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<Element>>.Linear,
-            Element: Copyable
-        {
-            reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity(stopping: newCapacity))
         }
     }
 

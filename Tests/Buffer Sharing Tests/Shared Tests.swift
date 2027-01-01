@@ -40,11 +40,11 @@
     private typealias SharedColumn<E: ~Copyable> = Buffer<HeapColumn<E>>.Shared
 
     private func makeShared<E>(capacity: UInt) -> SharedColumn<E> {
-        SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
+        SharedColumn<E>(HeapColumn<E>(minimumCapacity: .init(clamping: Tagged<E, Cardinal>(capacity))))
     }
 
     private func makeSharedMoveOnly(capacity: UInt) -> SharedColumn<Item> {
-        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: Tagged<Item, Cardinal>(capacity)))
+        SharedColumn<Item>(HeapColumn<Item>(minimumCapacity: .init(clamping: Tagged<Item, Cardinal>(capacity))))
     }
 
     @Suite

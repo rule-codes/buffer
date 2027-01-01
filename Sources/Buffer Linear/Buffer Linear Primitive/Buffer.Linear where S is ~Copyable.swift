@@ -1,5 +1,4 @@
 #if Linear
-    public import Buffer_Storage
     public import Cardinal
     public import Index
     public import Memory
@@ -19,13 +18,6 @@
             minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
             self.init(header: Self.Header(), storage: S(minimumCapacity: minimumCapacity))
-        }
-
-        @inlinable
-        public init<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimumCapacity: Tagged<Element, Cardinal>
-        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            self.init(minimumCapacity: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable
@@ -148,14 +140,6 @@
             if minimumCapacity.count > capacity {
                 _growTo(minimumCapacity.count)
             }
-        }
-
-        @inlinable
-        public mutating func reserve<Element: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            minimum minimumCapacity: Tagged<Element, Cardinal>
-        )
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<Element> {
-            reserve(minimum: S.Capacity(stopping: minimumCapacity))
         }
 
         @inlinable

@@ -27,7 +27,7 @@
         func `a slab drops each element it still holds once, and no removed one again`() throws {
             let ledger = Ledger()
             do {
-                var slab = Slab(minimumCapacity: 8)
+                var slab = Slab(minimumCapacity: .init(clamping: 8))
                 for id in 0..<5 { try slab.insert(Tracked(id: id, ledger: ledger), at: Index::Index<Bit::Bit>(Ordinal(UInt(id)))) }
                 _ = slab.remove(at: 3)
                 _ = try slab.update(at: 1, with: Tracked(id: 10, ledger: ledger))
@@ -40,7 +40,7 @@
         func `removeAll drops each element at once and the slab can be filled again`() throws {
             let ledger = Ledger()
             do {
-                var slab = Slab.Bounded(minimumCapacity: 2)
+                var slab = Slab.Bounded(minimumCapacity: .init(clamping: 2))
                 try slab.insert(Tracked(id: 0, ledger: ledger), at: 0)
                 try slab.insert(Tracked(id: 1, ledger: ledger), at: 1)
                 slab.removeAll()
@@ -53,7 +53,7 @@
         @Test
         func `an element that cannot be inserted is dropped`() throws {
             let ledger = Ledger()
-            var slab = Slab(minimumCapacity: 1)
+            var slab = Slab(minimumCapacity: .init(clamping: 1))
             #expect(throws: Slab.Error.bounds) { try slab.insert(Tracked(id: 7, ledger: ledger), at: 1) }
             #expect(ledger.dropped == [7])
         }

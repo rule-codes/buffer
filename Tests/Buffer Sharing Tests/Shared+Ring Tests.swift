@@ -32,7 +32,7 @@
             @Test
             func `the shared growable-ring column obeys the seam ledger laws`() {
                 let violations = Seam.Ledger.violations(
-                    makeEmpty: { SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4))) },
+                    makeEmpty: { SharedRing<Int>(GrowableRing<Int>(minimumCapacity: .init(clamping: 4))) },
                     element: { $0 }
                 )
                 #expect(violations.isEmpty, "\(violations)")
@@ -42,7 +42,7 @@
             func `the shared bounded-ring column obeys the seam ledger laws`() {
                 let violations = Seam.Ledger.violations(
                     makeEmpty: {
-                        SharedBoundedRing<Int>(BoundedRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                        SharedBoundedRing<Int>(BoundedRing<Int>(minimumCapacity: .init(clamping: 4)))
                     },
                     element: { $0 }
                 )
@@ -57,7 +57,7 @@
 
             @Test
             func `copies share the box until a gated seam write diverges them`() {
-                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: .init(clamping: 4)))
                 s.initialize(at: 0, to: 1)
                 s.initialize(at: 1, to: 2)
                 let t = s
@@ -74,7 +74,7 @@
 
             @Test
             func `a front move through the seam detaches from the sibling`() {
-                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: .init(clamping: 4)))
                 s.initialize(at: 0, to: 7)
                 s.initialize(at: 1, to: 8)
                 let t = s
@@ -98,7 +98,7 @@
 
             @Test
             func `withUnique detaches first and reaches ops the seam cannot spell`() {
-                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4)))
+                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: .init(clamping: 4)))
                 s.initialize(at: 0, to: 2)
                 let t = s
                 s.modify { ring in
@@ -119,7 +119,7 @@
                 let tally = Tally()
                 do {
                     var s = SharedRing<ScopedItem>(
-                        GrowableRing<ScopedItem>(minimumCapacity: Tagged<ScopedItem, Cardinal>(2))
+                        GrowableRing<ScopedItem>(minimumCapacity: .init(clamping: 2))
                     )
                     s.modify(consuming: ScopedItem(id: 1, tally: tally)) { ring, item in
                         ring.push(item, to: .back)
@@ -135,7 +135,7 @@
 
             @Test
             func `withColumn reads without detaching`() {
-                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(2)))
+                var s = SharedRing<Int>(GrowableRing<Int>(minimumCapacity: .init(clamping: 2)))
                 s.initialize(at: 0, to: 42)
                 let t = s
                 let read = s.read { ring in ring[0] }
@@ -147,7 +147,7 @@
 
             @Test
             func `the bounded column rejects on full through the box`() {
-                var s = SharedBoundedRing<Int>(BoundedRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(2)))
+                var s = SharedBoundedRing<Int>(BoundedRing<Int>(minimumCapacity: .init(clamping: 2)))
                 s.initialize(at: 0, to: 1)
                 s.initialize(at: 1, to: 2)
                 let rejected = s.modify { ring in
@@ -180,7 +180,7 @@
                 let tally = Tally()
                 do {
                     var s = SharedRing<DrainItem>(
-                        GrowableRing<DrainItem>(minimumCapacity: Tagged<DrainItem, Cardinal>(4))
+                        GrowableRing<DrainItem>(minimumCapacity: .init(clamping: 4))
                     )
                     s.initialize(at: 0, to: DrainItem(id: 1, tally: tally))
                     s.initialize(at: 1, to: DrainItem(id: 2, tally: tally))
@@ -200,7 +200,7 @@
                 let tally = Tally()
                 do {
                     var s = SharedBoundedRing<DrainItem>(
-                        BoundedRing<DrainItem>(minimumCapacity: Tagged<DrainItem, Cardinal>(2))
+                        BoundedRing<DrainItem>(minimumCapacity: .init(clamping: 2))
                     )
                     s.initialize(at: 0, to: DrainItem(id: 5, tally: tally))
                 }

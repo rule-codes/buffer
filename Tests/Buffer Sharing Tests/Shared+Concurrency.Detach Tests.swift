@@ -23,7 +23,7 @@
     private typealias SharedBounded<E: ~Copyable> = Buffer<BoundedColumn<E>>.Shared
 
     private func makeShared<E>(capacity: UInt) -> SharedColumn<E> {
-        SharedColumn<E>(HeapColumn<E>(minimumCapacity: Tagged<E, Cardinal>(capacity)))
+        SharedColumn<E>(HeapColumn<E>(minimumCapacity: .init(clamping: Tagged<E, Cardinal>(capacity))))
     }
 
     private final class Ledger: Sendable {
@@ -96,7 +96,7 @@
 
             @Test(.hang, arguments: [2, 8])
             func `bounded column: concurrent detach preserves capacity exactly`(width: Int) async {
-                var proto = SharedBounded<Int>(BoundedColumn<Int>(minimumCapacity: Tagged<Int, Cardinal>(8)))
+                var proto = SharedBounded<Int>(BoundedColumn<Int>(minimumCapacity: .init(clamping: 8)))
                 proto.initialize(at: 0, to: 10)
                 proto.initialize(at: 1, to: 11)
                 let frozen = proto

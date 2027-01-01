@@ -41,7 +41,7 @@
             func `dropping the buffer destroys each counted element once, as the buffer keeps the ledger`() {
                 let census = Census()
                 do {
-                    var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(4)))
+                    var buffer = Column<Tracked>(minimumCapacity: .init(clamping: 4))
                     for id in 0..<4 {
                         buffer.append(Tracked(id, in: census))
                     }
@@ -55,7 +55,7 @@
             func `splitting and dropping both parts destroys each element once`() {
                 let census = Census()
                 do {
-                    var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(4)))
+                    var buffer = Column<Tracked>(minimumCapacity: .init(clamping: 4))
                     for id in 0..<4 {
                         buffer.append(Tracked(id, in: census))
                     }
@@ -70,7 +70,7 @@
             func `dropping a bounded buffer destroys each counted element once`() {
                 let census = Census()
                 do {
-                    var buffer = Column<Tracked>.Bounded(minimumCapacity: .init(_unchecked: Cardinal(3)))
+                    var buffer = Column<Tracked>.Bounded(minimumCapacity: .init(clamping: 3))
                     for id in 0..<3 {
                         _ = buffer.append(Tracked(id, in: census))
                     }
@@ -84,7 +84,7 @@
             func `growth keeps every element in order and destroys none`() {
                 let census = Census()
                 do {
-                    var buffer = Column<Tracked>(minimumCapacity: .one)
+                    var buffer = Column<Tracked>(minimumCapacity: .init(clamping: .one))
                     for id in 0..<100 {
                         buffer.append(Tracked(id, in: census))
                     }
@@ -104,7 +104,7 @@
             func `reserving capacity moves the elements across unchanged`() {
                 var buffer = Column<String>(["a long enough string to live on the heap", "second", "third"])
 
-                buffer.reserve(minimum: .init(_unchecked: Cardinal(64)))
+                buffer.reserve(minimum: .init(clamping: 64))
 
                 #expect(buffer.count == .init(_unchecked: Cardinal(3)))
                 #expect(buffer.capacity >= .init(_unchecked: Cardinal(64)))
@@ -121,7 +121,7 @@
                 do {
                     var copy: Column<Tracked>
                     do {
-                        var original = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(8)))
+                        var original = Column<Tracked>(minimumCapacity: .init(clamping: 8))
                         for id in 0..<5 {
                             original.append(Tracked(id, in: census))
                         }
@@ -145,7 +145,7 @@
             func `clone with a larger capacity holds the same elements`() {
                 let original = Column<String>(["a long enough string to live on the heap", "second"])
 
-                let copy = original.clone(capacity: .init(_unchecked: Cardinal(32)))
+                let copy = original.clone(capacity: .init(clamping: 32))
 
                 #expect(copy.count == .init(_unchecked: Cardinal(2)))
                 #expect(copy.capacity >= .init(_unchecked: Cardinal(32)))
@@ -160,7 +160,7 @@
             func `removing all while keeping capacity destroys each element once and leaves the buffer reusable`() {
                 let census = Census()
                 do {
-                    var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(8)))
+                    var buffer = Column<Tracked>(minimumCapacity: .init(clamping: 8))
                     for id in 0..<5 {
                         buffer.append(Tracked(id, in: census))
                     }
@@ -204,7 +204,7 @@
             @Test
             func `removing all without keeping capacity destroys each element once`() {
                 let census = Census()
-                var buffer = Column<Tracked>(minimumCapacity: .init(_unchecked: Cardinal(8)))
+                var buffer = Column<Tracked>(minimumCapacity: .init(clamping: 8))
                 for id in 0..<3 {
                     buffer.append(Tracked(id, in: census))
                 }
@@ -218,7 +218,7 @@
 
             @Test
             func `removing all from an empty buffer changes nothing`() {
-                var buffer = Column<String>(minimumCapacity: .init(_unchecked: Cardinal(4)))
+                var buffer = Column<String>(minimumCapacity: .init(clamping: 4))
 
                 buffer.removeAll()
 

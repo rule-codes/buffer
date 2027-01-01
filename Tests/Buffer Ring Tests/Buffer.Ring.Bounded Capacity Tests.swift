@@ -30,9 +30,9 @@
 
         @Test
         func `a head outside the capacity makes no ring`() {
-            #expect(head(of: Bounded(minimumCapacity: 5, head: 4)) == 4)
-            #expect(head(of: Bounded(minimumCapacity: 5, head: 5)) == nil)
-            #expect(head(of: Bounded(minimumCapacity: 0, head: 0)) == 0)
+            #expect(head(of: Bounded(minimumCapacity: .init(clamping: 5), head: 4)) == 4)
+            #expect(head(of: Bounded(minimumCapacity: .init(clamping: 5), head: 5)) == nil)
+            #expect(head(of: Bounded(minimumCapacity: .init(clamping: 0), head: 0)) == 0)
         }
 
         @Test
@@ -40,7 +40,7 @@
             let full = try Bounded([1, 2, 3], capacity: 3)
             #expect(elements(of: full) == [1, 2, 3])
             #expect(throws: Bounded.Error.capacityExceeded) { _ = try Bounded([1, 2, 3], capacity: 2) }
-            let built = try Bounded(minimumCapacity: 2) {
+            let built = try Bounded(minimumCapacity: .init(clamping: 2)) {
                 1
                 2
             }
@@ -49,7 +49,7 @@
 
         @Test
         func `elements pushed to the front come before the others`() {
-            var ring = Bounded(minimumCapacity: 3)
+            var ring = Bounded(minimumCapacity: .init(clamping: 3))
             ring.push(2, to: .front)
             ring.push(1, to: .front)
             ring.push(3, to: .back)
@@ -60,7 +60,7 @@
             @Test(.hang)
             func `writing at the count traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = Bounded(minimumCapacity: 4)
+                    var ring = Bounded(minimumCapacity: .init(clamping: 4))
                     ring.push(1, to: .back)
                     ring[1] = 2
                 }
@@ -69,7 +69,7 @@
             @Test(.hang)
             func `initialize past the count traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = Bounded(minimumCapacity: 4)
+                    var ring = Bounded(minimumCapacity: .init(clamping: 4))
                     ring.initialize(at: 1, to: 1)
                 }
             }
@@ -77,7 +77,7 @@
             @Test(.hang)
             func `initialize on a full ring traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = Bounded(minimumCapacity: 1)
+                    var ring = Bounded(minimumCapacity: .init(clamping: 1))
                     ring.initialize(at: 0, to: 1)
                     ring.initialize(at: 1, to: 2)
                 }
@@ -86,7 +86,7 @@
             @Test(.hang)
             func `move from an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = Bounded(minimumCapacity: 1)
+                    var ring = Bounded(minimumCapacity: .init(clamping: 1))
                     _ = ring.move(at: 0)
                 }
             }
@@ -94,7 +94,7 @@
             @Test(.hang)
             func `move between the front and the back traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = Bounded(minimumCapacity: 3)
+                    var ring = Bounded(minimumCapacity: .init(clamping: 3))
                     for element in 0..<3 { ring.push(element, to: .back) }
                     _ = ring.move(at: 1)
                 }

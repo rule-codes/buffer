@@ -4,14 +4,9 @@
     extension Buffer.Ring where S: Store.`Protocol`, S: ~Copyable {
 
         @inlinable
-        public init<E>(
-            _ elements: [E],
-            minimumCapacity: UInt = 0
-        ) where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {
-            let cap: Tagged<E, Cardinal> = .init(
-                _unchecked: Cardinal(Swift::max(UInt(elements.count), minimumCapacity))
-            )
-            var buffer = Self(minimumCapacity: cap)
+        public init<E>(_ elements: [E])
+        where S == Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<E> {
+            var buffer = Self(minimumCapacity: .init(clamping: .init(UInt(elements.count))))
             for element in elements {
                 buffer.push(element, to: .back)
             }

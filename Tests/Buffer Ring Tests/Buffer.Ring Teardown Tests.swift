@@ -72,7 +72,7 @@
                 let tally = Tally()
                 var live: [Int] = []
                 do {
-                    var ring = Ring(minimumCapacity: 4)
+                    var ring = Ring(minimumCapacity: .init(clamping: 4))
                     live = wrap(&ring, tally: tally)
                     var drained: [Int] = []
                     ring.drain { element in drained.append(element.id) }
@@ -86,7 +86,7 @@
                 let tally = Tally()
                 var live: [Int] = []
                 do {
-                    var ring = BoundedRing(minimumCapacity: 4)
+                    var ring = BoundedRing(minimumCapacity: .init(clamping: 4))
                     live = wrap(&ring, tally: tally)
                     var drained: [Int] = []
                     ring.drain { element in drained.append(element.id) }
@@ -100,7 +100,7 @@
                 let tally = Tally()
                 var total = 0
                 do {
-                    var ring = Ring(minimumCapacity: 4)
+                    var ring = Ring(minimumCapacity: .init(clamping: 4))
                     total = wrap(&ring, tally: tally).count + 2
                     #expect(tally.destroyed.sorted() == [0, 1])
                 }
@@ -112,7 +112,7 @@
                 let tally = Tally()
                 var total = 0
                 do {
-                    var ring = BoundedRing(minimumCapacity: 4)
+                    var ring = BoundedRing(minimumCapacity: .init(clamping: 4))
                     total = wrap(&ring, tally: tally).count + 2
                     #expect(tally.destroyed.sorted() == [0, 1])
                 }
@@ -124,7 +124,7 @@
                 let tally = Tally()
                 var total = 0
                 do {
-                    var ring = Ring(minimumCapacity: 4)
+                    var ring = Ring(minimumCapacity: .init(clamping: 4))
                     var live = wrap(&ring, tally: tally)
                     total = live.count + 2
                     ring.push(Tracked(id: total, tally: tally), to: .back)
@@ -142,7 +142,7 @@
             func `restore destroys the elements pushed since the checkpoint`() throws {
                 let tally = Tally()
                 do {
-                    var ring = Ring(minimumCapacity: 8)
+                    var ring = Ring(minimumCapacity: .init(clamping: 8))
                     ring.push(Tracked(id: 0, tally: tally), to: .back)
                     ring.push(Tracked(id: 1, tally: tally), to: .back)
                     let checkpoint = ring.checkpoint
@@ -159,7 +159,7 @@
             func `bounded restore destroys the elements pushed since the checkpoint`() throws {
                 let tally = Tally()
                 do {
-                    var ring = BoundedRing(minimumCapacity: 8)
+                    var ring = BoundedRing(minimumCapacity: .init(clamping: 8))
                     _ = ring.push(Tracked(id: 0, tally: tally), to: .back)
                     let checkpoint = ring.checkpoint
                     _ = ring.push(Tracked(id: 1, tally: tally), to: .back)
@@ -179,7 +179,7 @@
 
             @Test
             func `restore after the front was popped is refused and changes nothing`() {
-                var ring = IntRing(minimumCapacity: 8)
+                var ring = IntRing(minimumCapacity: .init(clamping: 8))
                 ring.push(1, to: .back)
                 ring.push(2, to: .back)
                 let checkpoint = ring.checkpoint
@@ -191,7 +191,7 @@
 
             @Test
             func `restore to a checkpoint just taken changes nothing`() throws {
-                var ring = IntRing(minimumCapacity: 4)
+                var ring = IntRing(minimumCapacity: .init(clamping: 4))
                 ring.push(1, to: .back)
                 #expect(ring.restore(to: ring.checkpoint) == true)
                 #expect(ring.count == 1)
@@ -200,15 +200,15 @@
 
             @Test
             func `restore after growth is refused`() {
-                var ring = IntRing(minimumCapacity: 1)
+                var ring = IntRing(minimumCapacity: .init(clamping: 1))
                 let checkpoint = ring.checkpoint
-                ring.reserve(minimum: 64)
+                ring.reserve(minimum: .init(clamping: 64))
                 #expect(ring.restore(to: checkpoint) == false)
             }
 
             @Test
             func `restore to a checkpoint of more elements is refused and changes nothing`() {
-                var ring = IntRing(minimumCapacity: 4)
+                var ring = IntRing(minimumCapacity: .init(clamping: 4))
                 ring.push(1, to: .back)
                 ring.push(2, to: .back)
                 let checkpoint = ring.checkpoint
@@ -219,7 +219,7 @@
 
             @Test
             func `an empty ring has no element at either end`() {
-                var ring = IntRing(minimumCapacity: 4)
+                var ring = IntRing(minimumCapacity: .init(clamping: 4))
                 for position in [Buffer<Never>.Position.front, .back] {
                     #expect(ring.pop(from: position) == nil)
                     #expect(ring.peek(at: position) == nil)
@@ -232,7 +232,7 @@
 
             @Test
             func `an empty bounded ring has no element at either end`() {
-                var ring = IntBoundedRing(minimumCapacity: 4)
+                var ring = IntBoundedRing(minimumCapacity: .init(clamping: 4))
                 for position in [Buffer<Never>.Position.front, .back] {
                     #expect(ring.pop(from: position) == nil)
                     #expect(ring.peek(at: position) == nil)
@@ -245,16 +245,16 @@
 
             @Test
             func `a capacity below the count becomes the count`() {
-                var ring = IntRing(minimumCapacity: 4)
-                var bounded = IntBoundedRing(minimumCapacity: 4)
+                var ring = IntRing(minimumCapacity: .init(clamping: 4))
+                var bounded = IntBoundedRing(minimumCapacity: .init(clamping: 4))
                 for value in 0..<3 {
                     ring.push(value, to: .back)
                     bounded.push(value, to: .back)
                 }
-                #expect(ring.clone(capacity: 2).capacity == 3)
-                #expect(bounded.clone(capacity: 2).capacity == 3)
-                ring.reallocate(capacity: 2)
-                bounded.reallocate(capacity: 2)
+                #expect(ring.clone(capacity: .init(clamping: 2)).capacity == 3)
+                #expect(bounded.clone(capacity: .init(clamping: 2)).capacity == 3)
+                ring.reallocate(capacity: .init(clamping: 2))
+                bounded.reallocate(capacity: .init(clamping: 2))
                 #expect(ring.capacity == 3)
                 #expect(bounded.capacity == 3)
                 #expect(ring.count == 3)
@@ -272,7 +272,7 @@
             @Test
             func `removeAll destroys every element at once and leaves the ring usable`() {
                 let tally = Tally()
-                var ring = Ring(minimumCapacity: 4)
+                var ring = Ring(minimumCapacity: .init(clamping: 4))
                 let live = wrap(&ring, tally: tally)
                 ring.removeAll()
                 #expect(tally.destroyed == [0, 1] + live)
@@ -283,7 +283,7 @@
             @Test(.hang)
             func `subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = IntRing(minimumCapacity: 4)
+                    var ring = IntRing(minimumCapacity: .init(clamping: 4))
                     ring.push(1, to: .back)
                     _ = ring[Index<Int>(_unchecked: Ordinal(1))]
                 }
@@ -292,7 +292,7 @@
             @Test(.hang)
             func `writing through the subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = IntRing(minimumCapacity: 4)
+                    var ring = IntRing(minimumCapacity: .init(clamping: 4))
                     ring.push(1, to: .back)
                     ring[Index<Int>(_unchecked: Ordinal(1))] = 2
                 }
@@ -301,7 +301,7 @@
             @Test(.hang)
             func `bounded subscript at count traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = IntBoundedRing(minimumCapacity: 4)
+                    var ring = IntBoundedRing(minimumCapacity: .init(clamping: 4))
                     _ = ring.push(1, to: .back)
                     _ = ring[Index<Int>(_unchecked: Ordinal(1))]
                 }

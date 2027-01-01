@@ -26,7 +26,7 @@
 
             @Test
             func `the growable ring preserves FIFO order through its public seam`() {
-                var ring = GrowableRing<Int>(minimumCapacity: 4)
+                var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                 ring.push(1, to: .back)
                 ring.push(2, to: .back)
                 ring.push(3, to: .back)
@@ -39,7 +39,7 @@
 
             @Test
             func `the bounded ring rejects overflow through its public seam`() {
-                var ring = BoundedRing<Int>(minimumCapacity: 2)
+                var ring = BoundedRing<Int>(minimumCapacity: .init(clamping: 2))
                 #expect(ring.push(1, to: .back) == nil)
                 #expect(ring.push(2, to: .back) == nil)
                 #expect(ring.push(3, to: .back) == 3)
@@ -55,7 +55,7 @@
 
             @Test
             func `FIFO order survives a physical wrap driven purely through seam ops`() {
-                var ring = GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4))
+                var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                 ring.initialize(at: 0, to: 1)
                 ring.initialize(at: 1, to: 2)
                 ring.initialize(at: 2, to: 3)
@@ -75,7 +75,7 @@
 
             @Test
             func `the logical subscript re-anchors after a front move`() {
-                var ring = GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4))
+                var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                 ring.initialize(at: 0, to: 10)
                 ring.initialize(at: 1, to: 20)
                 ring.initialize(at: 2, to: 30)
@@ -91,7 +91,7 @@
 
             @Test
             func `back moves retreat the tail without touching the head`() {
-                var ring = GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(3))
+                var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 3))
                 ring.initialize(at: 0, to: 1)
                 ring.initialize(at: 1, to: 2)
                 ring.initialize(at: 2, to: 3)
@@ -105,7 +105,7 @@
 
             @Test
             func `the bounded ring rides the same seam discipline`() {
-                var ring = BoundedRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(3))
+                var ring = BoundedRing<Int>(minimumCapacity: .init(clamping: 3))
                 ring.initialize(at: 0, to: 7)
                 ring.initialize(at: 1, to: 8)
                 _ = ring.move(at: 0)
@@ -127,7 +127,7 @@
             func `dropping a WRAPPED ring destroys exactly the live elements`() {
                 let ledger = Ledger()
                 do {
-                    var ring = GrowableRing<SeamItem>(minimumCapacity: Tagged<SeamItem, Cardinal>(4))
+                    var ring = GrowableRing<SeamItem>(minimumCapacity: .init(clamping: 4))
                     ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(0))), to: SeamItem(1, ledger))
                     ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(1))), to: SeamItem(2, ledger))
                     ring.initialize(at: Index<SeamItem>(_unchecked: Ordinal(UInt(2))), to: SeamItem(3, ledger))
@@ -166,7 +166,7 @@
             @Test(.hang)
             func `initialize at any slot but the one past the back traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = GrowableRing<Int>(minimumCapacity: 4)
+                    var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                     ring.initialize(at: 0, to: 1)
                     ring.initialize(at: 2, to: 2)
                 }
@@ -175,7 +175,7 @@
             @Test(.hang)
             func `initialize on a full ring traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = GrowableRing<Int>(minimumCapacity: 1)
+                    var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 1))
                     while !ring.isFull { ring.push(1, to: .back) }
                     ring.initialize(at: ring.count.map(Ordinal.init), to: 2)
                 }
@@ -184,7 +184,7 @@
             @Test(.hang)
             func `move on an empty ring traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = GrowableRing<Int>(minimumCapacity: 4)
+                    var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                     _ = ring.move(at: 0)
                 }
             }
@@ -192,7 +192,7 @@
             @Test(.hang)
             func `move between the front and the back traps`() async {
                 await #expect(processExitsWith: .failure) {
-                    var ring = GrowableRing<Int>(minimumCapacity: 4)
+                    var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                     for slot in 0..<3 { ring.push(slot, to: .back) }
                     _ = ring.move(at: 1)
                 }
@@ -206,7 +206,7 @@
 
             @Test
             func `cloning a WRAPPED ring preserves logical order and detaches storage`() {
-                var ring = GrowableRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(4))
+                var ring = GrowableRing<Int>(minimumCapacity: .init(clamping: 4))
                 ring.initialize(at: 0, to: 1)
                 ring.initialize(at: 1, to: 2)
                 ring.initialize(at: 2, to: 3)
@@ -231,7 +231,7 @@
 
             @Test
             func `cloning a bounded ring preserves the fixed capacity`() {
-                var ring = BoundedRing<Int>(minimumCapacity: Tagged<Int, Cardinal>(3))
+                var ring = BoundedRing<Int>(minimumCapacity: .init(clamping: 3))
                 ring.initialize(at: 0, to: 7)
                 ring.initialize(at: 1, to: 8)
                 let copy = ring.clone()

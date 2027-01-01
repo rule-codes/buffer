@@ -16,7 +16,7 @@
 
         @Test
         func `growable slab counts and visits its occupied slots`() throws {
-            var slab = Slab(minimumCapacity: 8)
+            var slab = Slab(minimumCapacity: .init(clamping: 8))
             try slab.insert(1, at: 2)
             try slab.insert(2, at: 5)
             #expect(slab.count == 2)
@@ -27,7 +27,7 @@
 
         @Test
         func `bounded slab counts, fills and visits its occupied slots`() throws {
-            var slab = Slab.Bounded(minimumCapacity: 2)
+            var slab = Slab.Bounded(minimumCapacity: .init(clamping: 2))
             try slab.insert(1, at: 0)
             #expect(slab.count == 1)
             let partly = slab.isFull
@@ -70,8 +70,8 @@
 
         @Test
         func `a slab is full once its last slot is taken`() throws {
-            var slab = Slab(minimumCapacity: 2)
-            var bounded = Slab.Bounded(minimumCapacity: 2)
+            var slab = Slab(minimumCapacity: .init(clamping: 2))
+            var bounded = Slab.Bounded(minimumCapacity: .init(clamping: 2))
             try slab.insert(1, at: 0)
             try bounded.insert(1, at: 0)
             #expect([slab.isFull, bounded.isFull] == [false, false])

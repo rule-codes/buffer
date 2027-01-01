@@ -16,7 +16,7 @@
             @Test
             func `clone preserves the occupied slots`() throws {
                 var original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try original.insert(10, at: 0)
                 try original.insert(20, at: 3)
@@ -34,7 +34,7 @@
             @Test
             func `clone yields an independent copy`() throws {
                 var original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try original.insert(10, at: 0)
                 try original.insert(20, at: 3)
@@ -58,7 +58,7 @@
             @Test
             func `clone of an empty slab is empty`() {
                 let original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 4
+                    minimumCapacity: .init(clamping: 4)
                 )
                 let copy = original.clone()
                 #expect(copy.isEmpty == true)
@@ -69,7 +69,7 @@
             func `original and clone each free exactly once`() throws {
 
                 var original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 4
+                    minimumCapacity: .init(clamping: 4)
                 )
                 try original.insert(10, at: 0)
                 try original.insert(20, at: 2)
@@ -84,7 +84,7 @@
             @Test
             func `Bounded clone preserves the occupied slots`() throws {
                 var original = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab.Bounded(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try original.insert(10, at: 0)
                 try original.insert(20, at: 3)
@@ -99,7 +99,7 @@
             @Test
             func `bitmap stays synced after insert-remove cycle`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 1)
@@ -115,7 +115,7 @@
             @Test
             func `bitmap stays synced after removeAll`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 3)
@@ -128,7 +128,7 @@
             @Test
             func `bitmap stays synced after drain`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 try buffer.insert(20, at: 3)
@@ -140,7 +140,7 @@
             @Test
             func `update preserves the new value`() throws {
                 var buffer = Buffer<Storage<Memory.Allocator<Memory.Small<0>>>.Contiguous<Int>>.Slab(
-                    minimumCapacity: 8
+                    minimumCapacity: .init(clamping: 8)
                 )
                 try buffer.insert(10, at: 0)
                 _ = try buffer.update(at: 0, with: 99)

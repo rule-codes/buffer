@@ -16,14 +16,14 @@
 
     extension Allocations {
         private static func linear() -> Linear {
-            var made = Linear(minimumCapacity: 4)
+            var made = Linear(minimumCapacity: .init(clamping: 4))
             made.append(1)
             made.append(2)
             return made
         }
 
         private static func bounded() -> Bounded {
-            var made = Bounded(minimumCapacity: 4)
+            var made = Bounded(minimumCapacity: .init(clamping: 4))
             _ = made.append(1)
             _ = made.append(2)
             return made
@@ -39,14 +39,7 @@
 
         @Test
         func `Linear init minimum capacity by hand`() {
-            Self.record("Buffer.Linear.init(minimumCapacity: Tagged<Element, Cardinal>)", expected: 1) {
-                Benchmark.consume(Linear(minimumCapacity: 4).capacity)
-            }
-        }
-
-        @Test
-        func `Linear init minimum capacity by hand with a checked capacity`() {
-            Self.record("Buffer.Linear.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 1) {
+            Self.record("Buffer.Linear.init(minimumCapacity:)", expected: 1) {
                 Benchmark.consume(Linear(minimumCapacity: .init(clamping: 4)).capacity)
             }
         }
@@ -61,15 +54,7 @@
 
         @Test
         func `Linear init capacity initializing by hand`() {
-            Self.record("Buffer.Linear.init(capacity: Tagged<E, Cardinal>, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)", expected: 1) {
-                let made = Linear(capacity: 2) { $0.append(1) }
-                Benchmark.consume(made.count)
-            }
-        }
-
-        @Test
-        func `Linear init capacity initializing by hand with a checked capacity`() {
-            Self.record("Buffer.Linear.init(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)", expected: 1) {
+            Self.record("Buffer.Linear.init(capacity:initializingWith:)", expected: 1) {
                 let made = Linear(capacity: .init(clamping: 2)) { $0.append(1) }
                 Benchmark.consume(made.count)
             }
@@ -236,7 +221,7 @@
 
         @Test
         func `Linear append by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.append(_:)", expected: 0) {
                 scratch.append(3)
                 Benchmark.consume(scratch.remove(from: .back))
@@ -245,7 +230,7 @@
 
         @Test
         func `Linear remove from by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.remove(from:)", expected: 0) {
                 scratch.append(4)
                 Benchmark.consume(scratch.remove(from: .front))
@@ -254,7 +239,7 @@
 
         @Test
         func `Linear remove at by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.remove(at:)", expected: 0) {
                 scratch.append(5)
                 Benchmark.consume(scratch.remove(at: 0))
@@ -263,7 +248,7 @@
 
         @Test
         func `Linear truncate by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.truncate(to:)", expected: 0) {
                 scratch.append(6)
                 scratch.truncate(to: 0)
@@ -272,7 +257,7 @@
 
         @Test
         func `Linear remove all by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.removeAll()", expected: 0) {
                 scratch.append(7)
                 scratch.removeAll()
@@ -281,7 +266,7 @@
 
         @Test
         func `Linear remove all capacity by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.removeAll(capacity:)", expected: 0) {
                 scratch.append(8)
                 scratch.removeAll(capacity: .kept)
@@ -290,7 +275,7 @@
 
         @Test
         func `Linear drain by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.drain(_:)", expected: 0) {
                 scratch.append(9)
                 scratch.drain { Benchmark.consume($0) }
@@ -299,7 +284,7 @@
 
         @Test
         func `Linear initialize by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.initialize(at:to:)", expected: 0) {
                 scratch.initialize(at: 0, to: 10)
                 Benchmark.consume(scratch.move(at: 0))
@@ -308,7 +293,7 @@
 
         @Test
         func `Linear move by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.move(at:)", expected: 0) {
                 scratch.initialize(at: 0, to: 11)
                 Benchmark.consume(scratch.move(at: 0))
@@ -317,7 +302,7 @@
 
         @Test
         func `Linear edit by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.edit(_:)", expected: 0) {
                 scratch.edit { $0.append(12) }
                 Benchmark.consume(scratch.remove(from: .back))
@@ -326,18 +311,9 @@
 
         @Test
         func `Linear append adding capacity by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
-            Self.record("Buffer.Linear.append(addingCapacity: Tagged<E, Cardinal>, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)", expected: 0) {
-                scratch.append(addingCapacity: 1) { $0.append(13) }
-                Benchmark.consume(scratch.remove(from: .back))
-            }
-        }
-
-        @Test
-        func `Linear append adding capacity by hand with a checked capacity`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record(
-                "Buffer.Linear.append(addingCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)",
+                "Buffer.Linear.append(addingCapacity:initializingWith:)",
                 expected: 0
             ) {
                 scratch.append(addingCapacity: .init(clamping: 1)) { $0.append(13) }
@@ -348,7 +324,7 @@
         @Test
         func `Linear append contents of by hand`() {
             let elements = [13]
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.append(contentsOf:)", expected: 0) {
                 scratch.append(contentsOf: elements)
                 Benchmark.consume(scratch.remove(from: .back))
@@ -357,7 +333,7 @@
 
         @Test
         func `Linear insert by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.insert(_:at:)", expected: 0) {
                 Benchmark.consume(scratch.insert(3, at: 0))
                 Benchmark.consume(scratch.remove(at: 0))
@@ -366,7 +342,7 @@
 
         @Test
         func `Linear remove range by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.remove(range:)", expected: 0) {
                 scratch.append(3)
                 _ = scratch.remove(range: 0..<1)
@@ -375,7 +351,7 @@
 
         @Test
         func `Linear close by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.close(emptied:)", expected: 0) {
                 _ = unsafe scratch.close(emptied: 0..<0)
             }
@@ -383,18 +359,9 @@
 
         @Test
         func `Linear replace range by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
-            Self.record("Buffer.Linear.replace(range: Swift.Range<Index<E>>, upTo: Tagged<E, Cardinal>, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)", expected: 0) {
-                _ = scratch.replace(range: 0..<0, upTo: 1) { $0.append(3) }
-                Benchmark.consume(scratch.remove(from: .back))
-            }
-        }
-
-        @Test
-        func `Linear replace range by hand with a checked capacity`() {
-            var scratch = Linear(minimumCapacity: 4)
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
             Self.record(
-                "Buffer.Linear.replace(range: Swift.Range<Index<E>>, upTo: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)",
+                "Buffer.Linear.replace(range:upTo:initializingWith:)",
                 expected: 0
             ) {
                 _ = scratch.replace(range: 0..<0, upTo: .init(clamping: 1)) { $0.append(3) }
@@ -404,26 +371,14 @@
 
         @Test
         func `Linear reserve by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
-            Self.record("Buffer.Linear.reserve(minimum: Tagged<Element, Cardinal>)", expected: 0) { scratch.reserve(minimum: 2) }
-        }
-
-        @Test
-        func `Linear reserve by hand with a checked capacity`() {
-            var scratch = Linear(minimumCapacity: 4)
-            Self.record("Buffer.Linear.reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<Element>.Capacity)", expected: 0) { scratch.reserve(minimum: .init(clamping: 2)) }
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
+            Self.record("Buffer.Linear.reserve(minimum:)", expected: 0) { scratch.reserve(minimum: .init(clamping: 2)) }
         }
 
         @Test
         func `Linear reallocate by hand`() {
-            var scratch = Linear(minimumCapacity: 4)
-            Self.record("Buffer.Linear.reallocate(capacity: Tagged<E, Cardinal>)", expected: 1) { scratch.reallocate(capacity: 4) }
-        }
-
-        @Test
-        func `Linear reallocate by hand with a checked capacity`() {
-            var scratch = Linear(minimumCapacity: 4)
-            Self.record("Buffer.Linear.reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 1) { scratch.reallocate(capacity: .init(clamping: 4)) }
+            var scratch = Linear(minimumCapacity: .init(clamping: 4))
+            Self.record("Buffer.Linear.reallocate(capacity:)", expected: 1) { scratch.reallocate(capacity: .init(clamping: 4)) }
         }
 
         @Test
@@ -435,15 +390,7 @@
         @Test
         func `Linear clone capacity by hand`() {
             let linear = Self.linear()
-            Self.record("Buffer.Linear.clone(capacity: Tagged<E, Cardinal>)", expected: 1) {
-                Benchmark.consume(linear.clone(capacity: 4).count)
-            }
-        }
-
-        @Test
-        func `Linear clone capacity by hand with a checked capacity`() {
-            let linear = Self.linear()
-            Self.record("Buffer.Linear.clone(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 1) {
+            Self.record("Buffer.Linear.clone(capacity:)", expected: 1) {
                 Benchmark.consume(linear.clone(capacity: .init(clamping: 4)).count)
             }
         }
@@ -534,32 +481,15 @@
 
         @Test
         func `Bounded init minimum capacity by hand`() {
-            Self.record("Buffer.Linear.Bounded.init(minimumCapacity: Tagged<E, Cardinal>)", expected: 1) {
-                Benchmark.consume(Bounded(minimumCapacity: 4).capacity)
-            }
-        }
-
-        @Test
-        func `Bounded init minimum capacity by hand with a checked capacity`() {
-            Self.record("Buffer.Linear.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 1) {
+            Self.record("Buffer.Linear.Bounded.init(minimumCapacity:)", expected: 1) {
                 Benchmark.consume(Bounded(minimumCapacity: .init(clamping: 4)).capacity)
             }
         }
 
         @Test
         func `Bounded init builder by hand`() {
-            Self.record("Buffer.Linear.Bounded.init(minimumCapacity: Tagged<E, Cardinal>, _: ()\n                -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear)", expected: 2) {
-                do {
-                    let made = try Bounded(minimumCapacity: 4) { 1 }
-                    Benchmark.consume(made.count)
-                } catch {}
-            }
-        }
-
-        @Test
-        func `Bounded init builder by hand with a checked capacity`() {
             Self.record(
-                "Buffer.Linear.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, _: ()\n                -> Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear)",
+                "Buffer.Linear.Bounded.init(minimumCapacity:_:)",
                 expected: 2
             ) {
                 do {
@@ -571,16 +501,8 @@
 
         @Test
         func `Bounded init initializing count by hand`() {
-            Self.record("Buffer.Linear.Bounded.init(minimumCapacity: Tagged<E, Cardinal>, initializingCount: Tagged<E, Cardinal>, with: (inout Span<E>.Output) -> Void)", expected: 1) {
-                let made = Bounded(minimumCapacity: 4, initializingCount: 1) { $0.append(1) }
-                Benchmark.consume(made.count)
-            }
-        }
-
-        @Test
-        func `Bounded init initializing count by hand with a checked capacity`() {
             Self.record(
-                "Buffer.Linear.Bounded.init(minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, initializingCount: Tagged<E, Cardinal>, with: (inout Span<E>.Output) -> Void)",
+                "Buffer.Linear.Bounded.init(minimumCapacity:initializingCount:with:)",
                 expected: 1
             ) {
                 let made = Bounded(minimumCapacity: .init(clamping: 4), initializingCount: 1) { $0.append(1) }
@@ -590,16 +512,8 @@
 
         @Test
         func `Bounded init capacity initializing by hand`() {
-            Self.record("Buffer.Linear.Bounded.init(capacity: Tagged<E, Cardinal>, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)", expected: 1) {
-                let made = Bounded(capacity: 2) { $0.append(1) }
-                Benchmark.consume(made.count)
-            }
-        }
-
-        @Test
-        func `Bounded init capacity initializing by hand with a checked capacity`() {
             Self.record(
-                "Buffer.Linear.Bounded.init(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity, initializingWith: (inout Span<E>.Output) throws(Failure) -> Void)",
+                "Buffer.Linear.Bounded.init(capacity:initializingWith:)",
                 expected: 1
             ) {
                 let made = Bounded(capacity: .init(clamping: 2)) { $0.append(1) }
@@ -723,7 +637,7 @@
 
         @Test
         func `Bounded insert by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.insert(_:at:)", expected: 0) {
                 Benchmark.consume(boundedScratch.insert(3, at: 0))
                 boundedScratch.removeAll()
@@ -732,7 +646,7 @@
 
         @Test
         func `Bounded remove range by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.remove(range:)", expected: 0) {
                 Benchmark.consume(boundedScratch.append(3))
                 _ = boundedScratch.remove(range: 0..<1)
@@ -741,7 +655,7 @@
 
         @Test
         func `Bounded close by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.close(emptied:)", expected: 0) {
                 _ = unsafe boundedScratch.close(emptied: 0..<0)
             }
@@ -749,7 +663,7 @@
 
         @Test
         func `Bounded replace range by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.replace(range:upTo:initializingWith:)", expected: 0) {
                 _ = boundedScratch.replace(range: 0..<0, upTo: 1) { $0.append(3) }
                 boundedScratch.removeAll()
@@ -758,7 +672,7 @@
 
         @Test
         func `Bounded edit by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.edit(_:)", expected: 0) {
                 boundedScratch.edit { $0.append(3) }
                 boundedScratch.removeAll()
@@ -767,7 +681,7 @@
 
         @Test
         func `Bounded append adding capacity by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.append(addingCapacity:initializingWith:)", expected: 0) {
                 _ = boundedScratch.append(addingCapacity: 1) { $0.append(3) }
                 boundedScratch.removeAll()
@@ -776,16 +690,8 @@
 
         @Test
         func `Bounded reallocate by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
-            Self.record("Buffer.Linear.Bounded.reallocate(capacity: Tagged<E, Cardinal>)", expected: 1) {
-                boundedScratch.reallocate(capacity: 4)
-            }
-        }
-
-        @Test
-        func `Bounded reallocate by hand with a checked capacity`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
-            Self.record("Buffer.Linear.Bounded.reallocate(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 1) {
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
+            Self.record("Buffer.Linear.Bounded.reallocate(capacity:)", expected: 1) {
                 boundedScratch.reallocate(capacity: .init(clamping: 4))
             }
         }
@@ -793,15 +699,7 @@
         @Test
         func `Bounded clone capacity by hand`() {
             let bounded = Self.bounded()
-            Self.record("Buffer.Linear.Bounded.clone(capacity: Tagged<E, Cardinal>)", expected: 1) {
-                Benchmark.consume(bounded.clone(capacity: 4).count)
-            }
-        }
-
-        @Test
-        func `Bounded clone capacity by hand with a checked capacity`() {
-            let bounded = Self.bounded()
-            Self.record("Buffer.Linear.Bounded.clone(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity)", expected: 1) {
+            Self.record("Buffer.Linear.Bounded.clone(capacity:)", expected: 1) {
                 Benchmark.consume(bounded.clone(capacity: .init(clamping: 4)).count)
             }
         }
@@ -834,7 +732,7 @@
 
         @Test
         func `Bounded append by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.append(_:)", expected: 0) {
                 Benchmark.consume(boundedScratch.append(3))
                 Benchmark.consume(boundedScratch.remove(from: .back))
@@ -843,7 +741,7 @@
 
         @Test
         func `Bounded remove from by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.remove(from:)", expected: 0) {
                 Benchmark.consume(boundedScratch.append(4))
                 Benchmark.consume(boundedScratch.remove(from: .front))
@@ -852,7 +750,7 @@
 
         @Test
         func `Bounded remove at by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.remove(at:)", expected: 0) {
                 Benchmark.consume(boundedScratch.append(5))
                 Benchmark.consume(boundedScratch.remove(at: 0))
@@ -861,7 +759,7 @@
 
         @Test
         func `Bounded truncate by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.truncate(to:)", expected: 0) {
                 Benchmark.consume(boundedScratch.append(6))
                 boundedScratch.truncate(to: 0)
@@ -870,7 +768,7 @@
 
         @Test
         func `Bounded remove all by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.removeAll()", expected: 0) {
                 Benchmark.consume(boundedScratch.append(7))
                 boundedScratch.removeAll()
@@ -879,7 +777,7 @@
 
         @Test
         func `Bounded drain by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.drain(_:)", expected: 0) {
                 Benchmark.consume(boundedScratch.append(8))
                 boundedScratch.drain { Benchmark.consume($0) }
@@ -888,7 +786,7 @@
 
         @Test
         func `Bounded initialize by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.initialize(at:to:)", expected: 0) {
                 boundedScratch.initialize(at: 0, to: 9)
                 Benchmark.consume(boundedScratch.move(at: 0))
@@ -897,7 +795,7 @@
 
         @Test
         func `Bounded move by hand`() {
-            var boundedScratch = Bounded(minimumCapacity: 4)
+            var boundedScratch = Bounded(minimumCapacity: .init(clamping: 4))
             Self.record("Buffer.Linear.Bounded.move(at:)", expected: 0) {
                 boundedScratch.initialize(at: 0, to: 10)
                 Benchmark.consume(boundedScratch.move(at: 0))

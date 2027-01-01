@@ -1,5 +1,4 @@
 #if Linear
-    public import Buffer_Storage
     public import Cardinal
     import Finite
     public import Index
@@ -87,14 +86,6 @@
 
         @inlinable
         public init<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
-            capacity: Tagged<E, Cardinal>,
-            initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            try self.init(capacity: S.Capacity(stopping: capacity), initializingWith: initializer)
-        }
-
-        @inlinable
-        public init<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
             capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
@@ -122,14 +113,6 @@
 
         @inlinable
         public mutating func append<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
-            addingCapacity: Tagged<E, Cardinal>,
-            initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            try append(addingCapacity: S.Capacity(stopping: addingCapacity), initializingWith: initializer)
-        }
-
-        @inlinable
-        public mutating func append<E: ~Copyable, Failure: Swift::Error, Resource: Memory.Growable & ~Copyable>(
             addingCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity,
             initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
         ) throws(Failure) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
@@ -142,15 +125,6 @@
                 (output: inout Span<E>.Output) throws(Failure) in
                 try initializer(&output)
             }
-        }
-
-        @inlinable
-        public mutating func replace<E: ~Copyable, Resource: Memory.Growable & ~Copyable, Failure: Swift::Error>(
-            range: Swift.Range<Index<E>>,
-            upTo newCount: Tagged<E, Cardinal>,
-            initializingWith body: (inout Span<E>.Output) throws(Failure) -> Void
-        ) throws(Failure) -> Bool where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            try replace(range: range, upTo: S.Capacity(stopping: newCount), initializingWith: body)
         }
 
         @inlinable
@@ -204,12 +178,6 @@
         }
 
         @inlinable
-        public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Tagged<E, Cardinal>) -> Self
-        where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
-            clone(capacity: S.Capacity(stopping: capacity))
-        }
-
-        @inlinable
         public func clone<E, Resource: Memory.Growable & ~Copyable>(capacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity) -> Self
         where S == Storage<Memory.Allocator<Resource>>.Contiguous<E>, E: Copyable {
             var newStorage = S(minimumCapacity: S.Capacity(clamping: Swift.max(capacity.count, header.count)))
@@ -240,13 +208,6 @@
             capacity newCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity
         ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
             _growTo(Swift.max(newCapacity.count, header.count))
-        }
-
-        @inlinable
-        public mutating func reallocate<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-            capacity newCapacity: Tagged<E, Cardinal>
-        ) where S == Storage<Memory.Allocator<Resource>>.Contiguous<E> {
-            reallocate(capacity: S.Capacity(stopping: newCapacity))
         }
     }
 

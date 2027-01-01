@@ -46,7 +46,7 @@
 
             @Test
             func `the laundered span reads the boxed column, directly and via the witness`() {
-                var column = HeapColumn<Int>(minimumCapacity: Tagged<Int, Cardinal>(4))
+                var column = HeapColumn<Int>(minimumCapacity: .init(clamping: 4))
                 column.append(1)
                 column.append(2)
                 column.append(3)
@@ -61,7 +61,7 @@
 
             @Test
             func `the empty column vends the lawful empty window`() {
-                let s = SharedColumn<Int>(HeapColumn<Int>(minimumCapacity: Tagged<Int, Cardinal>(2)))
+                let s = SharedColumn<Int>(HeapColumn<Int>(minimumCapacity: .init(clamping: 2)))
                 let span = s.span
                 #expect(span.count == 0)
                 #expect(total(s) == 0)
@@ -69,7 +69,7 @@
 
             @Test
             func `a shared buffer of elements that cannot be copied gives its span`() {
-                var column = HeapColumn<Ticket>(minimumCapacity: Tagged<Ticket, Cardinal>(4))
+                var column = HeapColumn<Ticket>(minimumCapacity: .init(clamping: 4))
                 column.append(Ticket(number: 7))
                 column.append(Ticket(number: 8))
                 let shared = SharedColumn<Ticket>(column)
@@ -78,7 +78,7 @@
 
             @Test
             func `a live span survives a sibling's gated detach-mutation unchanged`() {
-                var column = HeapColumn<Int>(minimumCapacity: Tagged<Int, Cardinal>(4))
+                var column = HeapColumn<Int>(minimumCapacity: .init(clamping: 4))
                 column.append(1)
                 column.append(2)
                 column.append(3)
